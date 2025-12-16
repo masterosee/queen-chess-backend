@@ -603,41 +603,69 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // SECTION LOGO RÉDUITE
+                      // SECTION LOGO AGRANDIE
                       Center(
                         child: Column(
                           children: [
-                            // LOGO PNG (150x150 pixels au lieu de 200x200)
+                            // LOGO PNG agranди (220x220 pixels pour mieux lire)
                             Container(
-                              width: 150,
-                              height: 150,
+                              width: 220,
+                              height: 220,
                               child: Image.asset(
                                 'assets/images/logo.png',
                                 fit: BoxFit.contain,
                                 filterQuality: FilterQuality.high,
                               ),
                             ),
-                            SizedBox(height: 8),
+                            SizedBox(height: 12),
+                            // DÉDICACE ÉLÉGANTE
                             Column(
                               children: [
                                 Text(
-                                  'QUEEN CHESS',
+                                  'Avec tout mon amour pour',
                                   style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFFFFD700),
+                                    fontSize: 13,
+                                    color: Colors.white70,
                                     fontFamily: 'Georgia',
-                                    letterSpacing: 1.5,
+                                    fontStyle: FontStyle.italic,
                                   ),
                                 ),
+                                SizedBox(height: 6),
                                 Text(
-                                  'META',
+                                  'Claude • Oliver • Sylvie',
                                   style: TextStyle(
-                                    fontSize: 16,
-                                    color: Color(0xFF00CED1),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        Color(0xFF00FF41), // Vert fluorescent
                                     fontFamily: 'Courier New',
-                                    fontStyle: FontStyle.italic,
-                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 1.2,
+                                    shadows: [
+                                      Shadow(
+                                        color:
+                                            Color(0xFF00FF41).withOpacity(0.5),
+                                        blurRadius: 8,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(height: 3),
+                                Text(
+                                  'Lori-Anne • Yami • Lily',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        Color(0xFF00FF41), // Vert fluorescent
+                                    fontFamily: 'Courier New',
+                                    letterSpacing: 1.2,
+                                    shadows: [
+                                      Shadow(
+                                        color:
+                                            Color(0xFF00FF41).withOpacity(0.5),
+                                        blurRadius: 8,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -767,12 +795,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                       ),
 
-                      // ==============================================
-                      // SECTION DES 3 BOUTONS HORIZONTAUX AVEC ANIMATIONS
-                      // ==============================================
+                      // SECTION DES 3 BOUTONS HORIZONTAUX
                       SizedBox(height: 20),
 
-                      // TITRE DE LA SECTION
+                      // TITRE
                       Center(
                         child: Text(
                           'CHOISISSEZ VOTRE MODE DE JEU',
@@ -787,12 +813,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
                       SizedBox(height: 12),
 
-                      // LES 3 BOUTONS HORIZONTAUX CENTRÉS
+                      // LES 3 BOUTONS
                       Center(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // BOUTON 1 : JOUER CONTRE L'IA
                             _buildAnimatedButton(
                               icon: Icons.smart_toy_rounded,
                               title: 'VS IA',
@@ -805,10 +830,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 setState(() => _hoverIA = value);
                               },
                             ),
-
                             SizedBox(width: 8),
-
-                            // BOUTON 2 : CRÉER UNE PARTIE
                             _buildAnimatedButton(
                               icon: Icons.add_circle_rounded,
                               title: 'CRÉER',
@@ -822,10 +844,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 setState(() => _hoverCreate = value);
                               },
                             ),
-
                             SizedBox(width: 8),
-
-                            // BOUTON 3 : REJOINDRE UNE PARTIE
                             _buildAnimatedButton(
                               icon: Icons.login_rounded,
                               title: 'REJOINDRE',
@@ -842,7 +861,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                       ),
 
-                      // DESCRIPTION SOUS LES BOUTONS
+                      // DESCRIPTION
                       SizedBox(height: 16),
                       Container(
                         width: double.infinity,
@@ -893,7 +912,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                       ),
 
-                      // ESPACEMENT
                       SizedBox(height: 16),
 
                       // Panel d'information
@@ -978,7 +996,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ),
                       ),
 
-                      // ESPACE EN BAS POUR LE SCROLL
                       SizedBox(height: 20),
                     ],
                   ),
@@ -991,9 +1008,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     );
   }
 
-  // ==============================================
-  // FONCTION POUR LES BOUTONS AVEC ANIMATIONS (TAILLE RÉDUITE)
-  // ==============================================
+  // FONCTION POUR LES BOUTONS AVEC ANIMATIONS
   Widget _buildAnimatedButton({
     required IconData icon,
     required String title,
@@ -1013,8 +1028,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
         child: AnimatedContainer(
           duration: Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          width: 100, // Réduit de 110 à 100
-          height: 120, // Réduit de 130 à 120
+          width: 100,
+          height: 120,
           transform: Matrix4.identity()
             ..scale(hoverState && !disabled ? 1.05 : 1.0),
           decoration: BoxDecoration(
@@ -1079,7 +1094,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
               // Contenu principal
               Padding(
-                padding: EdgeInsets.all(10), // Réduit de 12 à 10
+                padding: EdgeInsets.all(10),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -1087,7 +1102,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     AnimatedContainer(
                       duration: Duration(milliseconds: 300),
                       curve: Curves.easeInOut,
-                      padding: EdgeInsets.all(hoverState ? 9 : 7), // Réduit
+                      padding: EdgeInsets.all(hoverState ? 9 : 7),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(
                             disabled ? 0.1 : (hoverState ? 0.35 : 0.25)),
@@ -1105,18 +1120,18 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       child: Icon(
                         icon,
                         color: Colors.white,
-                        size: hoverState ? 24 : 22, // Réduit
+                        size: hoverState ? 24 : 22,
                       ),
                     ),
 
-                    SizedBox(height: hoverState ? 8 : 6), // Réduit
+                    SizedBox(height: hoverState ? 8 : 6),
 
                     // TITRE PRINCIPAL
                     Text(
                       title,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: hoverState ? 12 : 11, // Réduit
+                        fontSize: hoverState ? 12 : 11,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                         height: 1.1,
@@ -1139,7 +1154,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       subtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 8.5, // Réduit
+                        fontSize: 8.5,
                         color: Colors.white.withOpacity(0.9),
                         fontStyle: FontStyle.italic,
                       ),
@@ -1151,8 +1166,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     if (isLoading)
                       AnimatedContainer(
                         duration: Duration(milliseconds: 300),
-                        width: hoverState ? 18 : 14, // Réduit
-                        height: hoverState ? 18 : 14, // Réduit
+                        width: hoverState ? 18 : 14,
+                        height: hoverState ? 18 : 14,
                         child: CircularProgressIndicator(
                           strokeWidth: hoverState ? 2.0 : 1.5,
                           valueColor:
@@ -1163,7 +1178,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       Icon(
                         Icons.wifi_off,
                         color: Colors.white.withOpacity(0.6),
-                        size: hoverState ? 14 : 12, // Réduit
+                        size: hoverState ? 14 : 12,
                       )
                     else
                       AnimatedContainer(
@@ -1173,7 +1188,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         child: Icon(
                           Icons.arrow_forward_rounded,
                           color: Colors.white,
-                          size: hoverState ? 18 : 14, // Réduit
+                          size: hoverState ? 18 : 14,
                         ),
                       ),
                   ],
