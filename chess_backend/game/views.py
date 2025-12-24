@@ -7,6 +7,8 @@ from PIL import Image
 import os
 import random
 import chess
+import requests
+import base64
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -349,7 +351,7 @@ def game_state(request, game_id):
                 'connected': white_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else white_player.username[:2].upper(),
-                'avatar_url': request.build_absolute_uri(profile.avatar_image.url) if profile and profile.avatar_image else None,
+                'avatar_url': request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://') if profile and profile.avatar_image else None,
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -365,7 +367,7 @@ def game_state(request, game_id):
                 'connected': black_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else black_player.username[:2].upper(),
-                'avatar_url': request.build_absolute_uri(profile.avatar_image.url) if profile and profile.avatar_image else None,
+                'avatar_url': request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://') if profile and profile.avatar_image else None,
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -419,6 +421,8 @@ def game_state(request, game_id):
             {'error': str(e)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+
 @api_view(['GET'])
 def get_game_state(request, game_id):
     """Alias pour game_state - pour compatibilité"""
@@ -468,11 +472,64 @@ def list_games(request):
 # VUES DE PROFIL ET AVATAR
 # ══════════════════════════════════════════════════════════════════
 
+@api_view(['GET'])
+def get_profile(request, username):
+    """
+    Récupérer le profil d'un joueur
+    GET /api/profiles/<username>/
+    """
+    try:
+        print(f"\n📡 [GET_PROFILE] Chargement profil pour: {username}")
+        
+        # Chercher le profil
+        profile = PlayerProfile.objects.filter(username=username).first()
+        
+        if profile:
+            print(f"✅ [GET_PROFILE] Profil trouvé: {username}")
+            
+            avatar_url = None
+            if profile.avatar_image:
+                avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+                print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
+            
+            return Response({
+                'id': profile.id,
+                'username': profile.username,
+                'bio': profile.bio,
+                'avatar_color': profile.avatar_color,
+                'avatar_initials': profile.avatar_initials,
+                'avatar_url': avatar_url,
+                'games_played': profile.games_played,
+                'wins': profile.wins,
+                'losses': profile.losses,
+                'rating': profile.rating,
+                'created_at': profile.created_at.isoformat(),
+            }, status=status.HTTP_200_OK)
+        else:
+            print(f"⚠️ [GET_PROFILE] Profil non trouvé: {username}")
+            return Response({
+                'error': 'Profil non trouvé'
+            }, status=status.HTTP_404_NOT_FOUND)
+            
+    except Exception as e:
+        print(f"❌ [GET_PROFILE] Erreur: {e}")
+        import traceback
+        traceback.print_exc()
+        return Response({
+            'error': str(e)
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 @api_view(['POST'])
 def create_profile(request):
-    """Créer un nouveau profil de joueur (ou retourner l'existant)"""
+    """
+    Créer un nouveau profil de joueur (ou retourner l'existant)
+    POST /api/profiles/create/
+    """
     try:
         username = request.data.get('username')
+        bio = request.data.get('bio', 'Nouveau joueur d\'échecs')
+        avatar_color = request.data.get('avatar_color')
         
         if not username:
             return Response(
@@ -481,20 +538,19 @@ def create_profile(request):
             )
         
         print(f"\n{'='*60}")
-        print(f"🆕 CREATE PROFILE - Username: {username}")
+        print(f"🆕 [CREATE_PROFILE] Username: {username}")
         print(f"{'='*60}")
         
         # ✅ VÉRIFIER SI LE PROFIL EXISTE DÉJÀ
         existing_profile = PlayerProfile.objects.filter(username=username).first()
         
         if existing_profile:
-            print(f"✅ Profil existant trouvé: ID={existing_profile.id}")
+            print(f"✅ [CREATE_PROFILE] Profil existant trouvé: ID={existing_profile.id}")
             print(f"   Retour du profil existant au lieu d'en créer un nouveau")
             
             avatar_url = None
             if existing_profile.avatar_image:
-                # ✅ CORRECTION ICI
-                avatar_url = request._request.build_absolute_uri(existing_profile.avatar_image.url)
+                avatar_url = request.build_absolute_uri(existing_profile.avatar_image.url).replace('http://', 'https://')
             
             response_data = {
                 'success': True,
@@ -513,16 +569,17 @@ def create_profile(request):
                     'created_at': existing_profile.created_at.isoformat(),
                 }
             }
-            print(f"✅ Réponse envoyée avec profil existant")
+            print(f"✅ [CREATE_PROFILE] Réponse envoyée avec profil existant")
             print(f"{'='*60}\n")
             return Response(response_data, status=status.HTTP_200_OK)
         
         # Créer un nouveau profil seulement s'il n'existe pas
-        print(f"🆕 Aucun profil existant, création d'un nouveau...")
+        print(f"🆕 [CREATE_PROFILE] Aucun profil existant, création d'un nouveau...")
         
-        # Générer une couleur d'avatar aléatoire
-        colors = ['#6A11CB', '#2575FC', '#FF512F', '#F09819', '#7F00FF', '#00B4DB', '#FF416C', '#FF4B2B']
-        avatar_color = random.choice(colors)
+        # Générer une couleur d'avatar si non fournie
+        if not avatar_color:
+            colors = ['#6A11CB', '#2575FC', '#FF512F', '#F09819', '#7F00FF', '#00B4DB', '#FF416C', '#FF4B2B']
+            avatar_color = random.choice(colors)
         
         # Créer les initiales à partir du username
         avatar_initials = username[:2].upper()
@@ -532,11 +589,11 @@ def create_profile(request):
             username=username,
             avatar_color=avatar_color,
             avatar_initials=avatar_initials,
-            bio='Nouveau joueur d\'échecs',
+            bio=bio,
             rating=1200  # Classement initial
         )
         
-        print(f"✅ Nouveau profil créé: ID={profile.id}")
+        print(f"✅ [CREATE_PROFILE] Nouveau profil créé: ID={profile.id}")
         print(f"   Username: {profile.username}")
         print(f"   Couleur: {profile.avatar_color}")
         print(f"{'='*60}\n")
@@ -556,7 +613,7 @@ def create_profile(request):
         }, status=status.HTTP_201_CREATED)
         
     except Exception as e:
-        print(f"❌ ERREUR create_profile: {str(e)}")
+        print(f"❌ [CREATE_PROFILE] ERREUR: {str(e)}")
         import traceback
         print(traceback.format_exc())
         print(f"{'='*60}\n")
@@ -566,166 +623,15 @@ def create_profile(request):
         )
 
 
-@api_view(['GET'])
-def get_or_create_profile(request, username):
-    """Récupérer un profil (ou le créer s'il n'existe pas)"""
-    try:
-        print(f"\n📡 Chargement profil pour: {username}")
-        
-        # Chercher le profil
-        profile = PlayerProfile.objects.filter(username=username).first()
-        
-        if profile:
-            print(f"✅ Profil chargé: {username}")
-            
-            avatar_url = None
-            if profile.avatar_image:
-                # ✅ CORRECTION ICI
-                avatar_url = request._request.build_absolute_uri(profile.avatar_image.url)
-                print(f"📸 Avatar URL: {avatar_url}")
-            
-            return Response({
-                'id': profile.id,
-                'username': profile.username,
-                'bio': profile.bio,
-                'avatar_color': profile.avatar_color,
-                'avatar_initials': profile.avatar_initials,
-                'avatar_url': avatar_url,
-                'games_played': profile.games_played,
-                'wins': profile.wins,
-                'losses': profile.losses,
-                'rating': profile.rating,
-                'created_at': profile.created_at.isoformat(),
-            }, status=status.HTTP_200_OK)
-        else:
-            print(f"⚠️ Profil non trouvé: {username}")
-            return Response({
-                'error': 'Profil non trouvé'
-            }, status=status.HTTP_404_NOT_FOUND)
-            
-    except Exception as e:
-        print(f"❌ Erreur: {e}")
-        import traceback
-        traceback.print_exc()
-        return Response({
-            'error': str(e)
-        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-@api_view(['GET', 'PUT', 'PATCH'])
-def profile_view(request, username):
-    """
-    Vue unifiée pour gérer GET, PUT et PATCH sur le profil
-    GET: Récupérer le profil
-    PUT/PATCH: Mettre à jour le profil
-    """
-    try:
-        profile = PlayerProfile.objects.get(username=username)
-    except PlayerProfile.DoesNotExist:
-        return Response(
-            {'error': 'Profil introuvable'},
-            status=status.HTTP_404_NOT_FOUND
-        )
-    
-    # GET - Récupérer le profil
-    if request.method == 'GET':
-        avatar_url = None
-        if profile.avatar_image:
-            # ✅ CORRECTION ICI
-            avatar_url = request._request.build_absolute_uri(profile.avatar_image.url)
-        
-        return Response({
-            'id': profile.id,
-            'username': profile.username,
-            'bio': profile.bio,
-            'avatar_color': profile.avatar_color,
-            'avatar_initials': profile.avatar_initials,
-            'avatar_url': avatar_url,
-            'games_played': profile.games_played,
-            'wins': profile.wins,
-            'losses': profile.losses,
-            'rating': profile.rating,
-            'created_at': profile.created_at.isoformat(),
-        }, status=status.HTTP_200_OK)
-    
-    # PUT/PATCH - Mettre à jour le profil
-    elif request.method in ['PUT', 'PATCH']:
-        print(f"🔍 Mise à jour du profil pour {username}")
-        print(f"🔍 Données reçues: {request.data}")
-        
-        # Mettre à jour les champs si présents
-        if 'username' in request.data and request.data['username'] != profile.username:
-            # Vérifier si le nouveau username existe déjà
-            if PlayerProfile.objects.filter(username=request.data['username']).exclude(id=profile.id).exists():
-                return Response(
-                    {'error': 'Ce nom d\'utilisateur existe déjà'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            profile.username = request.data['username']
-            # Régénérer les initiales
-            profile.avatar_initials = profile.username[:2].upper()
-        
-        if 'bio' in request.data:
-            bio = request.data['bio']
-            if len(bio) > 200:
-                return Response(
-                    {'error': 'Bio trop longue (max 200 caractères)'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            profile.bio = bio
-        
-        if 'avatar_color' in request.data:
-            profile.avatar_color = request.data['avatar_color']
-        
-        # Mettre à jour le rating si spécifié
-        if 'rating' in request.data:
-            try:
-                new_rating = int(request.data['rating'])
-                profile.rating = new_rating
-            except ValueError:
-                pass
-        
-        # Mettre à jour les statistiques si spécifiées
-        if 'games_played' in request.data:
-            profile.games_played = int(request.data.get('games_played', profile.games_played))
-        if 'wins' in request.data:
-            profile.wins = int(request.data.get('wins', profile.wins))
-        if 'losses' in request.data:
-            profile.losses = int(request.data.get('losses', profile.losses))
-        
-        profile.save()
-        
-        print(f"✅ Profil mis à jour avec succès")
-        
-        avatar_url = None
-        if profile.avatar_image:
-            # ✅ CORRECTION ICI
-            avatar_url = request._request.build_absolute_uri(profile.avatar_image.url)
-        
-        return Response({
-            'success': True,
-            'message': 'Profil mis à jour avec succès',
-            'profile': {
-                'id': profile.id,
-                'username': profile.username,
-                'bio': profile.bio,
-                'avatar_color': profile.avatar_color,
-                'avatar_initials': profile.avatar_initials,
-                'avatar_url': avatar_url,
-                'rating': profile.rating,
-                'games_played': profile.games_played,
-                'wins': profile.wins,
-                'losses': profile.losses,
-            }
-        }, status=status.HTTP_200_OK)
-
-
 @api_view(['PUT', 'PATCH'])
 def update_profile(request, username):
-    """Mettre à jour le profil d'un joueur"""
+    """
+    Mettre à jour le profil d'un joueur
+    PUT/PATCH /api/profiles/<username>/
+    """
     try:
         print(f"\n{'='*60}")
-        print(f"📝 UPDATE PROFILE")
+        print(f"📝 [UPDATE_PROFILE]")
         print(f"{'='*60}")
         print(f"👤 Username URL: {username}")
         print(f"📥 Request data: {request.data}")
@@ -799,7 +705,7 @@ def update_profile(request, username):
         # Construire la réponse
         avatar_url = None
         if profile.avatar_image:
-            avatar_url = request._request.build_absolute_uri(profile.avatar_image.url)
+            avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
         
         response_data = {
             'success': True,
@@ -826,7 +732,7 @@ def update_profile(request, username):
         return Response(response_data, status=status.HTTP_200_OK)
         
     except Exception as e:
-        print(f"❌ ERREUR: {str(e)}")
+        print(f"❌ [UPDATE_PROFILE] ERREUR: {str(e)}")
         import traceback
         print(traceback.format_exc())
         print(f"{'='*60}\n")
@@ -834,11 +740,6 @@ def update_profile(request, username):
             {'error': f'Erreur serveur: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
-
-@api_view(['GET'])
-def get_profile(request, username):
-    """Récupérer le profil d'un joueur - DEPRECATED, utiliser profile_view"""
-    return profile_view(request, username)
 
 
 @api_view(['GET'])
@@ -851,8 +752,7 @@ def list_profiles(request):
         for profile in profiles:
             avatar_url = None
             if profile.avatar_image:
-                # ✅ CORRECTION ICI
-                avatar_url = request._request.build_absolute_uri(profile.avatar_image.url)
+                avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
             
             profiles_data.append({
                 'username': profile.username,
@@ -876,8 +776,10 @@ def list_profiles(request):
 
 @api_view(['POST'])
 def upload_avatar(request, username):
-    """Upload d'une image d'avatar pour un joueur"""
+    """Upload d'une image d'avatar pour un joueur via ImgBB"""
     try:
+        print(f"\n📸 [UPLOAD_AVATAR] Upload pour: {username}")
+        
         avatar_file = request.FILES.get('avatar')
         
         if not avatar_file:
@@ -902,7 +804,6 @@ def upload_avatar(request, username):
         try:
             img = Image.open(avatar_file)
             img.verify()
-            # Réouvrir après verify (qui ferme le fichier)
             avatar_file.seek(0)
         except Exception:
             return Response(
@@ -910,27 +811,42 @@ def upload_avatar(request, username):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
+        # 🔥 UPLOAD VERS IMGBB
+        print(f"☁️ [UPLOAD_AVATAR] Upload vers ImgBB...")
+        api_key = "2d9165ba29dc83c92adbf1dc80439787"
+        url = "https://api.imgbb.com/1/upload"
+        
+        # Convertir l'image en base64
+        image_base64 = base64.b64encode(avatar_file.read()).decode()
+        
+        # Envoyer à ImgBB
+        response = requests.post(url, data={
+            'key': api_key,
+            'image': image_base64,
+            'name': f"{username}_avatar"
+        })
+        
+        if response.status_code != 200:
+            print(f"❌ [UPLOAD_AVATAR] Erreur ImgBB: {response.status_code}")
+            return Response(
+                {'error': 'Erreur lors de l\'upload vers ImgBB'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        
+        # Récupérer l'URL de l'image
+        imgbb_data = response.json()
+        avatar_url = imgbb_data['data']['url']
+        print(f"✅ [UPLOAD_AVATAR] Image uploadée: {avatar_url}")
+        
         # Récupérer ou créer le profil
         profile, created = PlayerProfile.objects.get_or_create(username=username)
-        
-        # Supprimer l'ancien avatar s'il existe
-        if profile.avatar_image:
-            try:
-                if os.path.isfile(profile.avatar_image.path):
-                    os.remove(profile.avatar_image.path)
-            except Exception as e:
-                print(f"Erreur suppression ancien avatar: {e}")
-        
-        # Sauvegarder le nouveau avatar
-        profile.avatar_image = avatar_file
         profile.save()
         
-        # ✅ CORRECTION ICI
-        avatar_url = request._request.build_absolute_uri(profile.avatar_image.url)
+        print(f"✅ [UPLOAD_AVATAR] Profil mis à jour")
         
         return Response({
             'success': True,
-            'message': 'Avatar uploadé avec succès',
+            'message': 'Avatar uploadé avec succès sur ImgBB',
             'avatar_url': avatar_url,
             'username': profile.username,
             'avatar_color': profile.avatar_color,
@@ -940,6 +856,9 @@ def upload_avatar(request, username):
     except PlayerProfile.DoesNotExist:
         return Response({'error': 'Profil introuvable'}, status=status.HTTP_404_NOT_FOUND)
     except Exception as e:
+        print(f"❌ [UPLOAD_AVATAR] Erreur: {e}")
+        import traceback
+        traceback.print_exc()
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 

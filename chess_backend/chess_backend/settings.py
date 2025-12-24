@@ -179,3 +179,5 @@ REST_FRAMEWORK = {
         'rest_framework.parsers.FormParser',
     ],
 }
+
+IMGBB_API_KEY = '2d9165ba29dc83c92adbf1dc80439787'

@@ -7,11 +7,19 @@ app_name = 'game'
 
 urlpatterns = [
     # ============================================
+    # TEST DE CONNEXION
+    # ============================================
+    path('test/', views.test_connection, name='test_connection'),
+    
+    # ============================================
     # GESTION DES PARTIES
     # ============================================
     
     # Créer une nouvelle partie
     path('create/', views.create_game, name='create_game'),
+    
+    # Liste des parties disponibles
+    path('list/', views.list_games, name='list_games'),
     
     # Récupérer les détails d'une partie (pour charger l'adversaire)
     path('games/<int:game_id>/', views.get_game_details, name='get_game_details'),
@@ -25,18 +33,20 @@ urlpatterns = [
     # État de la partie
     path('<int:game_id>/state/', views.game_state, name='game_state'),
     
-    # Liste des parties disponibles
-    path('list/', views.list_games, name='list_games'),
-    
     # ============================================
-    # GESTION DES PROFILS
+    # GESTION DES PROFILS (ORDRE IMPORTANT!)
     # ============================================
     
-    # Créer un profil
+    # ⚠️ Routes spécifiques AVANT les routes avec paramètres
+    
+    # Créer un profil (DOIT ÊTRE EN PREMIER)
     path('profiles/create/', views.create_profile, name='create_profile'),
     
-    # Récupérer ou créer un profil (doit être APRÈS create pour éviter conflit)
-    path('profiles/<str:username>/', views.get_or_create_profile, name='get_profile'),
+    # Liste de tous les profils (AVANT <username>)
+    path('profiles/', views.list_profiles, name='list_profiles'),
+    
+    # Récupérer un profil par username
+    path('profiles/<str:username>/', views.get_profile, name='get_profile'),
     
     # Mettre à jour un profil
     path('profiles/<str:username>/update/', views.update_profile, name='update_profile'),
@@ -45,9 +55,6 @@ urlpatterns = [
     path('profiles/<str:username>/avatar/', views.upload_avatar, name='upload_avatar'),
     path('profiles/<str:username>/avatar/delete/', views.delete_avatar, name='delete_avatar'),
     
-    # Liste de tous les profils
-    path('profiles/', views.list_profiles, name='list_profiles'),
-    
     # ============================================
     # GESTION DU CHAT
     # ============================================
@@ -55,12 +62,6 @@ urlpatterns = [
     # Messages d'une partie
     path('<int:game_id>/messages/', views.chat_messages, name='chat_messages'),
     
-    # Envoyer un message ✅ CORRIGÉ
+    # Envoyer un message
     path('<int:game_id>/messages/send/', views.send_chat_message, name='send_chat_message'),
-    
-    # ============================================
-    # TEST DE CONNEXION
-    # ============================================
-    
-    path('test/', views.test_connection, name='test_connection'),
 ]
