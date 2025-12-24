@@ -1397,17 +1397,17 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF6A11CB), Color(0xFF2575FC)],
-          ),
-        ),
-        child: SafeArea(
+   body: Container(
+  width: double.infinity,
+  height: double.infinity,
+  decoration: BoxDecoration(
+    image: DecorationImage(
+      image: AssetImage('assets/images/game_background.png'),
+      fit: BoxFit.cover,
+      opacity: 0.5,
+    ),
+  ),
+  child: SafeArea(
           child: Column(
             children: [
               // ADVERSAIRE (en haut)
