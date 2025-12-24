@@ -67,6 +67,7 @@ class PlayerProfile(models.Model):
     avatar_color = models.CharField(max_length=7, default='#6A11CB')
     avatar_initials = models.CharField(max_length=2, blank=True)
     avatar_image = models.ImageField(upload_to='avatars/', null=True, blank=True)
+    avatar_url = models.URLField(max_length=500, blank=True, null=True, help_text="URL de l'avatar hébergé sur ImgBB")
     bio = models.TextField(max_length=200, blank=True)
     games_played = models.IntegerField(default=0)
     wins = models.IntegerField(default=0)
