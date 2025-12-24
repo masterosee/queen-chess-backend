@@ -488,8 +488,11 @@ def get_profile(request, username):
             print(f"✅ [GET_PROFILE] Profil trouvé: {username}")
             
             avatar_url = None
-            if profile.avatar_image:
-                avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+if profile.avatar_url:  # ✅ Priorité à ImgBB
+    avatar_url = profile.avatar_url
+elif profile.avatar_image:
+    avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
                 print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
             
             return Response({
@@ -839,8 +842,10 @@ def upload_avatar(request, username):
         print(f"✅ [UPLOAD_AVATAR] Image uploadée: {avatar_url}")
         
         # Récupérer ou créer le profil
-        profile, created = PlayerProfile.objects.get_or_create(username=username)
+       profile, created = PlayerProfile.objects.get_or_create(username=username)
+                profile.avatar_url = avatar_url
         profile.save()
+        
         
         print(f"✅ [UPLOAD_AVATAR] Profil mis à jour")
         
@@ -994,3 +999,4 @@ def send_chat_message(request, game_id):
             {'error': str(e)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
