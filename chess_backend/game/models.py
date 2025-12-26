@@ -105,11 +105,7 @@ class PlayerProfile(models.Model):
         except Exception as e:
             print(f"Erreur redimensionnement avatar: {e}")
     
-    @property
-    def avatar_url(self):
-        if self.avatar_image:
-            return self.avatar_image.url
-        return None
+    # ✅ SUPPRIMÉ @property avatar_url - on utilise le champ de BDD directement
     
     def delete_avatar(self):
         if self.avatar_image:
@@ -119,12 +115,17 @@ class PlayerProfile(models.Model):
             self.save()
     
     def to_dict(self):
+        # ✅ Forcer HTTPS pour l'avatar_url
+        avatar_url_value = self.avatar_url
+        if avatar_url_value and avatar_url_value.startswith('http://'):
+            avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
+        
         return {
             'id': self.id,
             'username': self.username,
             'avatar_color': self.avatar_color,
             'avatar_initials': self.avatar_initials,
-            'avatar_url': self.avatar_url,
+            'avatar_url': avatar_url_value,  # ✅ URL forcée en HTTPS
             'bio': self.bio,
             'games_played': self.games_played,
             'wins': self.wins,
@@ -161,10 +162,15 @@ class Player(models.Model):
     def to_dict(self):
         profile_data = {}
         if self.profile:
+            # ✅ Forcer HTTPS pour l'avatar_url
+            avatar_url_value = self.profile.avatar_url
+            if avatar_url_value and avatar_url_value.startswith('http://'):
+                avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
+            
             profile_data = {
                 'avatar_color': self.profile.avatar_color,
                 'avatar_initials': self.profile.avatar_initials,
-                'avatar_url': self.profile.avatar_url,
+                'avatar_url': avatar_url_value,  # ✅ URL forcée en HTTPS
                 'bio': self.profile.bio,
             }
         
@@ -214,8 +220,11 @@ class ChatMessage(models.Model):
     def to_dict(self):
         profile = self.player.profile
         avatar_url = None
-        if profile and profile.avatar_image:
+        if profile:
             avatar_url = profile.avatar_url
+            # ✅ Forcer HTTPS
+            if avatar_url and avatar_url.startswith('http://'):
+                avatar_url = avatar_url.replace('http://', 'https://', 1)
         
         return {
             'id': self.id,
@@ -223,7 +232,7 @@ class ChatMessage(models.Model):
             'username': self.player.username,
             'avatar_color': profile.avatar_color if profile else '#6A11CB',
             'avatar_initials': profile.avatar_initials if profile else self.player.username[:2].upper(),
-            'avatar_url': avatar_url,
+            'avatar_url': avatar_url,  # ✅ URL forcée en HTTPS
             'message': self.message,
             'timestamp': self.timestamp.isoformat(),
             'is_system': self.is_system,
