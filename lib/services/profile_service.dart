@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../config/api_config.dart';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,8 +8,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ProfileService {
-  static const String baseUrl = 'http://127.0.0.1:8000/api/game';
+  static String get baseUrl => ApiConfig.gameApiUrl;
   static const Duration timeout = Duration(seconds: 10);
+
+  // 🔑 VOTRE CLÉ API IMGBB (à récupérer sur https://api.imgbb.com/)
+  static const String imgbbApiKey = 'VOTRE_CLE_API_IMGBB_ICI';
 
   static const List<String> avatarColors = [
     '#FF6B6B',
@@ -68,7 +72,6 @@ class ProfileService {
         return data;
       } else if (response.statusCode == 404) {
         print('⚠️ Profil non trouvé pour: $username');
-        // ✅ NE PAS créer automatiquement, retourner null
         return null;
       } else {
         print('❌ Erreur: ${response.statusCode}');
@@ -201,97 +204,130 @@ class ProfileService {
     }
   }
 
+  // ✨ NOUVELLE FONCTION : Upload vers ImgBB puis mise à jour Django
   Future<bool> uploadAvatar(String username, dynamic imageFile) async {
     try {
+      String? imgbbUrl;
+
       if (kIsWeb) {
         if (imageFile is List<int>) {
-          return await uploadAvatarWeb(username, imageFile, 'avatar.jpg');
+          imgbbUrl = await _uploadToImgBB(imageFile, 'avatar.jpg');
         } else {
           print('❌ Format d\'image invalide pour le web');
           return false;
         }
-      }
-
-      if (imageFile is! File) {
-        print('❌ Format d\'image invalide pour mobile');
-        return false;
-      }
-
-      print('📤 Upload avatar pour: $username (MOBILE)');
-      final url = Uri.parse('$baseUrl/profiles/$username/avatar/');
-      print('🌐 URL: $url');
-
-      final request = http.MultipartRequest('POST', url);
-      final file = await http.MultipartFile.fromPath(
-        'avatar',
-        imageFile.path,
-        contentType: MediaType('image', 'jpeg'),
-      );
-
-      request.files.add(file);
-      print('🚀 Envoi de la requête...');
-
-      final streamedResponse = await request.send().timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          throw TimeoutException('Timeout lors de l\'upload');
-        },
-      );
-
-      final response = await http.Response.fromStream(streamedResponse);
-      print('📊 Status code: ${response.statusCode}');
-
-      if (response.statusCode == 200) {
-        print('✅ Avatar uploadé avec succès');
-        return true;
       } else {
-        print('❌ Erreur upload: ${response.statusCode}');
+        if (imageFile is! File) {
+          print('❌ Format d\'image invalide pour mobile');
+          return false;
+        }
+        final bytes = await imageFile.readAsBytes();
+        imgbbUrl = await _uploadToImgBB(bytes, 'avatar.jpg');
+      }
+
+      if (imgbbUrl == null) {
+        print('❌ Échec upload vers ImgBB');
         return false;
       }
+
+      print('✅ Image uploadée sur ImgBB: $imgbbUrl');
+
+      // Maintenant, mettre à jour le profil Django avec l'URL ImgBB
+      return await _updateAvatarUrl(username, imgbbUrl);
     } catch (e) {
       print('❌ Erreur uploadAvatar: $e');
       return false;
     }
   }
 
-  Future<bool> uploadAvatarWeb(
-      String username, List<int> imageBytes, String filename) async {
+  // 📤 Upload vers ImgBB
+  Future<String?> _uploadToImgBB(List<int> imageBytes, String filename) async {
     try {
-      print('📤 Upload avatar pour: $username (WEB)');
-      final url = Uri.parse('$baseUrl/profiles/$username/avatar/');
+      print('📤 Upload vers ImgBB...');
 
+      final url = Uri.parse('https://api.imgbb.com/1/upload');
       final request = http.MultipartRequest('POST', url);
-      final file = http.MultipartFile.fromBytes(
-        'avatar',
-        imageBytes,
-        filename: filename,
-        contentType: MediaType('image', 'jpeg'),
+
+      // Ajouter la clé API
+      request.fields['key'] = imgbbApiKey;
+
+      // Ajouter l'image en base64
+      final base64Image = base64Encode(imageBytes);
+      request.fields['image'] = base64Image;
+
+      final streamedResponse = await request.send().timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {
+          throw TimeoutException('Timeout lors de l\'upload ImgBB');
+        },
       );
 
-      request.files.add(file);
-      final streamedResponse =
-          await request.send().timeout(const Duration(seconds: 30));
       final response = await http.Response.fromStream(streamedResponse);
+      print('📊 ImgBB Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        print('✅ Avatar uploadé avec succès');
+        final data = json.decode(response.body);
+        final imageUrl = data['data']['url'];
+        print('✅ Image uploadée: $imageUrl');
+        return imageUrl;
+      } else {
+        print('❌ Erreur ImgBB: ${response.body}');
+        return null;
+      }
+    } catch (e) {
+      print('❌ Erreur _uploadToImgBB: $e');
+      return null;
+    }
+  }
+
+  // 🔄 Mettre à jour l'URL de l'avatar dans Django
+  Future<bool> _updateAvatarUrl(String username, String avatarUrl) async {
+    try {
+      print('🔄 Mise à jour URL avatar dans Django...');
+      final url = Uri.parse('$baseUrl/profiles/$username/update/');
+
+      final response = await http
+          .put(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: json.encode({'avatar_url': avatarUrl}),
+          )
+          .timeout(timeout);
+
+      print('📊 Django Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        print('✅ Avatar URL mis à jour dans Django');
         return true;
       } else {
-        print('❌ Erreur upload: ${response.statusCode}');
+        print('❌ Erreur mise à jour Django: ${response.body}');
         return false;
       }
     } catch (e) {
-      print('❌ Erreur uploadAvatarWeb: $e');
+      print('❌ Erreur _updateAvatarUrl: $e');
       return false;
     }
   }
 
+  // SUPPRIMÉ uploadAvatarWeb car maintenant géré par uploadAvatar
+
   Future<bool> deleteAvatar(String username) async {
     try {
       print('🗑️ Suppression avatar pour: $username');
-      final url = Uri.parse('$baseUrl/profiles/$username/avatar/delete/');
 
-      final response = await http.delete(url).timeout(timeout);
+      // Mettre l'avatar_url à null dans Django
+      final url = Uri.parse('$baseUrl/profiles/$username/update/');
+      final response = await http
+          .put(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: json.encode({'avatar_url': null}),
+          )
+          .timeout(timeout);
+
       print('📊 Status code: ${response.statusCode}');
 
       if (response.statusCode == 200) {

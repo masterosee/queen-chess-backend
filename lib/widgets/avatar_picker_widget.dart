@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import '../config/api_config.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../config/api_config.dart';
 import 'package:image_picker/image_picker.dart';
+import '../config/api_config.dart';
 import 'dart:io';
+import '../config/api_config.dart';
 import '../services/profile_service.dart';
+import '../config/api_config.dart';
 
 class AvatarPickerWidget extends StatefulWidget {
   final String username;
@@ -202,7 +207,7 @@ class _AvatarPickerWidgetState extends State<AvatarPickerWidget> {
     }
 
     // Sinon, construire l'URL complète
-    return 'http://127.0.0.1:8000$url';
+    return ApiConfig.getAvatarUrl(url);
   }
 
   // ═══════════════════════════════════════════════════════════════════

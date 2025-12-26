@@ -1,12 +1,15 @@
 import 'dart:convert';
+import '../config/api_config.dart';
 import 'package:http/http.dart' as http;
+import '../config/api_config.dart';
+import '../config/api_config.dart';
 
 class GameService {
   // ⚠️ IMPORTANT: Changer selon votre configuration
   // - Chrome/Edge: http://127.0.0.1:8000/api/game
   // - Émulateur Android: http://10.0.2.2:8000/api/game
   // - Appareil physique: http://[IP_DE_VOTRE_PC]:8000/api/game
-  static const String baseUrl = 'http://127.0.0.1:8000/api/game';
+  static String get baseUrl => ApiConfig.gameApiUrl;
 
   // Timeout par défaut pour les requêtes
   static const Duration timeout = Duration(seconds: 10);

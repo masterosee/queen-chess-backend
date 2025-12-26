@@ -1,14 +1,25 @@
 import 'dart:async';
+import '../config/api_config.dart';
 import 'package:flutter/material.dart';
+import '../config/api_config.dart';
 import 'package:chess/chess.dart' as chess_lib;
+import '../config/api_config.dart';
 import 'package:http/http.dart' as http;
+import '../config/api_config.dart';
 import 'dart:convert';
+import '../config/api_config.dart';
 import '../widgets/custom_chess_board.dart';
+import '../config/api_config.dart';
 import '../widgets/chat_widget.dart';
+import '../config/api_config.dart';
 import '../services/ai_service.dart';
+import '../config/api_config.dart';
 import '../services/websocket_service.dart';
+import '../config/api_config.dart';
 import '../services/profile_service.dart';
+import '../config/api_config.dart';
 import '../screens/profile_screen.dart';
+import '../config/api_config.dart';
 
 class GameScreen extends StatefulWidget {
   final int gameId;
@@ -151,7 +162,7 @@ class _GameScreenState extends State<GameScreen> {
     print('📡 Chargement données jeu depuis API...');
 
     try {
-      final url = 'http://127.0.0.1:8000/api/game/${widget.gameId}/state/';
+      final url = '${ApiConfig.gameApiUrl}/${widget.gameId}/state/';
       final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200) {
@@ -227,7 +238,7 @@ class _GameScreenState extends State<GameScreen> {
     print('🎯 [LOAD_OPPONENT_API] Récupération adversaire...');
 
     try {
-      final gameUrl = 'http://127.0.0.1:8000/api/game/${widget.gameId}/state/';
+      final gameUrl = '${ApiConfig.gameApiUrl}/${widget.gameId}/state/';
       final gameResponse = await http.get(Uri.parse(gameUrl));
 
       if (gameResponse.statusCode == 200) {
@@ -1049,7 +1060,7 @@ class _GameScreenState extends State<GameScreen> {
       return avatarUrl;
     }
 
-    return 'http://127.0.0.1:8000$avatarUrl';
+    return ApiConfig.getAvatarUrl(avatarUrl);
   }
 
   // ===========================================================

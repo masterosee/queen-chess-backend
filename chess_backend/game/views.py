@@ -349,7 +349,7 @@ def game_state(request, game_id):
                 'connected': white_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else white_player.username[:2].upper(),
-                'avatar_url': profile.avatar_url if (profile and profile.avatar_url) else (request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://') if (profile and profile.avatar_image) else None),
+                'avatar_url': profile.avatar_url if (profile and profile.avatar_url) else (request.build_absolute_uri(profile.avatar_image.url) if (profile and profile.avatar_image) else None),
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -365,7 +365,7 @@ def game_state(request, game_id):
                 'connected': black_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else black_player.username[:2].upper(),
-                'avatar_url': profile.avatar_url if (profile and profile.avatar_url) else (request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://') if (profile and profile.avatar_image) else None),
+                'avatar_url': profile.avatar_url if (profile and profile.avatar_url) else (request.build_absolute_uri(profile.avatar_image.url) if (profile and profile.avatar_image) else None),
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -487,7 +487,7 @@ def get_profile(request, username):
             
             avatar_url = None
             if profile.avatar_image:
-                avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+                avatar_url = request.build_absolute_uri(profile.avatar_image.url)
                 print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
             
             return Response({
@@ -548,7 +548,7 @@ def create_profile(request):
             
             avatar_url = None
             if existing_profile.avatar_image:
-                avatar_url = request.build_absolute_uri(existing_profile.avatar_image.url).replace('http://', 'https://')
+                avatar_url = request.build_absolute_uri(existing_profile.avatar_image.url)
             
             response_data = {
                 'success': True,
@@ -703,7 +703,7 @@ def update_profile(request, username):
         # Construire la réponse
         avatar_url = None
         if profile.avatar_image:
-            avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+            avatar_url = request.build_absolute_uri(profile.avatar_image.url)
         
         response_data = {
             'success': True,
@@ -750,7 +750,7 @@ def list_profiles(request):
         for profile in profiles:
             avatar_url = None
             if profile.avatar_image:
-                avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+                avatar_url = request.build_absolute_uri(profile.avatar_image.url)
             
             profiles_data.append({
                 'username': profile.username,
@@ -823,7 +823,7 @@ def upload_avatar(request, username):
         profile.avatar_image = avatar_file
         profile.save()
         
-        avatar_url = request.build_absolute_uri(profile.avatar_image.url).replace('http://', 'https://')
+        avatar_url = request.build_absolute_uri(profile.avatar_image.url)
         
         return Response({
             'success': True,

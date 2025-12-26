@@ -1,7 +1,10 @@
 // services/websocket_service.dart
 import 'dart:async';
+import '../config/api_config.dart';
 import 'dart:convert';
+import '../config/api_config.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import '../config/api_config.dart';
 
 class WebSocketService {
   WebSocketChannel? _channel;
@@ -57,7 +60,7 @@ class WebSocketService {
     _reconnectAttempts++;
 
     try {
-      final wsUrl = 'ws://127.0.0.1:8000/ws/game/$gameId/?player_id=$playerId';
+      final wsUrl = ApiConfig.getGameWebSocketUrl(gameId.toString(), playerId.toString());
       print('🔌 Connexion WebSocket (tentative #$_reconnectAttempts): $wsUrl');
 
       _channel = WebSocketChannel.connect(Uri.parse(wsUrl));
