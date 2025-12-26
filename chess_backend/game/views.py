@@ -27,8 +27,19 @@ def test_connection(request):
 def create_game(request):
     """Créer une nouvelle partie"""
     try:
-        username = request.data.get('username', 'Joueur1')
+        # ✅ NE PAS mettre de valeur par défaut - forcer Flutter à envoyer le username
+        username = request.data.get('username')
+        
+        # ✅ Validation stricte
+        if not username or username.strip() == '':
+            return Response({
+                'error': 'Le nom d\'utilisateur est requis'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        username = username.strip()  # Nettoyer les espaces
         time_per_player = request.data.get('time_per_player')
+        
+        print(f"\n🎮 [CREATE_GAME] Username reçu: {username}")
         
         # Créer la partie
         game = Game.objects.create(time_per_player=time_per_player)
@@ -70,9 +81,87 @@ def create_game(request):
         }, status=status.HTTP_201_CREATED)
         
     except Exception as e:
+        print(f"❌ [CREATE_GAME] Erreur: {e}")
+        import traceback
+        traceback.print_exc()
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+@api_view(['POST'])
+def join_game(request, game_id):
+    """Rejoindre une partie existante"""
+    try:
+        # ✅ NE PAS mettre de valeur par défaut
+        username = request.data.get('username')
+        
+        # ✅ Validation stricte
+        if not username or username.strip() == '':
+            return Response({
+                'error': 'Le nom d\'utilisateur est requis'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        username = username.strip()  # Nettoyer les espaces
+        
+        print(f"\n🎮 [JOIN_GAME] Username reçu: {username}, Game ID: {game_id}")
+        
+        game = Game.objects.get(id=game_id)
+        
+        # Vérifier si la partie est disponible
+        if game.status != 'waiting':
+            return Response({
+                'error': 'Cette partie n\'est pas disponible'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Ajouter le joueur
+        try:
+            player = game.add_player(username)
+        except ValueError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Récupérer TOUS les joueurs
+        all_players = []
+        for p in game.players.all():
+            player_data = {
+                'id': p.id,
+                'username': p.username,
+                'color': p.color,
+                'connected': p.connected,
+            }
+            
+            if p.profile:
+                player_data.update({
+                    'avatar_color': p.profile.avatar_color,
+                    'avatar_initials': p.profile.avatar_initials,
+                })
+            
+            all_players.append(player_data)
+        
+        # Trouver l'adversaire
+        opponent = None
+        for p in all_players:
+            if p['username'] != username:
+                opponent = p
+                break
+        
+        return Response({
+            'success': True,
+            'game_id': game.id,
+            'player_id': player.id,
+            'color': player.color,
+            'status': game.status,
+            'fen': game.fen,
+            'message': f'Partie rejointe avec succès - Vous êtes {player.color}',
+            'all_players': all_players,
+            'opponent': opponent
+        }, status=status.HTTP_200_OK)
+        
+    except Game.DoesNotExist:
+        return Response({'error': 'Partie introuvable'}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+        print(f"❌ [JOIN_GAME] Erreur: {e}")
+        import traceback
+        traceback.print_exc()
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 @api_view(['GET'])
 def get_game_details(request, game_id):
     """
