@@ -180,4 +180,13 @@ REST_FRAMEWORK = {
     ],
 }
 
-IMGBB_API_KEY = '2d9165ba29dc83c92adbf1dc80439787'
+# ============================================================================
+# CONFIGURATION IMGBB (Upload d'avatars)
+# ============================================================================
+IMGBB_API_KEY = os.environ.get('IMGBB_API_KEY', '2d9165ba29dc83c92adbf1dc80439787')
+
+# ============================================================================
+# CONFIGURATION HTTPS (Pour Render)
+# ============================================================================
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
