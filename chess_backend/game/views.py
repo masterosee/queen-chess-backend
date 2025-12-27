@@ -7,6 +7,9 @@ from PIL import Image
 import os
 import random
 import chess
+import requests
+import base64
+from django.conf import settings
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -438,7 +441,7 @@ def game_state(request, game_id):
                 'connected': white_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else white_player.username[:2].upper(),
-                'avatar_url': profile.avatar_url if (profile and profile.avatar_url) else (request.build_absolute_uri(profile.avatar_image.url) if (profile and profile.avatar_image) else None),
+                'avatar_url': profile.avatar_url if profile else None,
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -454,7 +457,7 @@ def game_state(request, game_id):
                 'connected': black_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else black_player.username[:2].upper(),
-                'avatar_url': profile.avatar_url if (profile and profile.avatar_url) else (request.build_absolute_uri(profile.avatar_image.url) if (profile and profile.avatar_image) else None),
+                'avatar_url': profile.avatar_url if profile else None,
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -574,10 +577,8 @@ def get_profile(request, username):
         if profile:
             print(f"✅ [GET_PROFILE] Profil trouvé: {username}")
             
-            avatar_url = None
-            if profile.avatar_image:
-                avatar_url = request.build_absolute_uri(profile.avatar_image.url)
-                print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
+            avatar_url = profile.avatar_url
+            print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
             
             return Response({
                 'id': profile.id,
@@ -863,16 +864,26 @@ def list_profiles(request):
 
 @api_view(['POST'])
 def upload_avatar(request, username):
-    """Upload d'une image d'avatar pour un joueur"""
+    """Upload d'une image d'avatar vers ImgBB"""
     try:
+        print(f"\n{'='*60}")
+        print(f"📤 [UPLOAD_AVATAR] Début upload pour: {username}")
+        print(f"{'='*60}")
+        
         avatar_file = request.FILES.get('avatar')
         
         if not avatar_file:
+            print("❌ Aucun fichier reçu")
             return Response({'error': 'Image requise'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        print(f"📁 Fichier reçu: {avatar_file.name}")
+        print(f"📏 Taille: {avatar_file.size / 1024:.2f} KB")
+        print(f"🎨 Type: {avatar_file.content_type}")
         
         # Vérifier le type de fichier
         allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
         if avatar_file.content_type not in allowed_types:
+            print(f"❌ Type non supporté: {avatar_file.content_type}")
             return Response(
                 {'error': 'Format non supporté. Utilisez JPEG, PNG, GIF ou WebP'},
                 status=status.HTTP_400_BAD_REQUEST
@@ -880,6 +891,7 @@ def upload_avatar(request, username):
         
         # Vérifier la taille (max 5MB)
         if avatar_file.size > 5 * 1024 * 1024:
+            print(f"❌ Fichier trop grand: {avatar_file.size / (1024*1024):.2f} MB")
             return Response(
                 {'error': 'Image trop grande. Maximum 5MB'},
                 status=status.HTTP_400_BAD_REQUEST
@@ -889,46 +901,113 @@ def upload_avatar(request, username):
         try:
             img = Image.open(avatar_file)
             img.verify()
-            # Réouvrir après verify (qui ferme le fichier)
-            avatar_file.seek(0)
-        except Exception:
+            avatar_file.seek(0)  # Reset après verify
+            print("✅ Image valide")
+        except Exception as e:
+            print(f"❌ Image invalide: {e}")
             return Response(
                 {'error': 'Fichier image invalide'},
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        # Récupérer ou créer le profil
-        profile, created = PlayerProfile.objects.get_or_create(username=username)
+        # 🔥 UPLOAD VERS IMGBB
+        print("📤 Upload vers ImgBB...")
         
-        # Supprimer l'ancien avatar s'il existe
-        if profile.avatar_image:
-            try:
-                if os.path.isfile(profile.avatar_image.path):
-                    os.remove(profile.avatar_image.path)
-            except Exception as e:
-                print(f"Erreur suppression ancien avatar: {e}")
+        api_key = settings.IMGBB_API_KEY
         
-        # Sauvegarder le nouveau avatar
-        profile.avatar_image = avatar_file
-        profile.save()
+        if not api_key:
+            print("❌ Clé API ImgBB manquante!")
+            return Response(
+                {'error': 'Configuration serveur incorrecte (IMGBB_API_KEY manquante)'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
         
-        avatar_url = request.build_absolute_uri(profile.avatar_image.url)
+        print(f"🔑 Clé API: {api_key[:10]}...")
         
-        return Response({
-            'success': True,
-            'message': 'Avatar uploadé avec succès',
-            'avatar_url': avatar_url,
-            'username': profile.username,
-            'avatar_color': profile.avatar_color,
-            'avatar_initials': profile.avatar_initials,
-        }, status=status.HTTP_200_OK)
+        # Encoder l'image en base64
+        avatar_file.seek(0)
+        image_data = base64.b64encode(avatar_file.read()).decode('utf-8')
+        print(f"✅ Image encodée en base64: {len(image_data)} caractères")
+        
+        # Préparer la requête ImgBB
+        url = 'https://api.imgbb.com/1/upload'
+        payload = {
+            'key': api_key,
+            'image': image_data,
+            'name': f"{username}_avatar"
+        }
+        
+        print("🌐 Envoi vers ImgBB...")
+        response = requests.post(url, data=payload, timeout=30)
+        
+        print(f"📊 Réponse ImgBB: Status {response.status_code}")
+        
+        if response.status_code == 200:
+            data = response.json()
+            
+            if data.get('success'):
+                imgbb_url = data['data']['url']
+                print(f"✅ Upload réussi!")
+                print(f"🔗 URL ImgBB: {imgbb_url}")
+                
+                # Récupérer ou créer le profil
+                profile, created = PlayerProfile.objects.get_or_create(username=username)
+                
+                if created:
+                    print(f"🆕 Nouveau profil créé pour {username}")
+                else:
+                    print(f"✅ Profil existant trouvé pour {username}")
+                
+                # ✅ SAUVEGARDER L'URL IMGBB (pas le fichier local!)
+                profile.avatar_url = imgbb_url
+                profile.save()
+                
+                print(f"💾 Avatar URL sauvegardé dans le profil")
+                print(f"{'='*60}\n")
+                
+                return Response({
+                    'success': True,
+                    'message': 'Avatar uploadé avec succès',
+                    'avatar_url': imgbb_url,
+                    'username': profile.username,
+                    'avatar_color': profile.avatar_color,
+                    'avatar_initials': profile.avatar_initials,
+                }, status=status.HTTP_200_OK)
+            else:
+                error_msg = data.get('error', {}).get('message', 'Erreur inconnue')
+                print(f"❌ ImgBB erreur: {error_msg}")
+                print(f"{'='*60}\n")
+                return Response(
+                    {'error': f'Erreur ImgBB: {error_msg}'},
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                )
+        else:
+            error_data = response.text
+            print(f"❌ Erreur HTTP {response.status_code}")
+            print(f"📄 Réponse: {error_data[:200]}")
+            print(f"{'='*60}\n")
+            return Response(
+                {'error': f'Erreur serveur ImgBB (Status {response.status_code})'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
         
     except PlayerProfile.DoesNotExist:
+        print(f"❌ Profil introuvable: {username}")
+        print(f"{'='*60}\n")
         return Response({'error': 'Profil introuvable'}, status=status.HTTP_404_NOT_FOUND)
+    except requests.Timeout:
+        print("❌ Timeout lors de l'upload vers ImgBB")
+        print(f"{'='*60}\n")
+        return Response(
+            {'error': 'Timeout lors de l\'upload. Réessayez.'},
+            status=status.HTTP_504_GATEWAY_TIMEOUT
+        )
     except Exception as e:
+        print(f"❌ Erreur inattendue: {e}")
+        import traceback
+        print(traceback.format_exc())
+        print(f"{'='*60}\n")
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
 @api_view(['DELETE'])
 def delete_avatar(request, username):
     """Supprimer l'avatar d'un joueur"""
