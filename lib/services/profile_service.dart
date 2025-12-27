@@ -11,8 +11,9 @@ class ProfileService {
   static String get baseUrl => ApiConfig.gameApiUrl;
   static const Duration timeout = Duration(seconds: 10);
 
-  // 🔑 VOTRE CLÉ API IMGBB (à récupérer sur https://api.imgbb.com/)
-  static const String imgbbApiKey = 'VOTRE_CLE_API_IMGBB_ICI';
+  // 🔑 CLÉ API IMGBB (Obtenez la vôtre sur https://api.imgbb.com/)
+  // ⚠️ REMPLACEZ 'YOUR_IMGBB_API_KEY' par votre vraie clé
+  static const String imgbbApiKey = 'a60bfa62d56bb0b7be85e83e5c04fa8e';
 
   static const List<String> avatarColors = [
     '#FF6B6B',
@@ -35,51 +36,50 @@ class ProfileService {
   Future<void> saveCurrentUsername(String username) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('current_username', username);
-    print('✅ Username sauvegardé localement: $username');
+    print('✅ [SERVICE] Username sauvegardé: $username');
   }
 
   Future<String?> getCurrentUsername() async {
     final prefs = await SharedPreferences.getInstance();
     final username = prefs.getString('current_username');
-    print('📱 Username local: $username');
+    print('📱 [SERVICE] Username local: $username');
     return username;
   }
 
   Future<void> clearCache() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('current_username');
-    print('🗑️ Cache vidé');
+    print('🗑️ [SERVICE] Cache vidé');
   }
 
   Future<Map<String, dynamic>?> getUserProfile({
     required String username,
   }) async {
     try {
-      print('📡 Chargement profil pour: $username');
+      print('📡 [SERVICE] Chargement profil: $username');
       final url = Uri.parse('$baseUrl/profiles/$username/');
-      print('🌐 URL: $url');
+      print('🌐 [SERVICE] URL: $url');
 
       final response = await http.get(url).timeout(timeout, onTimeout: () {
         throw TimeoutException('Timeout lors du chargement du profil');
       });
 
-      print('📊 Status code: ${response.statusCode}');
+      print('📊 [SERVICE] Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        print('✅ Profil chargé: ${data['username']}');
-        print('📸 Avatar URL: ${data['avatar_url']}');
+        print('✅ [SERVICE] Profil chargé: ${data['username']}');
+        print('📸 [SERVICE] Avatar: ${data['avatar_url']}');
         return data;
       } else if (response.statusCode == 404) {
-        print('⚠️ Profil non trouvé pour: $username');
+        print('⚠️ [SERVICE] Profil non trouvé: $username');
         return null;
       } else {
-        print('❌ Erreur: ${response.statusCode}');
-        print('Body: ${response.body}');
+        print('❌ [SERVICE] Erreur: ${response.statusCode} - ${response.body}');
         return null;
       }
     } catch (e) {
-      print('❌ Erreur getUserProfile: $e');
+      print('❌ [SERVICE] Exception getUserProfile: $e');
       return null;
     }
   }
@@ -90,7 +90,7 @@ class ProfileService {
     String? avatarColor,
   }) async {
     try {
-      print('🆕 Création profil pour: $username');
+      print('🆕 [SERVICE] Création profil: $username');
       final url = Uri.parse('$baseUrl/profiles/create/');
       final body = {
         'username': username,
@@ -98,8 +98,7 @@ class ProfileService {
         'avatar_color': avatarColor ?? avatarColors[0],
       };
 
-      print('📤 Body: $body');
-      print('🌐 URL: $url');
+      print('📤 [SERVICE] Body: $body');
 
       final response = await http
           .post(
@@ -109,19 +108,19 @@ class ProfileService {
           )
           .timeout(timeout);
 
-      print('📊 Status code: ${response.statusCode}');
-      print('📄 Response: ${response.body}');
+      print('📊 [SERVICE] Status: ${response.statusCode}');
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = json.decode(response.body);
-        print('✅ Profil créé/récupéré: ${data['profile']['username']}');
+        print('✅ [SERVICE] Profil créé: ${data['profile']['username']}');
         return data['profile'];
       } else {
-        print('❌ Erreur création: ${response.statusCode}');
+        print(
+            '❌ [SERVICE] Erreur création: ${response.statusCode} - ${response.body}');
         return null;
       }
     } catch (e) {
-      print('❌ Erreur createProfile: $e');
+      print('❌ [SERVICE] Exception createProfile: $e');
       return null;
     }
   }
@@ -134,7 +133,7 @@ class ProfileService {
   }) async {
     try {
       print('\n${'=' * 60}');
-      print('📝 UPDATE PROFILE');
+      print('📝 [SERVICE] UPDATE PROFILE');
       print('=' * 60);
       print('👤 Username actuel: $username');
       print('🆕 Nouveau username: $newUsername');
@@ -142,7 +141,7 @@ class ProfileService {
       print('🎨 Couleur: $avatarColor');
 
       final url = Uri.parse('$baseUrl/profiles/$username/update/');
-      print('🌐 URL: $url');
+      print('🌐 [SERVICE] URL: $url');
 
       final body = <String, dynamic>{};
 
@@ -151,19 +150,13 @@ class ProfileService {
           newUsername != username) {
         body['username'] = newUsername;
       }
+      if (bio != null) body['bio'] = bio;
+      if (avatarColor != null) body['avatar_color'] = avatarColor;
 
-      if (bio != null) {
-        body['bio'] = bio;
-      }
-
-      if (avatarColor != null) {
-        body['avatar_color'] = avatarColor;
-      }
-
-      print('📦 Body: $body');
+      print('📦 [SERVICE] Body: $body');
 
       if (body.isEmpty) {
-        print('⚠️ Aucun changement à envoyer');
+        print('⚠️ [SERVICE] Aucun changement');
         print('=' * 60 + '\n');
         return true;
       }
@@ -179,46 +172,44 @@ class ProfileService {
           )
           .timeout(timeout);
 
-      print('📊 Status: ${response.statusCode}');
-      print('📄 Response: ${response.body}');
+      print('📊 [SERVICE] Status: ${response.statusCode}');
+      print('📄 [SERVICE] Response: ${response.body}');
 
       if (response.statusCode == 200) {
-        print('✅ Profil mis à jour !');
-
+        print('✅ [SERVICE] Profil mis à jour !');
         if (newUsername != null && newUsername != username) {
           await saveCurrentUsername(newUsername);
-          print('💾 Username sauvegardé: $newUsername');
         }
-
         print('=' * 60 + '\n');
         return true;
       } else {
-        print('❌ Erreur ${response.statusCode}: ${response.body}');
+        print('❌ [SERVICE] Erreur: ${response.statusCode} - ${response.body}');
         print('=' * 60 + '\n');
         return false;
       }
     } catch (e) {
-      print('❌ Exception: $e');
+      print('❌ [SERVICE] Exception updateProfile: $e');
       print('=' * 60 + '\n');
       return false;
     }
   }
 
-  // ✨ NOUVELLE FONCTION : Upload vers ImgBB puis mise à jour Django
   Future<bool> uploadAvatar(String username, dynamic imageFile) async {
     try {
+      print('📸 [SERVICE] Upload avatar pour: $username');
+
       String? imgbbUrl;
 
       if (kIsWeb) {
         if (imageFile is List<int>) {
           imgbbUrl = await _uploadToImgBB(imageFile, 'avatar.jpg');
         } else {
-          print('❌ Format d\'image invalide pour le web');
+          print('❌ [SERVICE] Format invalide pour le web');
           return false;
         }
       } else {
         if (imageFile is! File) {
-          print('❌ Format d\'image invalide pour mobile');
+          print('❌ [SERVICE] Format invalide pour mobile');
           return false;
         }
         final bytes = await imageFile.readAsBytes();
@@ -226,64 +217,54 @@ class ProfileService {
       }
 
       if (imgbbUrl == null) {
-        print('❌ Échec upload vers ImgBB');
+        print('❌ [SERVICE] Échec upload ImgBB');
         return false;
       }
 
-      print('✅ Image uploadée sur ImgBB: $imgbbUrl');
-
-      // Maintenant, mettre à jour le profil Django avec l'URL ImgBB
+      print('✅ [SERVICE] Image sur ImgBB: $imgbbUrl');
       return await _updateAvatarUrl(username, imgbbUrl);
     } catch (e) {
-      print('❌ Erreur uploadAvatar: $e');
+      print('❌ [SERVICE] Exception uploadAvatar: $e');
       return false;
     }
   }
 
-  // 📤 Upload vers ImgBB
   Future<String?> _uploadToImgBB(List<int> imageBytes, String filename) async {
     try {
-      print('📤 Upload vers ImgBB...');
+      print('📤 [SERVICE] Upload vers ImgBB...');
 
       final url = Uri.parse('https://api.imgbb.com/1/upload');
       final request = http.MultipartRequest('POST', url);
 
-      // Ajouter la clé API
       request.fields['key'] = imgbbApiKey;
-
-      // Ajouter l'image en base64
-      final base64Image = base64Encode(imageBytes);
-      request.fields['image'] = base64Image;
+      request.fields['image'] = base64Encode(imageBytes);
 
       final streamedResponse = await request.send().timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          throw TimeoutException('Timeout lors de l\'upload ImgBB');
-        },
-      );
+            const Duration(seconds: 30),
+            onTimeout: () => throw TimeoutException('Timeout ImgBB'),
+          );
 
       final response = await http.Response.fromStream(streamedResponse);
-      print('📊 ImgBB Status: ${response.statusCode}');
+      print('📊 [SERVICE] ImgBB Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final imageUrl = data['data']['url'];
-        print('✅ Image uploadée: $imageUrl');
+        print('✅ [SERVICE] ImgBB URL: $imageUrl');
         return imageUrl;
       } else {
-        print('❌ Erreur ImgBB: ${response.body}');
+        print('❌ [SERVICE] ImgBB Error: ${response.body}');
         return null;
       }
     } catch (e) {
-      print('❌ Erreur _uploadToImgBB: $e');
+      print('❌ [SERVICE] Exception _uploadToImgBB: $e');
       return null;
     }
   }
 
-  // 🔄 Mettre à jour l'URL de l'avatar dans Django
   Future<bool> _updateAvatarUrl(String username, String avatarUrl) async {
     try {
-      print('🔄 Mise à jour URL avatar dans Django...');
+      print('🔄 [SERVICE] Mise à jour avatar dans Django...');
       final url = Uri.parse('$baseUrl/profiles/$username/update/');
 
       final response = await http
@@ -297,28 +278,25 @@ class ProfileService {
           )
           .timeout(timeout);
 
-      print('📊 Django Status: ${response.statusCode}');
+      print('📊 [SERVICE] Django Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        print('✅ Avatar URL mis à jour dans Django');
+        print('✅ [SERVICE] Avatar mis à jour dans Django');
         return true;
       } else {
-        print('❌ Erreur mise à jour Django: ${response.body}');
+        print('❌ [SERVICE] Erreur Django: ${response.body}');
         return false;
       }
     } catch (e) {
-      print('❌ Erreur _updateAvatarUrl: $e');
+      print('❌ [SERVICE] Exception _updateAvatarUrl: $e');
       return false;
     }
   }
 
-  // SUPPRIMÉ uploadAvatarWeb car maintenant géré par uploadAvatar
-
   Future<bool> deleteAvatar(String username) async {
     try {
-      print('🗑️ Suppression avatar pour: $username');
+      print('🗑️ [SERVICE] Suppression avatar: $username');
 
-      // Mettre l'avatar_url à null dans Django
       final url = Uri.parse('$baseUrl/profiles/$username/update/');
       final response = await http
           .put(
@@ -328,17 +306,17 @@ class ProfileService {
           )
           .timeout(timeout);
 
-      print('📊 Status code: ${response.statusCode}');
+      print('📊 [SERVICE] Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        print('✅ Avatar supprimé');
+        print('✅ [SERVICE] Avatar supprimé');
         return true;
       } else {
-        print('❌ Erreur: ${response.statusCode}');
+        print('❌ [SERVICE] Erreur: ${response.statusCode}');
         return false;
       }
     } catch (e) {
-      print('❌ Erreur deleteAvatar: $e');
+      print('❌ [SERVICE] Exception deleteAvatar: $e');
       return false;
     }
   }
