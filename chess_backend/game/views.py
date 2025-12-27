@@ -332,9 +332,12 @@ def game_state(request, game_id):
         black_data = None
         
         if white_player:
-            profile = PlayerProfile.objects.filter(username=white_player.username).first()
-            if not profile:
-                profile = white_player.profile
+            # 🔥 CORRECTION: Utiliser Player.profile directement au lieu de chercher par username
+            profile = white_player.profile
+            
+            # Si le profil existe, rafraîchir depuis la BDD pour avoir les dernières modifs
+            if profile:
+                profile.refresh_from_db()
             
             white_data = {
                 'username': profile.username if profile else white_player.username,
@@ -347,9 +350,12 @@ def game_state(request, game_id):
             }
         
         if black_player:
-            profile = PlayerProfile.objects.filter(username=black_player.username).first()
-            if not profile:
-                profile = black_player.profile
+            # 🔥 CORRECTION: Utiliser Player.profile directement au lieu de chercher par username
+            profile = black_player.profile
+            
+            # Si le profil existe, rafraîchir depuis la BDD pour avoir les dernières modifs
+            if profile:
+                profile.refresh_from_db()
             
             black_data = {
                 'username': profile.username if profile else black_player.username,
@@ -392,6 +398,7 @@ def game_state(request, game_id):
         print(f"📊 État du jeu #{game_id}:")
         print(f"   - Blanc: {white_data['username'] if white_data else 'Aucun'}")
         print(f"   - Noir: {black_data['username'] if black_data else 'Aucun'}")
+        print(f"   - Status: {game.status}")
         
         return Response(response_data, status=status.HTTP_200_OK)
         
@@ -402,8 +409,6 @@ def game_state(request, game_id):
         import traceback
         print(traceback.format_exc())
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
 @api_view(['GET'])
 def get_game_state(request, game_id):
     """Alias pour game_state"""
