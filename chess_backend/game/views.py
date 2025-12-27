@@ -785,6 +785,11 @@ def update_profile(request, username):
         if 'avatar_color' in request.data:
             profile.avatar_color = request.data['avatar_color']
             print(f"🎨 Couleur: {profile.avatar_color}")
+# Mettre à jour l'avatar URL (ImgBB)
+if 'avatar_url' in request.data:
+    avatar_url = request.data['avatar_url']
+    print(f"📸 Avatar URL: {avatar_url}")
+    profile.avatar_url = avatar_url
         
         # Sauvegarder
         profile.save()
