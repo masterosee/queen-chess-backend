@@ -13,7 +13,7 @@ class ProfileService {
 
   // 🔑 CLÉ API IMGBB (Obtenez la vôtre sur https://api.imgbb.com/)
   // ⚠️ REMPLACEZ 'YOUR_IMGBB_API_KEY' par votre vraie clé
-  static const String imgbbApiKey = 'a60bfa62d56bb0b7be85e83e5c04fa8e';
+  static const String imgbbApiKey = '2d9165ba29dc83c92adbf1dc80439787';
 
   static const List<String> avatarColors = [
     '#FF6B6B',
