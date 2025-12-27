@@ -1,4 +1,4 @@
-# game/views.py
+# game/views.py - PARTIE 1/4
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -30,30 +30,25 @@ def test_connection(request):
 def create_game(request):
     """Créer une nouvelle partie"""
     try:
-        # ✅ NE PAS mettre de valeur par défaut - forcer Flutter à envoyer le username
         username = request.data.get('username')
         
-        # ✅ Validation stricte
         if not username or username.strip() == '':
             return Response({
                 'error': 'Le nom d\'utilisateur est requis'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        username = username.strip()  # Nettoyer les espaces
+        username = username.strip()
         time_per_player = request.data.get('time_per_player')
         
         print(f"\n🎮 [CREATE_GAME] Username reçu: {username}")
         
-        # Créer la partie
         game = Game.objects.create(time_per_player=time_per_player)
         
-        # Ajouter le joueur
         try:
             player = game.add_player(username)
         except ValueError as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
-        # Récupérer TOUS les joueurs
         all_players = []
         for p in game.players.all():
             player_data = {
@@ -89,39 +84,36 @@ def create_game(request):
         traceback.print_exc()
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+# game/views.py - PARTIE 2/4
+# Colle cette partie APRÈS la partie 1
 
 @api_view(['POST'])
 def join_game(request, game_id):
     """Rejoindre une partie existante"""
     try:
-        # ✅ NE PAS mettre de valeur par défaut
         username = request.data.get('username')
         
-        # ✅ Validation stricte
         if not username or username.strip() == '':
             return Response({
                 'error': 'Le nom d\'utilisateur est requis'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        username = username.strip()  # Nettoyer les espaces
+        username = username.strip()
         
         print(f"\n🎮 [JOIN_GAME] Username reçu: {username}, Game ID: {game_id}")
         
         game = Game.objects.get(id=game_id)
         
-        # Vérifier si la partie est disponible
         if game.status != 'waiting':
             return Response({
                 'error': 'Cette partie n\'est pas disponible'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        # Ajouter le joueur
         try:
             player = game.add_player(username)
         except ValueError as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
-        # Récupérer TOUS les joueurs
         all_players = []
         for p in game.players.all():
             player_data = {
@@ -139,7 +131,6 @@ def join_game(request, game_id):
             
             all_players.append(player_data)
         
-        # Trouver l'adversaire
         opponent = None
         for p in all_players:
             if p['username'] != username:
@@ -165,18 +156,15 @@ def join_game(request, game_id):
         import traceback
         traceback.print_exc()
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 @api_view(['GET'])
 def get_game_details(request, game_id):
-    """
-    Récupère les détails d'une partie (joueurs, état, etc.)
-    GET /api/game/games/{game_id}/
-    """
+    """Récupère les détails d'une partie"""
     print(f'\n🎮 [GET_GAME_DETAILS] Demande pour partie #{game_id}')
     
     try:
         game = Game.objects.get(id=game_id)
-        
-        # Récupérer les joueurs
         players = Player.objects.filter(game=game)
         
         white_player = None
@@ -193,7 +181,6 @@ def get_game_details(request, game_id):
         print(f'      - Joueur blanc: {white_player}')
         print(f'      - Joueur noir: {black_player}')
         print(f'      - Statut: {game.status}')
-        print(f'      - Tour actuel: {game.current_turn}')
         
         return Response({
             'id': game.id,
@@ -207,91 +194,21 @@ def get_game_details(request, game_id):
     
     except Game.DoesNotExist:
         print(f'   ❌ Partie #{game_id} non trouvée')
-        return Response({
-            'error': 'Partie non trouvée'
-        }, status=status.HTTP_404_NOT_FOUND)
+        return Response({'error': 'Partie non trouvée'}, status=status.HTTP_404_NOT_FOUND)
     
     except Exception as e:
         print(f'   ❌ Erreur: {e}')
         import traceback
         traceback.print_exc()
-        return Response({
-            'error': str(e)
-        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-@api_view(['POST'])
-def join_game(request, game_id):
-    """Rejoindre une partie existante"""
-    try:
-        username = request.data.get('username', 'Joueur2')
-        
-        game = Game.objects.get(id=game_id)
-        
-        # Vérifier si la partie est disponible
-        if game.status != 'waiting':
-            return Response({
-                'error': 'Cette partie n\'est pas disponible'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Ajouter le joueur
-        try:
-            player = game.add_player(username)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Récupérer TOUS les joueurs
-        all_players = []
-        for p in game.players.all():
-            player_data = {
-                'id': p.id,
-                'username': p.username,
-                'color': p.color,
-                'connected': p.connected,
-            }
-            
-            if p.profile:
-                player_data.update({
-                    'avatar_color': p.profile.avatar_color,
-                    'avatar_initials': p.profile.avatar_initials,
-                })
-            
-            all_players.append(player_data)
-        
-        # Trouver l'adversaire
-        opponent = None
-        for p in all_players:
-            if p['username'] != username:
-                opponent = p
-                break
-        
-        return Response({
-            'success': True,
-            'game_id': game.id,
-            'player_id': player.id,
-            'color': player.color,
-            'status': game.status,
-            'fen': game.fen,
-            'message': f'Partie rejointe avec succès - Vous êtes {player.color}',
-            'all_players': all_players,
-            'opponent': opponent
-        }, status=status.HTTP_200_OK)
-        
-    except Game.DoesNotExist:
-        return Response({'error': 'Partie introuvable'}, status=status.HTTP_404_NOT_FOUND)
-    except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 @api_view(['POST'])
 def make_move(request, game_id):
-    """
-    🔴 AMÉLIORÉ : Valider et enregistrer un coup d'échecs avec validation complète
-    """
+    """Valider et enregistrer un coup d'échecs"""
     try:
         game = Game.objects.get(id=game_id)
         
-        # Récupérer les informations du coup
         from_square = request.data.get('from')
         to_square = request.data.get('to')
         promotion = request.data.get('promotion', 'q')
@@ -302,7 +219,6 @@ def make_move(request, game_id):
                 'error': 'Paramètres manquants (from, to, player_id)'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        # Récupérer le joueur
         try:
             player = Player.objects.get(id=player_id, game=game)
         except Player.DoesNotExist:
@@ -310,13 +226,11 @@ def make_move(request, game_id):
                 'error': 'Joueur introuvable dans cette partie'
             }, status=status.HTTP_404_NOT_FOUND)
         
-        # Vérifier que c'est bien le tour du joueur
         if player.color != game.current_turn:
             return Response({
                 'error': f"Ce n'est pas votre tour ! C'est au tour des {game.current_turn}s"
             }, status=status.HTTP_403_FORBIDDEN)
         
-        # Valider le coup avec python-chess
         try:
             board = chess.Board(game.fen)
         except ValueError:
@@ -325,27 +239,22 @@ def make_move(request, game_id):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
         try:
-            # Construire le coup UCI
             uci_move = f"{from_square}{to_square}"
             if promotion and promotion != 'q':
                 uci_move += promotion
             
             move = chess.Move.from_uci(uci_move)
             
-            # Vérifier si le coup est légal
             if move not in board.legal_moves:
                 return Response({
                     'error': 'Coup illégal',
                     'legal_moves': [m.uci() for m in board.legal_moves]
                 }, status=status.HTTP_400_BAD_REQUEST)
             
-            
             board.push(move)
             
-            # 🔥 CORRECTION: Calculer le numéro du coup
             move_count = game.moves.count() + 1
             
-            # Enregistrer le coup dans la base de données
             Move.objects.create(
                 game=game,
                 player=player,
@@ -353,15 +262,13 @@ def make_move(request, game_id):
                 to_square=to_square,
                 promotion=promotion if promotion != 'q' else None,
                 fen_after=board.fen(),
-                move_number=move_count  # ✅ AJOUTÉ
+                move_number=move_count
             )
             
-            # Mettre à jour l'état de la partie
             game.fen = board.fen()
             game.current_turn = 'black' if game.current_turn == 'white' else 'white'
             game.move_count = board.fullmove_number
             
-            # Vérifier la fin de partie
             if board.is_checkmate():
                 game.status = 'finished'
                 game.winner = 'white' if board.turn == chess.BLACK else 'black'
@@ -404,9 +311,7 @@ def make_move(request, game_id):
             }, status=status.HTTP_400_BAD_REQUEST)
             
     except Game.DoesNotExist:
-        return Response({
-            'error': 'Partie introuvable'
-        }, status=status.HTTP_404_NOT_FOUND)
+        return Response({'error': 'Partie introuvable'}, status=status.HTTP_404_NOT_FOUND)
     except Exception as e:
         return Response({
             'error': f'Erreur serveur: {str(e)}'
@@ -420,19 +325,15 @@ def game_state(request, game_id):
         game = Game.objects.get(id=game_id)
         players = game.players.all()
         
-        # 🆕 RÉCUPÉRER LES PROFILS À JOUR
         white_player = players.filter(color='white').first()
         black_player = players.filter(color='black').first()
         
-        # Construire les données des joueurs
         white_data = None
         black_data = None
         
         if white_player:
-            # 🆕 RÉCUPÉRER LE PROFIL ACTUEL (pas le username du Player)
             profile = PlayerProfile.objects.filter(username=white_player.username).first()
             if not profile:
-                # Si pas de profil, chercher par l'ancien username via le Player.profile
                 profile = white_player.profile
             
             white_data = {
@@ -446,7 +347,6 @@ def game_state(request, game_id):
             }
         
         if black_player:
-            # 🆕 RÉCUPÉRER LE PROFIL ACTUEL
             profile = PlayerProfile.objects.filter(username=black_player.username).first()
             if not profile:
                 profile = black_player.profile
@@ -461,11 +361,9 @@ def game_state(request, game_id):
                 'rating': profile.rating if profile else 1200,
             }
         
-        # Récupérer les messages de chat
         chat_messages = game.chat_messages.all().order_by('timestamp')
         messages_data = [msg.to_dict() for msg in chat_messages]
         
-        # Récupérer les coups
         moves = game.moves.all().order_by('move_number')
         moves_data = []
         for move in moves:
@@ -494,28 +392,21 @@ def game_state(request, game_id):
         print(f"📊 État du jeu #{game_id}:")
         print(f"   - Blanc: {white_data['username'] if white_data else 'Aucun'}")
         print(f"   - Noir: {black_data['username'] if black_data else 'Aucun'}")
-        print(f"   - Status: {game.status}")
         
         return Response(response_data, status=status.HTTP_200_OK)
         
     except Game.DoesNotExist:
-        return Response(
-            {'error': 'Partie non trouvée'},
-            status=status.HTTP_404_NOT_FOUND
-        )
+        return Response({'error': 'Partie non trouvée'}, status=status.HTTP_404_NOT_FOUND)
     except Exception as e:
         print(f"❌ Erreur game_state: {e}")
         import traceback
         print(traceback.format_exc())
-        return Response(
-            {'error': str(e)},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 @api_view(['GET'])
 def get_game_state(request, game_id):
-    """Alias pour game_state - pour compatibilité"""
+    """Alias pour game_state"""
     return game_state(request, game_id)
 
 
@@ -523,7 +414,6 @@ def get_game_state(request, game_id):
 def list_games(request):
     """Lister toutes les parties disponibles"""
     try:
-        # Filtrer par statut si spécifié
         game_status = request.query_params.get('status')
         
         if game_status:
@@ -531,7 +421,7 @@ def list_games(request):
         else:
             games = Game.objects.all()
         
-        games = games.order_by('-created_at')[:20]  # Limiter à 20 parties
+        games = games.order_by('-created_at')[:20]
         
         games_data = []
         for game in games:
@@ -553,10 +443,9 @@ def list_games(request):
         }, status=status.HTTP_200_OK)
         
     except Exception as e:
-        return Response({
-            'error': str(e)
-        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+# game/views.py - PARTIE 3/4 ✅ AVEC CORRECTIONS
+# Colle cette partie APRÈS la partie 2
 
 # ══════════════════════════════════════════════════════════════════
 # VUES DE PROFIL ET AVATAR
@@ -564,21 +453,15 @@ def list_games(request):
 
 @api_view(['GET'])
 def get_profile(request, username):
-    """
-    Récupérer le profil d'un joueur
-    GET /api/profiles/<username>/
-    """
+    """Récupérer le profil d'un joueur"""
     try:
         print(f"\n📡 [GET_PROFILE] Chargement profil pour: {username}")
         
-        # Chercher le profil
         profile = PlayerProfile.objects.filter(username=username).first()
         
         if profile:
             print(f"✅ [GET_PROFILE] Profil trouvé: {username}")
-            
-            avatar_url = profile.avatar_url
-            print(f"📸 [GET_PROFILE] Avatar URL: {avatar_url}")
+            print(f"📸 [GET_PROFILE] Avatar URL: {profile.avatar_url}")
             
             return Response({
                 'id': profile.id,
@@ -586,7 +469,7 @@ def get_profile(request, username):
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': avatar_url,
+                'avatar_url': profile.avatar_url,  # ✅ CORRECTION: Utiliser avatar_url directement
                 'games_played': profile.games_played,
                 'wins': profile.wins,
                 'losses': profile.losses,
@@ -610,10 +493,7 @@ def get_profile(request, username):
 
 @api_view(['POST'])
 def create_profile(request):
-    """
-    Créer un nouveau profil de joueur (ou retourner l'existant)
-    POST /api/profiles/create/
-    """
+    """Créer un nouveau profil de joueur (ou retourner l'existant)"""
     try:
         username = request.data.get('username')
         bio = request.data.get('bio', 'Nouveau joueur d\'échecs')
@@ -629,17 +509,12 @@ def create_profile(request):
         print(f"🆕 [CREATE_PROFILE] Username: {username}")
         print(f"{'='*60}")
         
-        # ✅ VÉRIFIER SI LE PROFIL EXISTE DÉJÀ
         existing_profile = PlayerProfile.objects.filter(username=username).first()
         
         if existing_profile:
             print(f"✅ [CREATE_PROFILE] Profil existant trouvé: ID={existing_profile.id}")
-            print(f"   Retour du profil existant au lieu d'en créer un nouveau")
             
-            avatar_url = None
-            if existing_profile.avatar_image:
-                avatar_url = request.build_absolute_uri(existing_profile.avatar_image.url)
-            
+            # ✅ CORRECTION: Utiliser avatar_url directement
             response_data = {
                 'success': True,
                 'message': 'Profil existant récupéré',
@@ -648,7 +523,7 @@ def create_profile(request):
                     'username': existing_profile.username,
                     'avatar_color': existing_profile.avatar_color,
                     'avatar_initials': existing_profile.avatar_initials,
-                    'avatar_url': avatar_url,
+                    'avatar_url': existing_profile.avatar_url,  # ✅ CORRIGÉ ICI
                     'bio': existing_profile.bio,
                     'rating': existing_profile.rating,
                     'games_played': existing_profile.games_played,
@@ -661,29 +536,23 @@ def create_profile(request):
             print(f"{'='*60}\n")
             return Response(response_data, status=status.HTTP_200_OK)
         
-        # Créer un nouveau profil seulement s'il n'existe pas
-        print(f"🆕 [CREATE_PROFILE] Aucun profil existant, création d'un nouveau...")
+        print(f"🆕 [CREATE_PROFILE] Création d'un nouveau profil...")
         
-        # Générer une couleur d'avatar si non fournie
         if not avatar_color:
             colors = ['#6A11CB', '#2575FC', '#FF512F', '#F09819', '#7F00FF', '#00B4DB', '#FF416C', '#FF4B2B']
             avatar_color = random.choice(colors)
         
-        # Créer les initiales à partir du username
         avatar_initials = username[:2].upper()
         
-        # Créer le profil
         profile = PlayerProfile.objects.create(
             username=username,
             avatar_color=avatar_color,
             avatar_initials=avatar_initials,
             bio=bio,
-            rating=1200  # Classement initial
+            rating=1200
         )
         
         print(f"✅ [CREATE_PROFILE] Nouveau profil créé: ID={profile.id}")
-        print(f"   Username: {profile.username}")
-        print(f"   Couleur: {profile.avatar_color}")
         print(f"{'='*60}\n")
         
         return Response({
@@ -713,10 +582,7 @@ def create_profile(request):
 
 @api_view(['PUT', 'PATCH'])
 def update_profile(request, username):
-    """
-    Mettre à jour le profil d'un joueur
-    PUT/PATCH /api/profiles/<username>/
-    """
+    """Mettre à jour le profil d'un joueur"""
     try:
         print(f"\n{'='*60}")
         print(f"📝 [UPDATE_PROFILE]")
@@ -724,7 +590,6 @@ def update_profile(request, username):
         print(f"👤 Username URL: {username}")
         print(f"📥 Request data: {request.data}")
         
-        # Chercher le profil
         try:
             profile = PlayerProfile.objects.get(username=username)
             print(f"✅ Profil trouvé: ID={profile.id}, Username={profile.username}")
@@ -735,16 +600,13 @@ def update_profile(request, username):
                 status=status.HTTP_404_NOT_FOUND
             )
         
-        # Sauvegarder l'ancien username pour les logs
         old_username = profile.username
         
-        # Mettre à jour le username si fourni
         if 'username' in request.data:
             new_username = request.data['username'].strip()
             print(f"🔄 Changement username: {old_username} → {new_username}")
             
             if new_username and new_username != profile.username:
-                # Vérifier si le nouveau username existe déjà
                 if PlayerProfile.objects.filter(username=new_username).exclude(id=profile.id).exists():
                     print(f"❌ Username {new_username} déjà pris")
                     return Response(
@@ -752,10 +614,8 @@ def update_profile(request, username):
                         status=status.HTTP_400_BAD_REQUEST
                     )
                 
-                # 🆕 SYNCHRONISER AVEC LES PARTIES EN COURS via le modèle Player
                 from .models import Player
                 
-                # Mettre à jour tous les Player avec cet username
                 players_updated = Player.objects.filter(username=old_username).update(
                     username=new_username
                 )
@@ -763,12 +623,10 @@ def update_profile(request, username):
                 if players_updated > 0:
                     print(f"🔄 {players_updated} Player(s) mis à jour avec le nouveau username")
                 
-                # Mettre à jour le profil
                 profile.username = new_username
                 profile.avatar_initials = new_username[:2].upper()
                 print(f"✅ Username mis à jour: {profile.username}")
         
-        # Mettre à jour la bio
         if 'bio' in request.data:
             bio = request.data['bio']
             print(f"📝 Bio: {bio[:50]}..." if len(bio) > 50 else f"📝 Bio: {bio}")
@@ -781,25 +639,19 @@ def update_profile(request, username):
                 )
             profile.bio = bio
         
-        # Mettre à jour la couleur
         if 'avatar_color' in request.data:
             profile.avatar_color = request.data['avatar_color']
             print(f"🎨 Couleur: {profile.avatar_color}")
-# Mettre à jour l'avatar URL (ImgBB)
-if 'avatar_url' in request.data:
-    avatar_url = request.data['avatar_url']
-    print(f"📸 Avatar URL: {avatar_url}")
-    profile.avatar_url = avatar_url
         
-        # Sauvegarder
+        if 'avatar_url' in request.data:
+            avatar_url = request.data['avatar_url']
+            print(f"📸 Avatar URL reçu: {avatar_url}")
+            profile.avatar_url = avatar_url
+        
         profile.save()
         print(f"💾 Profil sauvegardé avec succès")
         
-        # Construire la réponse
-        avatar_url = None
-        if profile.avatar_image:
-            avatar_url = request.build_absolute_uri(profile.avatar_image.url)
-        
+        # ✅ CORRECTION MAJEURE ICI - Utiliser avatar_url directement
         response_data = {
             'success': True,
             'message': 'Profil mis à jour avec succès',
@@ -809,7 +661,7 @@ if 'avatar_url' in request.data:
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': avatar_url,
+                'avatar_url': profile.avatar_url,  # ✅ CORRIGÉ: avatar_url au lieu de avatar_image
                 'rating': profile.rating,
                 'games_played': profile.games_played,
                 'wins': profile.wins,
@@ -819,7 +671,7 @@ if 'avatar_url' in request.data:
         
         print(f"✅ Réponse envoyée:")
         print(f"   Username: {profile.username}")
-        print(f"   Bio: {profile.bio}")
+        print(f"   Avatar URL: {profile.avatar_url}")
         print(f"{'='*60}\n")
         
         return Response(response_data, status=status.HTTP_200_OK)
@@ -843,15 +695,12 @@ def list_profiles(request):
         
         profiles_data = []
         for profile in profiles:
-            avatar_url = None
-            if profile.avatar_image:
-                avatar_url = request.build_absolute_uri(profile.avatar_image.url)
-            
+            # ✅ CORRECTION: Utiliser avatar_url directement
             profiles_data.append({
                 'username': profile.username,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': avatar_url,
+                'avatar_url': profile.avatar_url,  # ✅ CORRIGÉ ICI
                 'rating': profile.rating,
                 'games_played': profile.games_played,
                 'wins': profile.wins,
@@ -865,7 +714,8 @@ def list_profiles(request):
         
     except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
+# game/views.py - PARTIE 4/4 (FIN)
+# Colle cette partie APRÈS la partie 3
 
 @api_view(['POST'])
 def upload_avatar(request, username):
@@ -885,7 +735,6 @@ def upload_avatar(request, username):
         print(f"📏 Taille: {avatar_file.size / 1024:.2f} KB")
         print(f"🎨 Type: {avatar_file.content_type}")
         
-        # Vérifier le type de fichier
         allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
         if avatar_file.content_type not in allowed_types:
             print(f"❌ Type non supporté: {avatar_file.content_type}")
@@ -894,7 +743,6 @@ def upload_avatar(request, username):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        # Vérifier la taille (max 5MB)
         if avatar_file.size > 5 * 1024 * 1024:
             print(f"❌ Fichier trop grand: {avatar_file.size / (1024*1024):.2f} MB")
             return Response(
@@ -902,11 +750,10 @@ def upload_avatar(request, username):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        # Valider que c'est vraiment une image
         try:
             img = Image.open(avatar_file)
             img.verify()
-            avatar_file.seek(0)  # Reset après verify
+            avatar_file.seek(0)
             print("✅ Image valide")
         except Exception as e:
             print(f"❌ Image invalide: {e}")
@@ -915,7 +762,6 @@ def upload_avatar(request, username):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        # 🔥 UPLOAD VERS IMGBB
         print("📤 Upload vers ImgBB...")
         
         api_key = settings.IMGBB_API_KEY
@@ -929,12 +775,10 @@ def upload_avatar(request, username):
         
         print(f"🔑 Clé API: {api_key[:10]}...")
         
-        # Encoder l'image en base64
         avatar_file.seek(0)
         image_data = base64.b64encode(avatar_file.read()).decode('utf-8')
         print(f"✅ Image encodée en base64: {len(image_data)} caractères")
         
-        # Préparer la requête ImgBB
         url = 'https://api.imgbb.com/1/upload'
         payload = {
             'key': api_key,
@@ -955,7 +799,6 @@ def upload_avatar(request, username):
                 print(f"✅ Upload réussi!")
                 print(f"🔗 URL ImgBB: {imgbb_url}")
                 
-                # Récupérer ou créer le profil
                 profile, created = PlayerProfile.objects.get_or_create(username=username)
                 
                 if created:
@@ -963,7 +806,6 @@ def upload_avatar(request, username):
                 else:
                     print(f"✅ Profil existant trouvé pour {username}")
                 
-                # ✅ SAUVEGARDER L'URL IMGBB (pas le fichier local!)
                 profile.avatar_url = imgbb_url
                 profile.save()
                 
@@ -1013,18 +855,16 @@ def upload_avatar(request, username):
         print(traceback.format_exc())
         print(f"{'='*60}\n")
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 @api_view(['DELETE'])
 def delete_avatar(request, username):
     """Supprimer l'avatar d'un joueur"""
     try:
         profile = PlayerProfile.objects.get(username=username)
         
-        if profile.avatar_image:
-            # Supprimer le fichier physique
-            if os.path.isfile(profile.avatar_image.path):
-                os.remove(profile.avatar_image.path)
-            
-            profile.avatar_image = None
+        if profile.avatar_url:
+            profile.avatar_url = None
             profile.save()
             
             return Response({
@@ -1065,7 +905,7 @@ def chat_messages(request, game_id):
             })
         
         return Response({
-            'messages': reversed(messages_data),  # Plus ancien en premier
+            'messages': reversed(messages_data),
             'count': len(messages_data)
         }, status=status.HTTP_200_OK)
         
@@ -1079,7 +919,6 @@ def send_chat_message(request, game_id):
     try:
         game = Game.objects.get(id=game_id)
         
-        # Récupérer le username depuis la requête
         username = request.data.get('username')
         message_text = request.data.get('message', '')
         
@@ -1093,15 +932,11 @@ def send_chat_message(request, game_id):
         print(f"   De: {username}")
         print(f"   Message: {message_text[:50]}")
         
-        # Trouver le joueur dans cette partie
         player = game.players.filter(username=username).first()
         
         if not player:
-            # Si pas trouvé, c'est peut-être que le username a changé
-            # Chercher par profil
             profile = PlayerProfile.objects.filter(username=username).first()
             if profile:
-                # Mettre à jour le Player avec le nouveau username
                 player = game.players.filter(profile=profile).first()
                 if player and player.username != username:
                     print(f"🔄 Mise à jour username du Player: {player.username} → {username}")
@@ -1114,11 +949,10 @@ def send_chat_message(request, game_id):
                 status=status.HTTP_404_NOT_FOUND
             )
         
-        # 🆕 CRÉER LE MESSAGE AVEC LE BON CHAMP
         chat_message = ChatMessage.objects.create(
             game=game,
             player=player,
-            message=message_text,  # ✅ C'est "message" pas "content"
+            message=message_text,
             is_system=False
         )
         
@@ -1144,4 +978,4 @@ def send_chat_message(request, game_id):
         return Response(
             {'error': str(e)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+        )           
