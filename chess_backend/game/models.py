@@ -2,7 +2,6 @@
 from django.db import models
 from django.utils import timezone
 from PIL import Image
-import json
 import random
 import os
 
@@ -31,7 +30,12 @@ class Game(models.Model):
         if existing_players.count() >= 2:
             raise ValueError("Cette partie est déjà complète")
         
-        if existing_players.filter(username=username).exists():
+        try:
+            profile = PlayerProfile.objects.get(username=username)
+        except PlayerProfile.DoesNotExist:
+            raise ValueError(f"Profil {username} introuvable")
+        
+        if existing_players.filter(profile=profile).exists():
             raise ValueError(f"Le joueur {username} est déjà dans cette partie")
         
         if not existing_players.exists():
@@ -47,7 +51,7 @@ class Game(models.Model):
         
         player = Player.objects.create(
             game=self,
-            username=username,
+            profile=profile,
             color=color
         )
         
@@ -59,6 +63,7 @@ class Game(models.Model):
     
     class Meta:
         ordering = ['-created_at']
+
 
 class PlayerProfile(models.Model):
     username = models.CharField(max_length=100, unique=True, db_index=True)
@@ -111,7 +116,6 @@ class PlayerProfile(models.Model):
             self.save()
     
     def to_dict(self):
-        # ✅ Forcer HTTPS pour l'avatar_url
         avatar_url_value = self.avatar_url
         if avatar_url_value and avatar_url_value.startswith('http://'):
             avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
@@ -134,7 +138,6 @@ class PlayerProfile(models.Model):
     
     class Meta:
         ordering = ['-created_at']
-
 class Player(models.Model):
     COLOR_CHOICES = [
         ('white', 'Blanc'),
@@ -142,60 +145,28 @@ class Player(models.Model):
     ]
     
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='players')
-    username = models.CharField(max_length=100)
-    profile = models.ForeignKey(PlayerProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='game_sessions')
+    profile = models.ForeignKey(PlayerProfile, on_delete=models.CASCADE, related_name='game_sessions')
     color = models.CharField(max_length=5, choices=COLOR_CHOICES)
     connected = models.BooleanField(default=True)
     joined_at = models.DateTimeField(auto_now_add=True)
     
-    def save(self, *args, **kwargs):
-        # 🔥 CORRECTION CRITIQUE: Utiliser .get() au lieu de .get_or_create()
-        if self.username:
-            try:
-                # Chercher le profil existant PAR USERNAME
-                profile = PlayerProfile.objects.get(username=self.username)
-                self.profile = profile
-                print(f"✅ [PLAYER.SAVE] Profil trouvé pour: {self.username}")
-            except PlayerProfile.DoesNotExist:
-                # Créer UNIQUEMENT si vraiment inexistant
-                print(f"🆕 [PLAYER.SAVE] Création nouveau profil pour: {self.username}")
-                profile = PlayerProfile.objects.create(
-                    username=self.username,
-                    avatar_initials=self.username[:2].upper() if len(self.username) >= 2 else self.username[0].upper()
-                )
-                self.profile = profile
-        
-        super().save(*args, **kwargs)
-    
     def to_dict(self):
-        profile_data = {}
-        if self.profile:
-            # ✅ Forcer HTTPS pour l'avatar_url
-            avatar_url_value = self.profile.avatar_url
-            if avatar_url_value and avatar_url_value.startswith('http://'):
-                avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
-            
-            profile_data = {
-                'avatar_color': self.profile.avatar_color,
-                'avatar_initials': self.profile.avatar_initials,
-                'avatar_url': avatar_url_value,
-                'bio': self.profile.bio,
-            }
-        
+        profile_data = self.profile.to_dict() if self.profile else {}
         return {
             'id': self.id,
-            'username': self.username,
+            'username': self.profile.username if self.profile else None,
             'color': self.color,
             'connected': self.connected,
             **profile_data,
         }
     
     def __str__(self):
-        return f"{self.username} ({self.color}) - Game #{self.game.id}"
+        return f"{self.profile.username} ({self.color}) - Game #{self.game.id}"
     
     class Meta:
         ordering = ['joined_at']
         unique_together = ['game', 'color']
+
 
 class Move(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='moves')
@@ -213,31 +184,31 @@ class Move(models.Model):
     class Meta:
         ordering = ['move_number']
 
+
 class ChatMessage(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='chat_messages')
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='messages')
     message = models.TextField(max_length=500)
-    timestamp = models.DateTimeField(auto_now_add=True)  # ✅
+    timestamp = models.DateTimeField(auto_now_add=True)
     is_system = models.BooleanField(default=False)
     
     def __str__(self):
-        return f"{self.player.username}: {self.message[:50]}"
+        return f"{self.player.profile.username}: {self.message[:50]}"
     
     def to_dict(self):
         profile = self.player.profile
         avatar_url = None
         if profile:
             avatar_url = profile.avatar_url
-            # ✅ Forcer HTTPS
             if avatar_url and avatar_url.startswith('http://'):
                 avatar_url = avatar_url.replace('http://', 'https://', 1)
         
         return {
             'id': self.id,
             'player_id': self.player.id,
-            'username': self.player.username,
+            'username': profile.username if profile else None,
             'avatar_color': profile.avatar_color if profile else '#6A11CB',
-            'avatar_initials': profile.avatar_initials if profile else self.player.username[:2].upper(),
+            'avatar_initials': profile.avatar_initials if profile else None,
             'avatar_url': avatar_url,
             'message': self.message,
             'timestamp': self.timestamp.isoformat(),
