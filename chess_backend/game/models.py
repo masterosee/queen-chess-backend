@@ -105,8 +105,6 @@ class PlayerProfile(models.Model):
         except Exception as e:
             print(f"Erreur redimensionnement avatar: {e}")
     
-    # ✅ SUPPRIMÉ @property avatar_url - on utilise le champ de BDD directement
-    
     def delete_avatar(self):
         if self.avatar_image:
             if os.path.isfile(self.avatar_image.path):
@@ -125,7 +123,7 @@ class PlayerProfile(models.Model):
             'username': self.username,
             'avatar_color': self.avatar_color,
             'avatar_initials': self.avatar_initials,
-            'avatar_url': avatar_url_value,  # ✅ URL forcée en HTTPS
+            'avatar_url': avatar_url_value,
             'bio': self.bio,
             'games_played': self.games_played,
             'wins': self.wins,
@@ -154,9 +152,22 @@ class Player(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
     
     def save(self, *args, **kwargs):
-        if not self.profile and self.username:
-            profile, created = PlayerProfile.objects.get_or_create(username=self.username)
-            self.profile = profile
+        # 🔥 CORRECTION CRITIQUE: Utiliser .get() au lieu de .get_or_create()
+        if self.username:
+            try:
+                # Chercher le profil existant PAR USERNAME
+                profile = PlayerProfile.objects.get(username=self.username)
+                self.profile = profile
+                print(f"✅ [PLAYER.SAVE] Profil trouvé pour: {self.username}")
+            except PlayerProfile.DoesNotExist:
+                # Créer UNIQUEMENT si vraiment inexistant
+                print(f"🆕 [PLAYER.SAVE] Création nouveau profil pour: {self.username}")
+                profile = PlayerProfile.objects.create(
+                    username=self.username,
+                    avatar_initials=self.username[:2].upper() if len(self.username) >= 2 else self.username[0].upper()
+                )
+                self.profile = profile
+        
         super().save(*args, **kwargs)
     
     def to_dict(self):
@@ -170,7 +181,7 @@ class Player(models.Model):
             profile_data = {
                 'avatar_color': self.profile.avatar_color,
                 'avatar_initials': self.profile.avatar_initials,
-                'avatar_url': avatar_url_value,  # ✅ URL forcée en HTTPS
+                'avatar_url': avatar_url_value,
                 'bio': self.profile.bio,
             }
         
@@ -211,7 +222,7 @@ class ChatMessage(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='chat_messages')
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='messages')
     message = models.TextField(max_length=500)
-    timestamp = models.DateTimeField(auto_now_add=True)
+    timestamp = models.DateTimeField(auto_now=add=True)
     is_system = models.BooleanField(default=False)
     
     def __str__(self):
@@ -232,7 +243,7 @@ class ChatMessage(models.Model):
             'username': self.player.username,
             'avatar_color': profile.avatar_color if profile else '#6A11CB',
             'avatar_initials': profile.avatar_initials if profile else self.player.username[:2].upper(),
-            'avatar_url': avatar_url,  # ✅ URL forcée en HTTPS
+            'avatar_url': avatar_url,
             'message': self.message,
             'timestamp': self.timestamp.isoformat(),
             'is_system': self.is_system,
