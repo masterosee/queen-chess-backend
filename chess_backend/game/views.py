@@ -349,7 +349,7 @@ def game_state(request, game_id):
                 'connected': white_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
                 'avatar_initials': profile.avatar_initials if profile else white_player.username[:2].upper(),
-                'avatar_url': profile.avatar_url if profile else None,
+                'avatar_url': profile.get_avatar_url() if profile else None,
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -371,7 +371,7 @@ def game_state(request, game_id):
                 'connected': black_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#FF6B6B',
                 'avatar_initials': profile.avatar_initials if profile else black_player.username[:2].upper(),
-                'avatar_url': profile.avatar_url if profile else None,
+                'avatar_url': profile.get_avatar_url() if profile else None,
                 'rating': profile.rating if profile else 1200,
             }
         
@@ -483,8 +483,8 @@ def get_profile(request, username):
                 'username': profile.username,
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
-                'avatar_initials': profile.avatar_initials,
-                'avatar_url': profile.avatar_url,  # ✅ CORRECTION: Utiliser avatar_url directement
+                'avatar_initials': profile.avatar_initials, 
+                'avatar_url': profile.get_avatar_url(),# ✅ CORRECTION: Utiliser avatar_url directement
                 'games_played': profile.games_played,
                 'wins': profile.wins,
                 'losses': profile.losses,
