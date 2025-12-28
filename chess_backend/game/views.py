@@ -484,7 +484,7 @@ def get_profile(request, username):
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials, 
-                'avatar_url': profile.get_avatar_url(),# ✅ CORRECTION: Utiliser avatar_url directement
+                'avatar_url': profile.get_avatar_url() if profile else None,
                 'games_played': profile.games_played,
                 'wins': profile.wins,
                 'losses': profile.losses,
