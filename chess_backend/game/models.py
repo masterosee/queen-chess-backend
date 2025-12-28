@@ -222,7 +222,7 @@ class ChatMessage(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='chat_messages')
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='messages')
     message = models.TextField(max_length=500)
-    timestamp = models.DateTimeField(auto_now=add=True)
+    timestamp = models.DateTimeField(auto_now_add=True)  # ✅
     is_system = models.BooleanField(default=False)
     
     def __str__(self):
