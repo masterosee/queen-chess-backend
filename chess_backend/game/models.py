@@ -6,7 +6,6 @@ import json
 import random
 import os
 
-
 class Game(models.Model):
     STATUS_CHOICES = [
         ('waiting', 'En attente'),
@@ -61,7 +60,6 @@ class Game(models.Model):
     class Meta:
         ordering = ['-created_at']
 
-
 class PlayerProfile(models.Model):
     username = models.CharField(max_length=100, unique=True, db_index=True)
     avatar_color = models.CharField(max_length=7, default='#6A11CB')
@@ -113,6 +111,7 @@ class PlayerProfile(models.Model):
             self.save()
     
     def to_dict(self):
+        # ✅ Forcer HTTPS pour l'avatar_url
         avatar_url_value = self.avatar_url
         if avatar_url_value and avatar_url_value.startswith('http://'):
             avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
@@ -135,6 +134,7 @@ class PlayerProfile(models.Model):
     
     class Meta:
         ordering = ['-created_at']
+
 class Player(models.Model):
     COLOR_CHOICES = [
         ('white', 'Blanc'),
@@ -149,12 +149,15 @@ class Player(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
     
     def save(self, *args, **kwargs):
+        # 🔥 CORRECTION CRITIQUE: Utiliser .get() au lieu de .get_or_create()
         if self.username:
             try:
+                # Chercher le profil existant PAR USERNAME
                 profile = PlayerProfile.objects.get(username=self.username)
                 self.profile = profile
                 print(f"✅ [PLAYER.SAVE] Profil trouvé pour: {self.username}")
             except PlayerProfile.DoesNotExist:
+                # Créer UNIQUEMENT si vraiment inexistant
                 print(f"🆕 [PLAYER.SAVE] Création nouveau profil pour: {self.username}")
                 profile = PlayerProfile.objects.create(
                     username=self.username,
@@ -167,6 +170,7 @@ class Player(models.Model):
     def to_dict(self):
         profile_data = {}
         if self.profile:
+            # ✅ Forcer HTTPS pour l'avatar_url
             avatar_url_value = self.profile.avatar_url
             if avatar_url_value and avatar_url_value.startswith('http://'):
                 avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
@@ -193,7 +197,6 @@ class Player(models.Model):
         ordering = ['joined_at']
         unique_together = ['game', 'color']
 
-
 class Move(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='moves')
     player = models.ForeignKey(Player, on_delete=models.CASCADE)
@@ -210,12 +213,11 @@ class Move(models.Model):
     class Meta:
         ordering = ['move_number']
 
-
 class ChatMessage(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='chat_messages')
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='messages')
     message = models.TextField(max_length=500)
-    timestamp = models.DateTimeField(auto_now_add=True)
+    timestamp = models.DateTimeField(auto_now_add=True)  # ✅
     is_system = models.BooleanField(default=False)
     
     def __str__(self):
@@ -226,5 +228,21 @@ class ChatMessage(models.Model):
         avatar_url = None
         if profile:
             avatar_url = profile.avatar_url
+            # ✅ Forcer HTTPS
             if avatar_url and avatar_url.startswith('http://'):
-                avatar_url = avatar_url.replace('http://', 'https://', 
+                avatar_url = avatar_url.replace('http://', 'https://', 1)
+        
+        return {
+            'id': self.id,
+            'player_id': self.player.id,
+            'username': self.player.username,
+            'avatar_color': profile.avatar_color if profile else '#6A11CB',
+            'avatar_initials': profile.avatar_initials if profile else self.player.username[:2].upper(),
+            'avatar_url': avatar_url,
+            'message': self.message,
+            'timestamp': self.timestamp.isoformat(),
+            'is_system': self.is_system,
+        }
+    
+    class Meta:
+        ordering = ['timestamp']
