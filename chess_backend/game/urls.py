@@ -2,6 +2,7 @@
 
 from django.urls import path
 from . import views
+from . import ai_views  
 
 app_name = 'game'
 
@@ -64,4 +65,8 @@ urlpatterns = [
     
     # Envoyer un message
     path('<int:game_id>/messages/send/', views.send_chat_message, name='send_chat_message'),
+    
+    
+    # ✅ Ajoutez JUSTE CECI à la fin
+    path('ai-move/', ai_views.get_ai_move, name='get_ai_move'),
 ]

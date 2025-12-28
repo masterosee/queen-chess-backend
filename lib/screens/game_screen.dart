@@ -1,25 +1,15 @@
 import 'dart:async';
 import '../config/api_config.dart';
 import 'package:flutter/material.dart';
-import '../config/api_config.dart';
 import 'package:chess/chess.dart' as chess_lib;
-import '../config/api_config.dart';
 import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
 import 'dart:convert';
-import '../config/api_config.dart';
 import '../widgets/custom_chess_board.dart';
-import '../config/api_config.dart';
 import '../widgets/chat_widget.dart';
-import '../config/api_config.dart';
 import '../services/ai_service.dart';
-import '../config/api_config.dart';
 import '../services/websocket_service.dart';
-import '../config/api_config.dart';
 import '../services/profile_service.dart';
-import '../config/api_config.dart';
 import '../screens/profile_screen.dart';
-import '../config/api_config.dart';
 
 class GameScreen extends StatefulWidget {
   final int gameId;
@@ -92,12 +82,12 @@ class _GameScreenState extends State<GameScreen> {
   // Variable pour le username actuel (peut changer)
   String? _currentUsername;
 
-  // 🔥 Contrôle des boucles infinies
+  // Contrôle des boucles infinies
   bool _isLoadingOpponent = false;
   bool _isRefreshingOpponent = false;
   DateTime? _lastOpponentRefresh;
 
-  // 🔥 Stocker les données du jeu
+  // Stocker les données du jeu
   Map<String, dynamic>? _gameData;
 
   @override
@@ -155,167 +145,6 @@ class _GameScreenState extends State<GameScreen> {
     print('✅ [GAME_SCREEN] Initialisation terminée');
   }
 
-  // ===========================================================
-  // CHARGEMENT DONNÉES JEU DEPUIS API
-  // ===========================================================
-  Future<void> _loadGameDataFromAPI() async {
-    print('📡 Chargement données jeu depuis API...');
-
-    try {
-      final url = '${ApiConfig.gameApiUrl}/${widget.gameId}/state/';
-      final response = await http.get(Uri.parse(url));
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          _gameData = data;
-        });
-
-        print('✅ Données jeu chargées:');
-        print('   - Status: ${data['status']}');
-        print('   - Joueurs: ${data['players_count'] ?? 0}');
-
-        // DÉTECTION AUTOMATIQUE DE L'ADVERSAIRE
-        final whitePlayer = data['white_player'];
-        final blackPlayer = data['black_player'];
-
-        if (whitePlayer != null && blackPlayer != null) {
-          Map<String, dynamic>? opponentData;
-
-          if (widget.color == 'white') {
-            opponentData = blackPlayer;
-          } else {
-            opponentData = whitePlayer;
-          }
-
-          if (opponentData != null) {
-            final opponentUsername = opponentData['username'] as String?;
-
-            if (opponentUsername != null &&
-                opponentUsername != _currentUsername &&
-                opponentUsername != widget.username) {
-              print('🎯 Adversaire détecté: $opponentUsername');
-
-              setState(() {
-                _opponentDisplayUsername = opponentUsername;
-                _opponentAvatarColor =
-                    opponentData?['avatar_color'] ?? '#FF6B6B';
-                _opponentAvatarInitials = opponentData?['avatar_initials'] ??
-                    _profileService.generateInitials(opponentUsername);
-                _opponentAvatarUrl = opponentData?['avatar_url'];
-              });
-
-              if (!_bothPlayersConnected) {
-                setState(() {
-                  _bothPlayersConnected = true;
-                });
-
-                if (widget.timePerPlayerMinutes != null) {
-                  _startTimer();
-                }
-              }
-            }
-          }
-        }
-      } else {
-        print('❌ Erreur API ${response.statusCode}');
-      }
-    } catch (e) {
-      print('❌ Erreur chargement données jeu: $e');
-    }
-  }
-
-  Future<void> _loadOpponentFromAPI() async {
-    print('\n🚀 [LOAD_OPPONENT_API] ========== DÉMARRAGE ==========');
-
-    if (_isLoadingOpponent) {
-      print('⏸️ [LOAD_OPPONENT_API] Chargement déjà en cours');
-      return;
-    }
-
-    _isLoadingOpponent = true;
-
-    print('🎯 [LOAD_OPPONENT_API] Récupération adversaire...');
-
-    try {
-      final gameUrl = '${ApiConfig.gameApiUrl}/${widget.gameId}/state/';
-      final gameResponse = await http.get(Uri.parse(gameUrl));
-
-      if (gameResponse.statusCode == 200) {
-        final gameData = json.decode(gameResponse.body);
-
-        final whitePlayerData = gameData['white_player'];
-        final blackPlayerData = gameData['black_player'];
-
-        print('   ✅ Partie récupérée:');
-        print('      - white_player: ${whitePlayerData?['username']}');
-        print('      - black_player: ${blackPlayerData?['username']}');
-
-        Map<String, dynamic>? opponentData;
-        String? opponentUsername;
-
-        if (widget.color == 'white') {
-          opponentData = blackPlayerData;
-          opponentUsername = blackPlayerData?['username'];
-        } else {
-          opponentData = whitePlayerData;
-          opponentUsername = whitePlayerData?['username'];
-        }
-
-        if (opponentUsername == null) {
-          print('   ⚠️ Adversaire pas encore connecté');
-          _isLoadingOpponent = false;
-          return;
-        }
-
-        print('   🎯 Adversaire identifié: $opponentUsername');
-
-        if (opponentUsername == _currentUsername ||
-            opponentUsername == widget.username) {
-          print('   ⚠️ ERREUR: L\'adversaire est nous-même!');
-          _isLoadingOpponent = false;
-          return;
-        }
-
-        if (opponentData != null && mounted) {
-          print('   ✅ Profil adversaire récupéré !');
-
-          setState(() {
-            _opponentDisplayUsername = opponentUsername;
-            _opponentAvatarColor = opponentData?['avatar_color'] ?? '#FF6B6B';
-            _opponentAvatarInitials = opponentData?['avatar_initials'] ??
-                _profileService.generateInitials(opponentUsername!);
-            _opponentAvatarUrl = opponentData?['avatar_url'];
-          });
-
-          _lastOpponentRefresh = DateTime.now();
-
-          if (!_bothPlayersConnected) {
-            setState(() {
-              _bothPlayersConnected = true;
-            });
-          }
-        }
-      } else {
-        print('   ❌ Erreur HTTP ${gameResponse.statusCode}');
-      }
-    } catch (e) {
-      print('   ❌ Erreur lors du chargement: $e');
-
-      if (widget.opponentName != null) {
-        setState(() {
-          _opponentDisplayUsername = widget.opponentName;
-          _opponentAvatarColor = '#FF6B6B';
-          _opponentAvatarInitials =
-              _profileService.generateInitials(widget.opponentName!);
-        });
-      }
-    } finally {
-      _isLoadingOpponent = false;
-      print('🏁 [LOAD_OPPONENT_API] ========== FIN ==========\n');
-    }
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
@@ -345,6 +174,224 @@ class _GameScreenState extends State<GameScreen> {
     } else {
       print('⚠️ [GAME] Aucun username sauvegardé');
       _currentUsername = widget.username;
+    }
+  }
+
+  // ===========================================================
+  // 🔥 NOUVEAU : CHARGEMENT PROFIL COMPLET DEPUIS L'API
+  // ===========================================================
+  Future<Map<String, dynamic>?> _loadCompleteProfile(String username) async {
+    try {
+      print('🔍 Chargement profil complet: $username');
+
+      final response = await http.get(
+        Uri.parse('${ApiConfig.gameApiUrl}/profiles/$username/'),
+        headers: {'Content-Type': 'application/json'},
+      ).timeout(Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        final profile = json.decode(response.body);
+        print('✅ Profil complet chargé: ${profile['username']}');
+        return profile;
+      } else {
+        print('⚠️ Profil $username non trouvé (${response.statusCode})');
+        return null;
+      }
+    } catch (e) {
+      print('❌ Erreur chargement profil $username: $e');
+      return null;
+    }
+  }
+
+  // ===========================================================
+  // CHARGEMENT DONNÉES JEU DEPUIS API - VERSION CORRIGÉE
+  // ===========================================================
+  Future<void> _loadGameDataFromAPI() async {
+    print('📡 Chargement données jeu depuis API...');
+
+    try {
+      final url = '${ApiConfig.gameApiUrl}/${widget.gameId}/state/';
+      final response = await http.get(Uri.parse(url));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        setState(() {
+          _gameData = data;
+        });
+
+        print('✅ Données jeu chargées:');
+        print('   - Status: ${data['status']}');
+        print('   - Joueurs: ${data['players_count'] ?? 0}');
+
+        // 🔥 RÉCUPÉRATION DES USERNAMES DEPUIS L'API
+        final whitePlayerData = data['white_player'];
+        final blackPlayerData = data['black_player'];
+
+        if (whitePlayerData == null || blackPlayerData == null) {
+          print('⏳ En attente des joueurs...');
+          return;
+        }
+
+        // Déterminer qui est l'adversaire
+        String? opponentUsername;
+
+        if (widget.color == 'white') {
+          opponentUsername = blackPlayerData is Map
+              ? blackPlayerData['username']
+              : blackPlayerData.toString();
+        } else {
+          opponentUsername = whitePlayerData is Map
+              ? whitePlayerData['username']
+              : whitePlayerData.toString();
+        }
+
+        if (opponentUsername == null || opponentUsername.isEmpty) {
+          print('⏳ Adversaire pas encore identifié');
+          return;
+        }
+
+        print('🎯 Adversaire détecté: $opponentUsername');
+
+        // 🔥 NOUVEAU : Charger le profil COMPLET de l'adversaire
+        final opponentProfile = await _loadCompleteProfile(opponentUsername);
+
+        if (opponentProfile != null && mounted) {
+          // Vérifier que ce n'est pas nous-même
+          if (opponentProfile['username'] == _currentUsername ||
+              opponentProfile['username'] == widget.username ||
+              opponentProfile['username'] == _displayUsername) {
+            print('⚠️ ERREUR: L\'adversaire est nous-même!');
+            return;
+          }
+
+          print('✅ Mise à jour profil adversaire avec données complètes');
+
+          setState(() {
+            _opponentDisplayUsername = opponentProfile['username'];
+            _opponentAvatarColor = opponentProfile['avatar_color'] ?? '#FF6B6B';
+            _opponentAvatarInitials = opponentProfile['avatar_initials'] ??
+                _profileService.generateInitials(opponentProfile['username']);
+            _opponentAvatarUrl = opponentProfile['avatar_url'];
+          });
+
+          if (!_bothPlayersConnected) {
+            setState(() {
+              _bothPlayersConnected = true;
+            });
+
+            if (widget.timePerPlayerMinutes != null) {
+              _startTimer();
+            }
+          }
+        }
+      } else {
+        print('❌ Erreur API ${response.statusCode}');
+      }
+    } catch (e) {
+      print('❌ Erreur chargement données jeu: $e');
+    }
+  }
+
+  // ===========================================================
+  // CHARGEMENT ADVERSAIRE - VERSION CORRIGÉE
+  // ===========================================================
+  Future<void> _loadOpponentFromAPI() async {
+    print('\n🚀 [LOAD_OPPONENT_API] ========== DÉMARRAGE ==========');
+
+    if (_isLoadingOpponent) {
+      print('⏸️ [LOAD_OPPONENT_API] Chargement déjà en cours');
+      return;
+    }
+
+    _isLoadingOpponent = true;
+
+    print('🎯 [LOAD_OPPONENT_API] Récupération adversaire...');
+
+    try {
+      final gameUrl = '${ApiConfig.gameApiUrl}/${widget.gameId}/state/';
+      final gameResponse = await http.get(Uri.parse(gameUrl));
+
+      if (gameResponse.statusCode == 200) {
+        final gameData = json.decode(gameResponse.body);
+
+        final whitePlayerData = gameData['white_player'];
+        final blackPlayerData = gameData['black_player'];
+
+        print('   ✅ Partie récupérée:');
+        print(
+            '      - white_player: ${whitePlayerData is Map ? whitePlayerData['username'] : whitePlayerData}');
+        print(
+            '      - black_player: ${blackPlayerData is Map ? blackPlayerData['username'] : blackPlayerData}');
+
+        // Déterminer le username de l'adversaire
+        String? opponentUsername;
+
+        if (widget.color == 'white') {
+          opponentUsername = blackPlayerData is Map
+              ? blackPlayerData['username']
+              : blackPlayerData?.toString();
+        } else {
+          opponentUsername = whitePlayerData is Map
+              ? whitePlayerData['username']
+              : whitePlayerData?.toString();
+        }
+
+        if (opponentUsername == null || opponentUsername.isEmpty) {
+          print('   ⚠️ Adversaire pas encore connecté');
+          _isLoadingOpponent = false;
+          return;
+        }
+
+        print('   🎯 Adversaire identifié: $opponentUsername');
+
+        // 🔥 NOUVEAU : Charger le profil COMPLET
+        final opponentProfile = await _loadCompleteProfile(opponentUsername);
+
+        if (opponentProfile != null && mounted) {
+          // Vérifier que ce n'est pas nous
+          if (opponentProfile['username'] == _currentUsername ||
+              opponentProfile['username'] == widget.username ||
+              opponentProfile['username'] == _displayUsername) {
+            print('   ⚠️ ERREUR: L\'adversaire est nous-même!');
+            _isLoadingOpponent = false;
+            return;
+          }
+
+          print('   ✅ Profil adversaire récupéré avec succès !');
+
+          setState(() {
+            _opponentDisplayUsername = opponentProfile['username'];
+            _opponentAvatarColor = opponentProfile['avatar_color'] ?? '#FF6B6B';
+            _opponentAvatarInitials = opponentProfile['avatar_initials'] ??
+                _profileService.generateInitials(opponentProfile['username']);
+            _opponentAvatarUrl = opponentProfile['avatar_url'];
+          });
+
+          _lastOpponentRefresh = DateTime.now();
+
+          if (!_bothPlayersConnected) {
+            setState(() {
+              _bothPlayersConnected = true;
+            });
+          }
+        }
+      } else {
+        print('   ❌ Erreur HTTP ${gameResponse.statusCode}');
+      }
+    } catch (e) {
+      print('   ❌ Erreur lors du chargement: $e');
+
+      if (widget.opponentName != null) {
+        setState(() {
+          _opponentDisplayUsername = widget.opponentName;
+          _opponentAvatarColor = '#FF6B6B';
+          _opponentAvatarInitials =
+              _profileService.generateInitials(widget.opponentName!);
+        });
+      }
+    } finally {
+      _isLoadingOpponent = false;
+      print('🏁 [LOAD_OPPONENT_API] ========== FIN ==========\n');
     }
   }
 
@@ -535,8 +582,9 @@ class _GameScreenState extends State<GameScreen> {
       await _loadUserProfile();
     }
 
+    // ✅ Force le rechargement complet
     if (widget.isOnline && !widget.vsAI) {
-      await _refreshOpponentProfile();
+      await _loadGameDataFromAPI();
     }
   }
 
@@ -1026,7 +1074,6 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  // CHAT
   void _sendChatMessage(String message) {
     if (widget.isOnline) {
       _wsService.sendChatMessage(
@@ -1042,7 +1089,6 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  // UTILITAIRES
   Color _parseColor(String colorHex) {
     try {
       return Color(int.parse(colorHex.replaceFirst('#', '0xFF')));
@@ -1063,9 +1109,6 @@ class _GameScreenState extends State<GameScreen> {
     return ApiConfig.getAvatarUrl(avatarUrl);
   }
 
-  // ===========================================================
-  // INTERFACE - PLAYER INFO
-  // ===========================================================
   Widget _buildPlayerInfo({
     required String name,
     required String colorLabel,
@@ -1266,9 +1309,6 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  // ===========================================================
-  // INTERFACE - BUILD
-  // ===========================================================
   @override
   Widget build(BuildContext context) {
     final isWhiteTurn = _game.turn == chess_lib.Color.WHITE;
@@ -1408,20 +1448,19 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-   body: Container(
-  width: double.infinity,
-  height: double.infinity,
-  decoration: BoxDecoration(
-    image: DecorationImage(
-      image: AssetImage('assets/images/game_background.png'),
-      fit: BoxFit.cover,
-      opacity: 0.5,
-    ),
-  ),
-  child: SafeArea(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/game_background.png'),
+            fit: BoxFit.cover,
+            opacity: 0.5,
+          ),
+        ),
+        child: SafeArea(
           child: Column(
             children: [
-              // ADVERSAIRE (en haut)
               _buildPlayerInfo(
                 name: 'Adversaire',
                 colorLabel: widget.color == 'white' ? 'Noirs' : 'Blancs',
@@ -1476,7 +1515,6 @@ class _GameScreenState extends State<GameScreen> {
                   ],
                 ),
               ),
-              // JOUEUR ACTUEL (en bas)
               _buildPlayerInfo(
                 name: widget.username,
                 colorLabel: widget.color == 'white' ? 'Blancs' : 'Noirs',
