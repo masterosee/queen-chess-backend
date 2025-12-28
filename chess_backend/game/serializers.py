@@ -131,18 +131,61 @@ class GameSerializer(serializers.ModelSerializer):
     moves = MoveSerializer(many=True, read_only=True)
     moves_count = serializers.SerializerMethodField()
     
+    # 🔥 AJOUT: Informations des joueurs blanc et noir
+    white_player = serializers.SerializerMethodField()
+    black_player = serializers.SerializerMethodField()
+    players_count = serializers.SerializerMethodField()
+    
     class Meta:
         model = Game
         fields = [
             'id', 'status', 'fen', 'current_turn', 'winner',
             'time_per_player', 'created_at', 'updated_at',
-            'players', 'moves', 'moves_count'
+            'players', 'moves', 'moves_count',
+            'white_player', 'black_player', 'players_count'  # 🔥 AJOUTÉ
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
     
     def get_moves_count(self, obj):
         """Retourner le nombre de coups joués"""
         return obj.moves.count()
+    
+    def get_players_count(self, obj):
+        """Retourner le nombre de joueurs"""
+        return obj.players.count()
+    
+    def get_white_player(self, obj):
+        """Retourner les infos du joueur blanc"""
+        white = obj.players.filter(color='white').first()
+        if white:
+            return {
+                'username': white.username,
+                'avatar_color': white.profile.avatar_color if white.profile else '#6A11CB',
+                'avatar_initials': white.profile.avatar_initials if white.profile else white.username[:2].upper(),
+                'avatar_url': self._get_full_avatar_url(white),
+            }
+        return None
+    
+    def get_black_player(self, obj):
+        """Retourner les infos du joueur noir"""
+        black = obj.players.filter(color='black').first()
+        if black:
+            return {
+                'username': black.username,
+                'avatar_color': black.profile.avatar_color if black.profile else '#FF6B6B',
+                'avatar_initials': black.profile.avatar_initials if black.profile else black.username[:2].upper(),
+                'avatar_url': self._get_full_avatar_url(black),
+            }
+        return None
+    
+    def _get_full_avatar_url(self, player):
+        """Retourner l'URL complète de l'avatar d'un joueur"""
+        if player.profile and player.profile.avatar_image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(player.profile.avatar_image.url)
+            return player.profile.avatar_image.url
+        return None
 
 
 class GameListSerializer(serializers.ModelSerializer):
