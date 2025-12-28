@@ -332,15 +332,19 @@ def game_state(request, game_id):
         black_data = None
         
         if white_player:
-            # 🔥 CORRECTION: Utiliser Player.profile directement au lieu de chercher par username
             profile = white_player.profile
             
-            # Si le profil existe, rafraîchir depuis la BDD pour avoir les dernières modifs
-            if profile:
+            # 🔥 CORRECTION CRITIQUE: Synchroniser profile.username avec player.username
+            if profile and profile.username != white_player.username:
+                print(f"⚠️ Synchronisation: Profile '{profile.username}' → Player '{white_player.username}'")
+                profile.username = white_player.username
+                profile.avatar_initials = white_player.username[:2].upper()
+                profile.save()
+            elif profile:
                 profile.refresh_from_db()
             
             white_data = {
-                'username': profile.username if profile else white_player.username,
+                'username': white_player.username,  # ✅ CORRECTION: Toujours utiliser Player.username
                 'color': 'white',
                 'connected': white_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
@@ -350,18 +354,22 @@ def game_state(request, game_id):
             }
         
         if black_player:
-            # 🔥 CORRECTION: Utiliser Player.profile directement au lieu de chercher par username
             profile = black_player.profile
             
-            # Si le profil existe, rafraîchir depuis la BDD pour avoir les dernières modifs
-            if profile:
+            # 🔥 CORRECTION CRITIQUE: Synchroniser profile.username avec player.username
+            if profile and profile.username != black_player.username:
+                print(f"⚠️ Synchronisation: Profile '{profile.username}' → Player '{black_player.username}'")
+                profile.username = black_player.username
+                profile.avatar_initials = black_player.username[:2].upper()
+                profile.save()
+            elif profile:
                 profile.refresh_from_db()
             
             black_data = {
-                'username': profile.username if profile else black_player.username,
+                'username': black_player.username,  # ✅ CORRECTION: Toujours utiliser Player.username
                 'color': 'black',
                 'connected': black_player.connected,
-                'avatar_color': profile.avatar_color if profile else '#6A11CB',
+                'avatar_color': profile.avatar_color if profile else '#FF6B6B',
                 'avatar_initials': profile.avatar_initials if profile else black_player.username[:2].upper(),
                 'avatar_url': profile.avatar_url if profile else None,
                 'rating': profile.rating if profile else 1200,
@@ -409,6 +417,8 @@ def game_state(request, game_id):
         import traceback
         print(traceback.format_exc())
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 @api_view(['GET'])
 def get_game_state(request, game_id):
     """Alias pour game_state"""
