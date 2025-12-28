@@ -110,18 +110,28 @@ class PlayerProfile(models.Model):
             self.avatar_image = None
             self.save()
     
-    def to_dict(self):
-        # ✅ Forcer HTTPS pour l'avatar_url
-        avatar_url_value = self.avatar_url
-        if avatar_url_value and avatar_url_value.startswith('http://'):
-            avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
+    # 🔥 NOUVELLE MÉTHODE - TOUJOURS RETOURNER UN AVATAR
+    def get_avatar_url(self):
+        """Retourne l'avatar uploadé ou génère un avatar par défaut"""
+        # Si l'utilisateur a uploadé un avatar
+        if self.avatar_url:
+            # Forcer HTTPS
+            url = self.avatar_url
+            if url.startswith('http://'):
+                url = url.replace('http://', 'https://', 1)
+            return url
         
+        # Sinon, générer un avatar par défaut avec UI Avatars
+        # Utilise le nom et la couleur du profil
+        return f"https://ui-avatars.com/api/?name={self.username}&background={self.avatar_color.replace('#', '')}&color=fff&size=200&bold=true"
+    
+    def to_dict(self):
         return {
             'id': self.id,
             'username': self.username,
             'avatar_color': self.avatar_color,
             'avatar_initials': self.avatar_initials,
-            'avatar_url': avatar_url_value,
+            'avatar_url': self.get_avatar_url(),  # 🔥 UTILISE LA NOUVELLE MÉTHODE
             'bio': self.bio,
             'games_played': self.games_played,
             'wins': self.wins,
@@ -149,7 +159,6 @@ class Player(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
     
     def save(self, *args, **kwargs):
-        # 🔥 CORRECTION CRITIQUE: Utiliser .get() au lieu de .get_or_create()
         if self.username:
             try:
                 # Chercher le profil existant PAR USERNAME
@@ -170,15 +179,10 @@ class Player(models.Model):
     def to_dict(self):
         profile_data = {}
         if self.profile:
-            # ✅ Forcer HTTPS pour l'avatar_url
-            avatar_url_value = self.profile.avatar_url
-            if avatar_url_value and avatar_url_value.startswith('http://'):
-                avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
-            
             profile_data = {
                 'avatar_color': self.profile.avatar_color,
                 'avatar_initials': self.profile.avatar_initials,
-                'avatar_url': avatar_url_value,
+                'avatar_url': self.profile.get_avatar_url(),  # 🔥 UTILISE LA NOUVELLE MÉTHODE
                 'bio': self.profile.bio,
             }
         
@@ -217,7 +221,7 @@ class ChatMessage(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='chat_messages')
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='messages')
     message = models.TextField(max_length=500)
-    timestamp = models.DateTimeField(auto_now_add=True)  # ✅
+    timestamp = models.DateTimeField(auto_now_add=True)
     is_system = models.BooleanField(default=False)
     
     def __str__(self):
@@ -227,10 +231,7 @@ class ChatMessage(models.Model):
         profile = self.player.profile
         avatar_url = None
         if profile:
-            avatar_url = profile.avatar_url
-            # ✅ Forcer HTTPS
-            if avatar_url and avatar_url.startswith('http://'):
-                avatar_url = avatar_url.replace('http://', 'https://', 1)
+            avatar_url = profile.get_avatar_url()  # 🔥 UTILISE LA NOUVELLE MÉTHODE
         
         return {
             'id': self.id,
