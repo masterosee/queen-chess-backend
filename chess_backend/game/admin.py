@@ -15,32 +15,15 @@ class GameAdmin(admin.ModelAdmin):
 
 @admin.register(Player)
 class PlayerAdmin(admin.ModelAdmin):
-    # Corrigé: utilisez 'user_id' et 'display_name' au lieu de 'username'
-    list_display = ['id', 'user_id', 'display_name', 'email', 'color', 'game', 'connected', 'joined_at']
-    list_filter = ['color', 'connected', 'joined_at']
-    search_fields = ['user_id', 'display_name', 'email', 'game__id']
-    readonly_fields = ['joined_at', 'created_at', 'updated_at']
-    
-    def get_queryset(self, request):
-        # Optimise les requêtes en préchargeant la relation 'game'
-        return super().get_queryset(request).select_related('game')
+    list_display = ['id', 'username', 'color', 'game', 'connected', 'joined_at']
+    list_filter = ['color', 'connected']
+    search_fields = ['username', 'game__id']
+    readonly_fields = ['joined_at']
 
 @admin.register(Move)
 class MoveAdmin(admin.ModelAdmin):
-    # Corrigé: utilisez 'player__display_name' au lieu de 'player__username'
-    list_display = ['id', 'game', 'player_display', 'from_square', 'to_square', 'move_number', 'timestamp']
-    list_filter = ['timestamp', 'game']
-    search_fields = ['game__id', 'player__user_id', 'player__display_name']
+    list_display = ['id', 'game', 'player', 'from_square', 'to_square', 'move_number', 'timestamp']
+    list_filter = ['timestamp']
+    search_fields = ['game__id', 'player__username']
     readonly_fields = ['timestamp', 'fen_after']
     ordering = ['-timestamp']
-    
-    def player_display(self, obj):
-        """Affiche le nom du joueur de manière sécurisée"""
-        if obj.player:
-            return obj.player.display_name or obj.player.user_id
-        return "N/A"
-    player_display.short_description = 'Joueur'
-    
-    def get_queryset(self, request):
-        # Optimise les requêtes
-        return super().get_queryset(request).select_related('game', 'player')
