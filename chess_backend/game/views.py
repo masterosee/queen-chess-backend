@@ -484,7 +484,7 @@ def get_profile(request, username):
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials, 
-                'avatar_url': profile.get_avatar_url() if profile else None,
+                'avatar_url': profile.get_avatar_url(),
                 'games_played': profile.games_played,
                 'wins': profile.wins,
                 'losses': profile.losses,
@@ -538,7 +538,8 @@ def create_profile(request):
                     'username': existing_profile.username,
                     'avatar_color': existing_profile.avatar_color,
                     'avatar_initials': existing_profile.avatar_initials,
-                    'avatar_url': existing_profile.avatar_url,  # ✅ CORRIGÉ ICI
+                    # 'avatar_url': existing_profile.avatar_url,  
+                    'avatar_url': existing_profile.get_avatar_url,
                     'bio': existing_profile.bio,
                     'rating': existing_profile.rating,
                     'games_played': existing_profile.games_played,
@@ -676,7 +677,7 @@ def update_profile(request, username):
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': profile.avatar_url,  # ✅ CORRIGÉ: avatar_url au lieu de avatar_image
+                'avatar_url': profile.get_avatar_url(),# ✅ CORRIGÉ: avatar_url au lieu de avatar_image
                 'rating': profile.rating,
                 'games_played': profile.games_played,
                 'wins': profile.wins,
@@ -715,7 +716,7 @@ def list_profiles(request):
                 'username': profile.username,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': profile.avatar_url,  # ✅ CORRIGÉ ICI
+                'avatar_url': profile.get_avatar_url(),# ✅ CORRIGÉ ICI
                 'rating': profile.rating,
                 'games_played': profile.games_played,
                 'wins': profile.wins,
