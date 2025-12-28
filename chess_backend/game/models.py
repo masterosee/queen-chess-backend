@@ -2,8 +2,10 @@
 from django.db import models
 from django.utils import timezone
 from PIL import Image
+import json
 import random
 import os
+
 
 class Game(models.Model):
     STATUS_CHOICES = [
@@ -30,12 +32,7 @@ class Game(models.Model):
         if existing_players.count() >= 2:
             raise ValueError("Cette partie est déjà complète")
         
-        try:
-            profile = PlayerProfile.objects.get(username=username)
-        except PlayerProfile.DoesNotExist:
-            raise ValueError(f"Profil {username} introuvable")
-        
-        if existing_players.filter(profile=profile).exists():
+        if existing_players.filter(username=username).exists():
             raise ValueError(f"Le joueur {username} est déjà dans cette partie")
         
         if not existing_players.exists():
@@ -51,7 +48,7 @@ class Game(models.Model):
         
         player = Player.objects.create(
             game=self,
-            profile=profile,
+            username=username,
             color=color
         )
         
@@ -145,23 +142,52 @@ class Player(models.Model):
     ]
     
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='players')
-    profile = models.ForeignKey(PlayerProfile, on_delete=models.CASCADE, related_name='game_sessions')
+    username = models.CharField(max_length=100)
+    profile = models.ForeignKey(PlayerProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='game_sessions')
     color = models.CharField(max_length=5, choices=COLOR_CHOICES)
     connected = models.BooleanField(default=True)
     joined_at = models.DateTimeField(auto_now_add=True)
     
+    def save(self, *args, **kwargs):
+        if self.username:
+            try:
+                profile = PlayerProfile.objects.get(username=self.username)
+                self.profile = profile
+                print(f"✅ [PLAYER.SAVE] Profil trouvé pour: {self.username}")
+            except PlayerProfile.DoesNotExist:
+                print(f"🆕 [PLAYER.SAVE] Création nouveau profil pour: {self.username}")
+                profile = PlayerProfile.objects.create(
+                    username=self.username,
+                    avatar_initials=self.username[:2].upper() if len(self.username) >= 2 else self.username[0].upper()
+                )
+                self.profile = profile
+        
+        super().save(*args, **kwargs)
+    
     def to_dict(self):
-        profile_data = self.profile.to_dict() if self.profile else {}
+        profile_data = {}
+        if self.profile:
+            avatar_url_value = self.profile.avatar_url
+            if avatar_url_value and avatar_url_value.startswith('http://'):
+                avatar_url_value = avatar_url_value.replace('http://', 'https://', 1)
+            
+            profile_data = {
+                'avatar_color': self.profile.avatar_color,
+                'avatar_initials': self.profile.avatar_initials,
+                'avatar_url': avatar_url_value,
+                'bio': self.profile.bio,
+            }
+        
         return {
             'id': self.id,
-            'username': self.profile.username if self.profile else None,
+            'username': self.username,
             'color': self.color,
             'connected': self.connected,
             **profile_data,
         }
     
     def __str__(self):
-        return f"{self.profile.username} ({self.color}) - Game #{self.game.id}"
+        return f"{self.username} ({self.color}) - Game #{self.game.id}"
     
     class Meta:
         ordering = ['joined_at']
@@ -193,7 +219,7 @@ class ChatMessage(models.Model):
     is_system = models.BooleanField(default=False)
     
     def __str__(self):
-        return f"{self.player.profile.username}: {self.message[:50]}"
+        return f"{self.player.username}: {self.message[:50]}"
     
     def to_dict(self):
         profile = self.player.profile
@@ -201,19 +227,4 @@ class ChatMessage(models.Model):
         if profile:
             avatar_url = profile.avatar_url
             if avatar_url and avatar_url.startswith('http://'):
-                avatar_url = avatar_url.replace('http://', 'https://', 1)
-        
-        return {
-            'id': self.id,
-            'player_id': self.player.id,
-            'username': profile.username if profile else None,
-            'avatar_color': profile.avatar_color if profile else '#6A11CB',
-            'avatar_initials': profile.avatar_initials if profile else None,
-            'avatar_url': avatar_url,
-            'message': self.message,
-            'timestamp': self.timestamp.isoformat(),
-            'is_system': self.is_system,
-        }
-    
-    class Meta:
-        ordering = ['timestamp']
+                avatar_url = avatar_url.replace('http://', 'https://', 
