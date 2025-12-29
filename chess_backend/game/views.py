@@ -468,35 +468,38 @@ def list_games(request):
 
 @api_view(['GET'])
 def get_profile(request, username):
-    """Récupérer le profil d'un joueur"""
+    """Récupérer le profil d'un joueur (ou le créer s'il n'existe pas)"""
     try:
         print(f"\n📡 [GET_PROFILE] Chargement profil pour: {username}")
         
+        # Essayer de trouver le profil
         profile = PlayerProfile.objects.filter(username=username).first()
         
-        if profile:
-            print(f"✅ [GET_PROFILE] Profil trouvé: {username}")
-            print(f"📸 [GET_PROFILE] Avatar URL: {profile.avatar_url}")
-            
-            return Response({
-                'id': profile.id,
-                'username': profile.username,
-                'bio': profile.bio,
-                'avatar_color': profile.avatar_color,
-                'avatar_initials': profile.avatar_initials, 
-                'avatar_url': profile.get_avatar_url(),
-                'games_played': profile.games_played,
-                'wins': profile.wins,
-                'losses': profile.losses,
-                'rating': profile.rating,
-                'created_at': profile.created_at.isoformat(),
-            }, status=status.HTTP_200_OK)
-        else:
-            print(f"⚠️ [GET_PROFILE] Profil non trouvé: {username}")
-            return Response({
-                'error': 'Profil non trouvé'
-            }, status=status.HTTP_404_NOT_FOUND)
-            
+        # Si pas trouvé, le créer automatiquement
+        if not profile:
+            print(f"🆕 [GET_PROFILE] Création automatique du profil pour: {username}")
+            profile = PlayerProfile.objects.create(
+                username=username,
+                avatar_initials=username[:2].upper() if len(username) >= 2 else username[0].upper(),
+            )
+        
+        print(f"✅ [GET_PROFILE] Profil: {username}")
+        print(f"📸 [GET_PROFILE] Avatar URL: {profile.get_avatar_url()}")
+        
+        return Response({
+            'id': profile.id,
+            'username': profile.username,
+            'bio': profile.bio,
+            'avatar_color': profile.avatar_color,
+            'avatar_initials': profile.avatar_initials,
+            'avatar_url': profile.get_avatar_url(),  # ✅ Toujours un avatar
+            'games_played': profile.games_played,
+            'wins': profile.wins,
+            'losses': profile.losses,
+            'rating': profile.rating,
+            'created_at': profile.created_at.isoformat(),
+        }, status=status.HTTP_200_OK)
+        
     except Exception as e:
         print(f"❌ [GET_PROFILE] Erreur: {e}")
         import traceback
