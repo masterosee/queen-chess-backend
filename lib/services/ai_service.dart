@@ -2,20 +2,18 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AIService {
-  // ✅ URL à changer selon l'environnement
-  static const bool _isProduction = true; // ⚠️ Mettre true pour Render
+  static const bool _isProduction = true;
 
   static String get _baseUrl {
     if (_isProduction) {
-      return 'https://queenchessmaster.onrender.com'; // ✅ Votre URL Render
+      return 'https://queen-chess-backend.onrender.com';
     } else {
-      return 'http://127.0.0.1:8000'; // Local
+      return 'http://127.0.0.1:8000';
     }
   }
 
   static bool _isInitialized = false;
 
-  /// Initialiser le service IA
   static Future<void> initialize() async {
     if (!_isInitialized) {
       await Future.delayed(const Duration(milliseconds: 100));
@@ -25,10 +23,6 @@ class AIService {
     }
   }
 
-  /// Obtenir le meilleur coup depuis le backend
-  ///
-  /// [fenPosition] : Position FEN actuelle
-  /// [skillLevel] : Niveau de difficulté (1-5)
   static Future<String?> getBestMove(
     String fenPosition, {
     int depth = 15,
@@ -45,7 +39,6 @@ class AIService {
 
       print('📤 Envoi requête...');
 
-      // ⚡ Timeout adaptatif selon le niveau
       final timeoutDuration = Duration(seconds: skillLevel >= 4 ? 20 : 15);
 
       final response = await http
@@ -83,7 +76,6 @@ class AIService {
           return null;
         }
       } else if (response.statusCode == 503) {
-        // Service indisponible (Render qui démarre)
         print('⏳ Serveur en démarrage, réessayer...');
         return null;
       } else {
@@ -103,7 +95,6 @@ class AIService {
     }
   }
 
-  /// Vérifier si le backend est disponible (ping)
   static Future<bool> checkBackendHealth() async {
     try {
       final url = Uri.parse('$_baseUrl/api/health/');
@@ -117,7 +108,6 @@ class AIService {
     }
   }
 
-  /// Obtenir le nom du niveau
   static String getLevelName(int skillLevel) {
     switch (skillLevel) {
       case 1:
@@ -135,7 +125,6 @@ class AIService {
     }
   }
 
-  /// Obtenir la description du niveau
   static String getLevelDescription(int skillLevel) {
     switch (skillLevel) {
       case 1:
@@ -153,16 +142,10 @@ class AIService {
     }
   }
 
-  /// Vérifier si le service est disponible
   static bool get isAvailable => _isInitialized;
-
-  /// Obtenir l'URL du backend
   static String get backendUrl => _baseUrl;
-
-  /// Vérifier si on est en production
   static bool get isProduction => _isProduction;
 
-  /// Nettoyer les ressources
   static Future<void> dispose() async {
     _isInitialized = false;
     print('🧹 Service IA nettoyé');
