@@ -155,8 +155,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await _profileService.saveCurrentUsername(newUsername);
         print('💾 [SCREEN] Username sauvegardé localement: $newUsername');
 
-        // ✅ CRITIQUE : Recharger le profil avec le NOUVEAU username
-        await _loadProfile(); // Recharge automatiquement avec le nouveau username
+        // ✅ CORRECTION : Recharger avec le NOUVEAU username explicitement
+        _currentUsername = newUsername;
+        final profile =
+            await _profileService.getUserProfile(username: newUsername);
+
+        if (profile != null && mounted) {
+          setState(() {
+            _profile = profile;
+            _usernameController.text = profile['username'] ?? '';
+            _bioController.text = profile['bio'] ?? '';
+            _selectedColor = profile['avatar_color'];
+            _isSaving = false;
+            _isEditing = false;
+          });
+        }
 
         _showSuccess('Profil mis à jour avec succès');
 
@@ -169,8 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         // ✅ CRITIQUE : Retourner le nouveau username au parent
         if (mounted) {
-          Navigator.of(context)
-              .pop(newUsername); // <-- IMPORTANT : Retourne le nouveau username
+          Navigator.of(context).pop(newUsername);
         }
       } else {
         print('❌ [SCREEN] Échec de la mise à jour');

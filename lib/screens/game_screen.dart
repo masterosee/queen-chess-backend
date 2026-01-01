@@ -892,7 +892,10 @@ class _GameScreenState extends State<GameScreen> {
 
     if (widget.vsAI && !_game.game_over) {
       final isWhiteTurn = _game.turn == chess_lib.Color.WHITE;
-      if (!isWhiteTurn) {
+      final isAITurn = (widget.color == 'white' && !isWhiteTurn) ||
+          (widget.color == 'black' && isWhiteTurn);
+
+      if (isAITurn) {
         Future.delayed(const Duration(milliseconds: 300), () {
           if (mounted && !_game.game_over) _makeAIMove();
         });
@@ -1462,7 +1465,8 @@ class _GameScreenState extends State<GameScreen> {
           child: Column(
             children: [
               _buildPlayerInfo(
-                name: 'Adversaire',
+                name:
+                    widget.opponentName ?? 'En attente...', // ✅ CHANGEMENT ICI
                 colorLabel: widget.color == 'white' ? 'Noirs' : 'Blancs',
                 timeSeconds: widget.color == 'white'
                     ? _blackTimeSeconds

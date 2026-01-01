@@ -2,7 +2,17 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AIService {
-  static const String _baseUrl = 'https://queen-chess-backend.onrender.com';
+  // ✅ URL à changer selon l'environnement
+  static const bool _isProduction = true; // ⚠️ Mettre true pour Render
+
+  static String get _baseUrl {
+    if (_isProduction) {
+      return 'https://queenchessmaster.onrender.com'; // ✅ Votre URL Render
+    } else {
+      return 'http://127.0.0.1:8000'; // Local
+    }
+  }
+
   static bool _isInitialized = false;
 
   /// Initialiser le service IA
@@ -10,7 +20,8 @@ class AIService {
     if (!_isInitialized) {
       await Future.delayed(const Duration(milliseconds: 100));
       _isInitialized = true;
-      print('✅ Service IA initialisé (Backend Stockfish)');
+      print('✅ Service IA initialisé');
+      print('🌐 Backend: $_baseUrl');
     }
   }
 
@@ -18,11 +29,6 @@ class AIService {
   ///
   /// [fenPosition] : Position FEN actuelle
   /// [skillLevel] : Niveau de difficulté (1-5)
-  ///   - 1 = Très Facile (débutants)
-  ///   - 2 = Facile (enfants 8-10 ans)
-  ///   - 3 = Moyen (joueur club)
-  ///   - 4 = Difficile (joueur avancé)
-  ///   - 5 = Expert (INVINCIBLE) 🔥
   static Future<String?> getBestMove(
     String fenPosition, {
     int depth = 15,
@@ -32,14 +38,15 @@ class AIService {
       print('\n🤖 ========================================');
       print('🤖 [IA] Demande coup Stockfish');
       print('🤖 ========================================');
-      print('📊 Niveau: $skillLevel');
-      print('🎯 Position FEN: ${fenPosition.substring(0, 30)}...');
+      print('📊 Niveau: $skillLevel (${getLevelName(skillLevel)})');
+      print('🌐 Backend: $_baseUrl');
 
-      // Appel API Backend
       final url = Uri.parse('$_baseUrl/api/game/ai-move/');
 
-      print('🌐 URL: $url');
       print('📤 Envoi requête...');
+
+      // ⚡ Timeout adaptatif selon le niveau
+      final timeoutDuration = Duration(seconds: skillLevel >= 4 ? 20 : 15);
 
       final response = await http
           .post(
@@ -54,14 +61,14 @@ class AIService {
         }),
       )
           .timeout(
-        const Duration(seconds: 10),
+        timeoutDuration,
         onTimeout: () {
-          print('⏱️ Timeout après 10 secondes');
-          throw Exception('Timeout lors de l\'appel IA');
+          print('⏱️ Timeout après ${timeoutDuration.inSeconds}s');
+          throw Exception('Timeout - Le serveur est peut-être en veille');
         },
       );
 
-      print('📊 Status code: ${response.statusCode}');
+      print('📊 Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -75,6 +82,10 @@ class AIService {
           print('⚠️ Réponse invalide: $data');
           return null;
         }
+      } else if (response.statusCode == 503) {
+        // Service indisponible (Render qui démarre)
+        print('⏳ Serveur en démarrage, réessayer...');
+        return null;
       } else {
         print('❌ Erreur HTTP ${response.statusCode}');
         print('📄 Réponse: ${response.body}');
@@ -82,6 +93,7 @@ class AIService {
       }
     } on http.ClientException catch (e) {
       print('❌ Erreur réseau: $e');
+      print('💡 Vérifiez votre connexion internet');
       print('🤖 ========================================\n');
       return null;
     } catch (e) {
@@ -91,21 +103,17 @@ class AIService {
     }
   }
 
-  /// Obtenir la profondeur recommandée selon le niveau
-  static int getDepthForLevel(int skillLevel) {
-    switch (skillLevel) {
-      case 1: // Très facile
-        return 5;
-      case 2: // Facile
-        return 8;
-      case 3: // Moyen
-        return 12;
-      case 4: // Difficile
-        return 16;
-      case 5: // Expert
-        return 20;
-      default:
-        return 10;
+  /// Vérifier si le backend est disponible (ping)
+  static Future<bool> checkBackendHealth() async {
+    try {
+      final url = Uri.parse('$_baseUrl/api/health/');
+      final response = await http.get(url).timeout(
+            const Duration(seconds: 5),
+          );
+      return response.statusCode == 200;
+    } catch (e) {
+      print('❌ Backend indisponible: $e');
+      return false;
     }
   }
 
@@ -139,7 +147,7 @@ class AIService {
       case 4:
         return 'Pour les joueurs avancés - L\'IA joue très bien';
       case 5:
-        return 'Pour les experts - L\'IA est INVINCIBLE 🔥';
+        return 'Pour les experts - L\'IA est TRÈS FORTE 🔥';
       default:
         return 'Niveau standard';
     }
@@ -147,6 +155,12 @@ class AIService {
 
   /// Vérifier si le service est disponible
   static bool get isAvailable => _isInitialized;
+
+  /// Obtenir l'URL du backend
+  static String get backendUrl => _baseUrl;
+
+  /// Vérifier si on est en production
+  static bool get isProduction => _isProduction;
 
   /// Nettoyer les ressources
   static Future<void> dispose() async {
