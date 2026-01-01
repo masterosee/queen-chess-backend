@@ -1,29 +1,14 @@
 services:
   - type: web
     name: queenchessmaster
-    env: python
-    region: oregon
-    plan: free
-    rootDir: chess_backend
-    buildCommand: "./build.sh"
-    startCommand: "daphne -b 0.0.0.0 -p $PORT chess_backend.asgi:application"
-    
-    healthCheckPath: /api/game/health/
+    env: docker
+    dockerfilePath: ./chess_backend/Dockerfile
+    dockerContext: ./chess_backend
     
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.0
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
         value: False
-      - key: DJANGO_SETTINGS_MODULE
-        value: chess_backend.settings
       - key: RENDER
         value: true
-      - key: STOCKFISH_THREADS
-        value: 1
-      - key: STOCKFISH_HASH
-        value: 64
-      - key: AI_TIMEOUT
-        value: 8
