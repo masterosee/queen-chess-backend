@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: queenchessmaster
+    env: docker
+    dockerfilePath: ./chess_backend/Dockerfile
+    dockerContext: ./chess_backend
+    
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: False
+      - key: RENDER
+        value: true
