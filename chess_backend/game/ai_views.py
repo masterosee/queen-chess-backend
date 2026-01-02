@@ -8,27 +8,27 @@ import os
 # Détection automatique du chemin Stockfish
 def get_stockfish_path():
     """Détecte automatiquement le chemin de Stockfish"""
-    if os.path.exists(r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"):
-        return r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"  # Windows local (Stockfish 17.1)
+    # 🔥 RENDER: Stockfish installé par build.sh
+    if os.path.exists("/app/chess_backend/bin/stockfish"):
+        return "/app/chess_backend/bin/stockfish"
+    
+    # Windows local
+    elif os.path.exists(r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"):
+        return r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"
+    
+    # Linux standard
     elif os.path.exists("/usr/games/stockfish"):
-        return "/usr/games/stockfish"  # Linux (Render)
+        return "/usr/games/stockfish"
     elif os.path.exists("/usr/local/bin/stockfish"):
-        return "/usr/local/bin/stockfish"  # Linux alternatif
-    elif os.path.exists("/nix/store"):
-        # Replit avec Nix
-        import shutil
-        path = shutil.which("stockfish")
-        if path:
-            return path
-    elif os.path.exists("C:/stockfish/stockfish.exe"):
-        return "C:/stockfish/stockfish.exe"  # Windows local (fallback)
-    else:
-        # Chercher dans le PATH
-        import shutil
-        path = shutil.which("stockfish")
-        if path:
-            return path
-        raise FileNotFoundError("❌ Stockfish introuvable sur ce système")
+        return "/usr/local/bin/stockfish"
+    
+    # Chercher dans le PATH
+    import shutil
+    path = shutil.which("stockfish")
+    if path:
+        return path
+    
+    raise FileNotFoundError("❌ Stockfish introuvable sur ce système")
 
 @api_view(['POST'])
 def get_ai_move(request):
