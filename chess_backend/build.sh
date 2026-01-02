@@ -10,7 +10,16 @@ chmod +x bin/stockfish
 echo "Stockfish installe"
 
 pip install --upgrade pip
-pip install -r requirements.txt
+
+echo "Installation dependances racine..."
+if [ -f ../requirements.txt ]; then
+    pip install -r ../requirements.txt
+fi
+
+echo "Installation dependances chess_backend..."
+if [ -f requirements.txt ]; then
+    pip install -r requirements.txt
+fi
 
 python manage.py collectstatic --no-input
 python manage.py migrate
