@@ -9,6 +9,7 @@ stockfish --version || echo "Stockfish installé"
 pip install --upgrade pip
 pip install -r requirements.txt
 
+cd chess_backend
 python manage.py collectstatic --no-input
 python manage.py migrate
 
