@@ -20,4 +20,9 @@ pip install --upgrade pip
 echo "📦 Installation des dépendances..."
 pip install -r requirements.txt
 
+# Migrations Django
+echo "🗄️ Migrations Django..."
+python manage.py migrate --noinput
+python manage.py collectstatic --noinput
+
 echo "✅ Build terminé avec succès!"
