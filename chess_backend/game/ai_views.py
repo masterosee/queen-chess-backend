@@ -1,45 +1,16 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+import requests
 import chess
-import chess.engine
-import os
-
-def get_stockfish_path():
-    """Détecte automatiquement le chemin de Stockfish"""
-    # RENDER: Stockfish installé à la racine par build.sh
-    if os.path.exists("/app/bin/stockfish"):
-        return "/app/bin/stockfish"
-    elif os.path.exists("/app/chess_backend/bin/stockfish"):
-        return "/app/chess_backend/bin/stockfish"
-    
-    # Windows local
-    elif os.path.exists(r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"):
-        return r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"
-    
-    # Linux standard
-    elif os.path.exists("/usr/games/stockfish"):
-        return "/usr/games/stockfish"
-    elif os.path.exists("/usr/local/bin/stockfish"):
-        return "/usr/local/bin/stockfish"
-    
-    # Chercher dans le PATH
-    import shutil
-    path = shutil.which("stockfish")
-    if path:
-        return path
-    
-    raise FileNotFoundError("❌ Stockfish introuvable sur ce système")
 
 @api_view(['POST'])
 def get_ai_move(request):
     """
-    Obtenir le meilleur coup de Stockfish
+    Obtenir le meilleur coup via Lichess Cloud Eval API
     POST /api/game/ai-move/
     Body: {"fen": "...", "skill_level": 1-5}
     """
-    engine = None  # Initialiser pour pouvoir fermer dans finally
-    
     try:
         fen = request.data.get('fen')
         skill_level = int(request.data.get('skill_level', 3))
@@ -71,113 +42,63 @@ def get_ai_move(request):
                 'error': 'Partie terminée'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        # Trouver Stockfish
-        try:
-            stockfish_path = get_stockfish_path()
-            print(f"✅ Stockfish trouvé: {stockfish_path}")
-        except FileNotFoundError as e:
-            print(f"❌ {e}")
-            return Response({
-                'success': False,
-                'error': 'Moteur IA non disponible sur ce serveur'
-            }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        # Convertir niveau en profondeur pour Lichess
+        depth_map = {1: 5, 2: 8, 3: 12, 4: 16, 5: 20}
+        depth = depth_map.get(skill_level, 12)
         
-        # Ouvrir le moteur
+        print(f"🌐 Appel Lichess API (profondeur: {depth})...")
+        
+        # Appeler Lichess Cloud Eval
         try:
-            print(f"🔧 Tentative d'ouverture: {stockfish_path}")
+            response = requests.get(
+                'https://lichess.org/api/cloud-eval',
+                params={'fen': fen, 'multiPv': 1},
+                timeout=10
+            )
             
-            # FIX pour Windows : utiliser ProactorEventLoop
-            import asyncio
-            import sys
-            
-            if sys.platform == 'win32':
-                # Configurer l'event loop pour Windows
-                asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
-            
-            engine = chess.engine.SimpleEngine.popen_uci(stockfish_path)
-            
-            # Obtenir la version de Stockfish
-            stockfish_info = engine.id
-            stockfish_name = stockfish_info.get("name", "Stockfish")
-            print(f"✅ Moteur démarré: {stockfish_name}")
-            
+            if response.status_code == 200:
+                data = response.json()
+                
+                if 'pvs' in data and len(data['pvs']) > 0:
+                    best_move = data['pvs'][0]['moves'].split()[0]
+                    print(f"✅ Coup calculé: {best_move}")
+                    print(f"{'='*60}\n")
+                    
+                    return Response({
+                        'success': True,
+                        'move': best_move,
+                        'skill_level': skill_level
+                    }, status=status.HTTP_200_OK)
+                else:
+                    print("⚠️ Pas de coup trouvé dans la réponse Lichess")
+            else:
+                print(f"❌ Lichess API erreur: {response.status_code}")
+        
+        except requests.Timeout:
+            print("⏱️ Timeout Lichess API")
         except Exception as e:
-            print(f"❌ Erreur démarrage moteur: {type(e).__name__}: {e}")
-            import traceback
-            traceback.print_exc()
+            print(f"❌ Erreur Lichess: {e}")
+        
+        # Fallback: coup aléatoire légal si Lichess échoue
+        print("🎲 Fallback: coup aléatoire")
+        legal_moves = list(board.legal_moves)
+        if legal_moves:
+            import random
+            move = random.choice(legal_moves)
+            move_uci = move.uci()
+            print(f"✅ Coup aléatoire: {move_uci}")
+            print(f"{'='*60}\n")
+            
             return Response({
-                'success': False,
-                'error': f'Erreur moteur: {type(e).__name__} - {str(e)}'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
-        # Configuration ULTRA OPTIMISÉE par niveau
-        # Stockfish 17+ - Options compatibles uniquement
-        if skill_level == 1:  # Très facile (débutant absolu)
-            engine.configure({
-                "Skill Level": 0
-            })
-            limit = chess.engine.Limit(depth=3, time=1.5)
-            print("⚙️ Config: Skill 0, Profondeur 3, Temps 1.5s")
-            
-        elif skill_level == 2:  # Facile (enfant/débutant)
-            engine.configure({
-                "Skill Level": 5
-            })
-            limit = chess.engine.Limit(depth=6, time=3.0)
-            print("⚙️ Config: Skill 5, Profondeur 6, Temps 3s")
-            
-        elif skill_level == 3:  # Moyen (joueur intermédiaire)
-            engine.configure({
-                "Skill Level": 10
-            })
-            limit = chess.engine.Limit(depth=12, time=6.0)
-            print("⚙️ Config: Skill 10, Profondeur 12, Temps 6s")
-            
-        elif skill_level == 4:  # Difficile (joueur avancé)
-            engine.configure({
-                "Skill Level": 15
-            })
-            limit = chess.engine.Limit(depth=18, time=10.0)
-            print("⚙️ Config: Skill 15, Profondeur 18, Temps 10s")
-            
-        else:  # Niveau 5 - Expert (ULTRA FORT) 🔥
-            # ✅ OPTIONS COMPATIBLES STOCKFISH 17+
-            engine.configure({
-                "Skill Level": 20,          # Maximum
-                "Hash": 256,                # Mémoire (MB)
-                "Threads": 2                # Utiliser 2 threads
-            })
-            # ⚠️ TIMEOUT STRICT pour éviter blocage
-            limit = chess.engine.Limit(depth=15, time=8.0)
-            print("⚙️ Config: MAXIMUM POWER 🔥")
-            print("   - Skill Level: 20 (max)")
-            print("   - Profondeur: 15 coups")
-            print("   - Temps: 8 secondes MAX")
-            print("   - Hash: 256 MB")
-            print("   - Threads: 2")
-        
-        # Calculer le meilleur coup
-        print("🧠 Calcul en cours...")
-        result = engine.play(board, limit)
-        move_uci = result.move.uci()
-        
-        # Analyser la position pour obtenir le score (optionnel)
-        try:
-            info = engine.analyse(board, chess.engine.Limit(time=0.5))
-            score = info.get("score")
-            if score:
-                print(f"📊 Évaluation: {score.relative}")
-        except:
-            pass
-        
-        print(f"✅ Coup calculé: {move_uci}")
-        print(f"{'='*60}\n")
+                'success': True,
+                'move': move_uci,
+                'skill_level': skill_level
+            }, status=status.HTTP_200_OK)
         
         return Response({
-            'success': True,
-            'move': move_uci,
-            'skill_level': skill_level
-        }, status=status.HTTP_200_OK)
+            'success': False,
+            'error': 'Aucun coup disponible'
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     except Exception as e:
         print(f"❌ Erreur inattendue: {e}")
@@ -188,11 +109,3 @@ def get_ai_move(request):
             'success': False,
             'error': str(e)
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-    finally:
-        # Toujours fermer le moteur
-        if engine is not None:
-            try:
-                engine.quit()
-            except:
-                pass
