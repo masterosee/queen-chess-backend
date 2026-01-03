@@ -9,8 +9,11 @@ import os
 def get_stockfish_path():
     """Détecte automatiquement le chemin de Stockfish"""
     # 🔥 RENDER: Stockfish installé par build.sh
-    if os.path.exists("/app/chess_backend/bin/stockfish"):
-        return "/app/chess_backend/bin/stockfish"
+   # RENDER: Stockfish installé à la racine par build.sh
+if os.path.exists("/app/bin/stockfish"):
+    return "/app/bin/stockfish"
+elif os.path.exists("/app/chess_backend/bin/stockfish"):
+    return "/app/chess_backend/bin/stockfish"
     
     # Windows local
     elif os.path.exists(r"C:\Users\OssinyB\Desktop\stockfish\stockfish-windows-x86-64-avx2.exe"):
