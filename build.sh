@@ -1,10 +1,13 @@
 ﻿#!/usr/bin/env bash
 set -o errexit
 
-echo "📦 Installation Stockfish..."
-apt-get update -qq
-apt-get install -y stockfish --no-install-recommends
-stockfish --version || echo "Stockfish installé"
+echo "📦 Téléchargement Stockfish..."
+wget -q https://github.com/official-stockfish/Stockfish/releases/download/sf_16.1/stockfish-ubuntu-x86-64-avx2.tar
+tar -xf stockfish-ubuntu-x86-64-avx2.tar
+mkdir -p bin
+mv stockfish/stockfish-ubuntu-x86-64-avx2 bin/stockfish
+chmod +x bin/stockfish
+echo "✅ Stockfish installé dans bin/stockfish"
 
 pip install --upgrade pip
 pip install -r requirements.txt
