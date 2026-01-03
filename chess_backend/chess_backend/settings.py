@@ -146,13 +146,13 @@ CORS_ALLOW_CREDENTIALS = True
 # ============================================================================
 # CONFIGURATION CHANNELS (WebSockets)
 # ============================================================================
+# ============================================================================
+# CONFIGURATION CHANNELS (WebSockets)
+# ============================================================================
 CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            "hosts": [os.environ.get('REDIS_URL', 'redis://127.0.0.1:6379')],
-        },
-    },
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer"
+    }
 }
 
 # ⚠️ Si Redis n'est pas installé, utilisez InMemoryChannelLayer pour le dev:
