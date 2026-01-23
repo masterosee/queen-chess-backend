@@ -5,6 +5,9 @@ ELO estimé: 1800-2000 (niveau club/intermédiaire avancé)
 import chess
 import random
 from typing import Tuple, Optional, Dict
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
 
 class ChessAI:
     """Moteur d'échecs avec Alpha-Beta pruning et évaluation positionnelle avancée"""
@@ -315,3 +318,47 @@ def get_ai_move_engine(fen: str, skill_level: int = 3) -> str:
     """
     ai = ChessAI(skill_level=skill_level)
     return ai.get_best_move(fen)
+
+
+# Vue Django pour l'endpoint API
+@csrf_exempt
+def get_ai_move(request):
+    """
+    Endpoint API pour obtenir un coup de l'IA
+    
+    POST /api/game/ai-move/
+    Body: {
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "skill_level": 3
+    }
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    try:
+        data = json.loads(request.body)
+        fen = data.get('fen')
+        skill_level = data.get('skill_level', 3)
+        
+        if not fen:
+            return JsonResponse({'error': 'FEN position required'}, status=400)
+        
+        # Valider skill_level
+        if not isinstance(skill_level, int) or skill_level < 1 or skill_level > 5:
+            skill_level = 3
+        
+        # Obtenir le coup de l'IA
+        move = get_ai_move_engine(fen, skill_level)
+        
+        if not move:
+            return JsonResponse({'error': 'No legal move available'}, status=400)
+        
+        return JsonResponse({
+            'move': move,
+            'skill_level': skill_level
+        })
+    
+    except ValueError as e:
+        return JsonResponse({'error': str(e)}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
