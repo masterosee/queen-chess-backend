@@ -102,15 +102,15 @@ class ChessAI:
 
     def __init__(self, skill_level: int = 3):
         """
-        skill_level: 1-5 (optimisé pour Render gratuit)
-        1 = depth 2, débutant (ELO ~1200)
-        2 = depth 3, faible (ELO ~1400)
-        3 = depth 4, moyen (ELO ~1600) - défaut
-        4 = depth 4, fort (ELO ~1700)
-        5 = depth 5, très fort (ELO ~1800)
+        skill_level: 1-5 (optimisé pour multi-coups rapides)
+        1 = depth 1, très rapide (ELO ~800)
+        2 = depth 2, rapide (ELO ~1200)
+        3 = depth 2, moyen (ELO ~1400) - défaut
+        4 = depth 3, bon (ELO ~1600)
+        5 = depth 3, fort (ELO ~1700)
         """
-        self.depth_map = {1: 2, 2: 3, 3: 4, 4: 4, 5: 5}
-        self.max_depth = self.depth_map.get(skill_level, 4)
+        self.depth_map = {1: 1, 2: 2, 3: 2, 4: 3, 5: 3}
+        self.max_depth = self.depth_map.get(skill_level, 2)
         self.transposition_table: Dict[str, Tuple[int, int, Optional[chess.Move]]] = {}
         self.nodes_searched = 0
 
