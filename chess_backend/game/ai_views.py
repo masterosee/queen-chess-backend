@@ -318,13 +318,19 @@ def get_ai_move_engine(fen: str, skill_level: int = 3) -> str:
 @csrf_exempt
 def get_ai_move(request):
     """
+<<<<<<< HEAD
     Endpoint API pour obtenir TOUS les coups de l'IA jusqu'au tour du joueur
     
+=======
+    Endpoint API pour obtenir un coup de l'IA
+
+>>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
     POST /api/game/ai-move/
     Body: {
         "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
         "skill_level": 3
     }
+<<<<<<< HEAD
     
     Returns: {
         "success": true,
@@ -332,22 +338,34 @@ def get_ai_move(request):
         "final_fen": "...",           // Position finale
         "moves_count": 2
     }
+=======
+>>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
 
     try:
+<<<<<<< HEAD
         data = json.loads(request.body)
         initial_fen = data.get('fen')
         skill_level = data.get('skill_level', 3)
 
         if not initial_fen:
+=======
+        # ✅ CORRECTION: Parser le JSON correctement
+        data = json.loads(request.body)
+        fen = data.get('fen')
+        skill_level = data.get('skill_level', 3)
+
+        if not fen:
+>>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
             return JsonResponse({'error': 'FEN position required'}, status=400)
 
         # Valider skill_level
         if not isinstance(skill_level, int) or skill_level < 1 or skill_level > 5:
             skill_level = 3
 
+<<<<<<< HEAD
         print(f"\n{'='*60}")
         print(f"🤖 Requête IA Multi-Coups - Niveau {skill_level}")
         print(f"📊 Position initiale: {initial_fen[:40]}...")
@@ -429,4 +447,26 @@ def get_ai_move(request):
         print(f"❌ Erreur inattendue: {e}")
         import traceback
         traceback.print_exc()
+=======
+        print(f"🤖 Requête IA - Niveau {skill_level} - FEN: {fen[:50]}...")
+
+        # Obtenir le coup de l'IA
+        move = get_ai_move_engine(fen, skill_level)
+
+        if not move:
+            return JsonResponse({'error': 'No legal move available'}, status=400)
+
+        print(f"✅ Coup calculé: {move}")
+
+        return JsonResponse({
+            'success': True,
+            'move': move,
+            'skill_level': skill_level
+        })
+
+    except ValueError as e:
+        return JsonResponse({'error': str(e)}, status=400)
+    except Exception as e:
+        print(f"❌ Erreur: {e}")
+>>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
         return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
