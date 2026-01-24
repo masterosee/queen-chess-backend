@@ -318,54 +318,36 @@ def get_ai_move_engine(fen: str, skill_level: int = 3) -> str:
 @csrf_exempt
 def get_ai_move(request):
     """
-<<<<<<< HEAD
     Endpoint API pour obtenir TOUS les coups de l'IA jusqu'au tour du joueur
     
-=======
-    Endpoint API pour obtenir un coup de l'IA
-
->>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
     POST /api/game/ai-move/
     Body: {
         "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
         "skill_level": 3
     }
-<<<<<<< HEAD
     
     Returns: {
         "success": true,
-        "moves": ["e7e5", "g8f6"],  // Liste de tous les coups joués
-        "final_fen": "...",           // Position finale
+        "moves": ["e7e5", "g8f6"],
+        "final_fen": "...",
         "moves_count": 2
     }
-=======
->>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
 
     try:
-<<<<<<< HEAD
         data = json.loads(request.body)
         initial_fen = data.get('fen')
         skill_level = data.get('skill_level', 3)
 
         if not initial_fen:
-=======
-        # ✅ CORRECTION: Parser le JSON correctement
-        data = json.loads(request.body)
-        fen = data.get('fen')
-        skill_level = data.get('skill_level', 3)
-
-        if not fen:
->>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
             return JsonResponse({'error': 'FEN position required'}, status=400)
 
         # Valider skill_level
         if not isinstance(skill_level, int) or skill_level < 1 or skill_level > 5:
             skill_level = 3
 
-<<<<<<< HEAD
         print(f"\n{'='*60}")
         print(f"🤖 Requête IA Multi-Coups - Niveau {skill_level}")
         print(f"📊 Position initiale: {initial_fen[:40]}...")
@@ -376,9 +358,9 @@ def get_ai_move(request):
         if board.is_game_over():
             return JsonResponse({'error': 'Game is over'}, status=400)
 
-        # ✅ LOGIQUE MULTI-COUPS
+        # LOGIQUE MULTI-COUPS
         ai_moves = []
-        max_moves = 50  # Sécurité anti-boucle infinie
+        max_moves = 50
         ai = ChessAI(skill_level=skill_level)
 
         print(f"🔄 Début séquence IA...")
@@ -387,12 +369,12 @@ def get_ai_move(request):
             current_turn = "Blancs" if board.turn == chess.WHITE else "Noirs"
             print(f"\n🎯 Tour {len(ai_moves) + 1} - {current_turn}")
 
-            # ✅ SI C'EST AU TOUR DES BLANCS (JOUEUR) → ARRÊT
+            # SI C'EST AU TOUR DES BLANCS (JOUEUR) STOP
             if board.turn == chess.WHITE:
                 print("✋ Tour du joueur (Blancs) détecté - Fin de la séquence")
                 break
 
-            # ✅ SINON, L'IA (NOIRS) JOUE
+            # SINON L'IA (NOIRS) JOUE
             current_fen = board.fen()
             
             try:
@@ -447,26 +429,4 @@ def get_ai_move(request):
         print(f"❌ Erreur inattendue: {e}")
         import traceback
         traceback.print_exc()
-=======
-        print(f"🤖 Requête IA - Niveau {skill_level} - FEN: {fen[:50]}...")
-
-        # Obtenir le coup de l'IA
-        move = get_ai_move_engine(fen, skill_level)
-
-        if not move:
-            return JsonResponse({'error': 'No legal move available'}, status=400)
-
-        print(f"✅ Coup calculé: {move}")
-
-        return JsonResponse({
-            'success': True,
-            'move': move,
-            'skill_level': skill_level
-        })
-
-    except ValueError as e:
-        return JsonResponse({'error': str(e)}, status=400)
-    except Exception as e:
-        print(f"❌ Erreur: {e}")
->>>>>>> 16c319f8a3f588144fd586637b9d2356cf3d9448
         return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
