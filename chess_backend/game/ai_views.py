@@ -323,7 +323,8 @@ def get_ai_move(request):
     POST /api/game/ai-move/
     Body: {
         "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        "skill_level": 3
+        "skill_level": 3,
+        "player_color": "white"
     }
     
     Returns: {
@@ -340,6 +341,7 @@ def get_ai_move(request):
         data = json.loads(request.body)
         initial_fen = data.get('fen')
         skill_level = data.get('skill_level', 3)
+        player_color = data.get('player_color', 'white')  # ✅ NOUVEAU
 
         if not initial_fen:
             return JsonResponse({'error': 'FEN position required'}, status=400)
@@ -348,8 +350,13 @@ def get_ai_move(request):
         if not isinstance(skill_level, int) or skill_level < 1 or skill_level > 5:
             skill_level = 3
 
+        # ✅ Valider player_color
+        if player_color not in ['white', 'black']:
+            player_color = 'white'
+
         print(f"\n{'='*60}")
         print(f"🤖 Requête IA Multi-Coups - Niveau {skill_level}")
+        print(f"🎮 Joueur: {player_color}")  # ✅ NOUVEAU
         print(f"📊 Position initiale: {initial_fen[:40]}...")
 
         # Créer l'échiquier
@@ -369,12 +376,15 @@ def get_ai_move(request):
             current_turn = "Blancs" if board.turn == chess.WHITE else "Noirs"
             print(f"\n🎯 Tour {len(ai_moves) + 1} - {current_turn}")
 
-            # SI C'EST AU TOUR DES BLANCS (JOUEUR) STOP
-            if board.turn == chess.WHITE:
-                print("✋ Tour du joueur (Blancs) détecté - Fin de la séquence")
+            # ✅ CORRECTION : Vérifier si c'est le tour du JOUEUR
+            player_is_white = player_color == 'white'
+            
+            if (player_is_white and board.turn == chess.WHITE) or \
+               (not player_is_white and board.turn == chess.BLACK):
+                print(f"✋ Tour du joueur ({player_color}) détecté - Fin de la séquence")
                 break
 
-            # SINON L'IA (NOIRS) JOUE
+            # SINON L'IA JOUE
             current_fen = board.fen()
             
             try:
@@ -400,12 +410,12 @@ def get_ai_move(request):
 
         # Résultat final
         final_fen = board.fen()
-        final_turn = "Blancs (joueur)" if board.turn == chess.WHITE else "Noirs (IA)"
-
+        current_turn_final = "Blancs" if board.turn == chess.WHITE else "Noirs"
+        
         print(f"\n📊 RÉSULTAT FINAL:")
         print(f"   Coups IA joués: {len(ai_moves)}")
         print(f"   Séquence: {' → '.join(ai_moves) if ai_moves else 'Aucun'}")
-        print(f"   Tour actuel: {final_turn}")
+        print(f"   Tour actuel: {current_turn_final}")
         print(f"   FEN final: {final_fen[:40]}...")
         print(f"{'='*60}\n")
 
