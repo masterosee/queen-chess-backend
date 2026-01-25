@@ -50,22 +50,88 @@ class GameConsumer(AsyncWebsocketConsumer):
         print(f'🔌 WebSocket déconnecté: partie #{self.game_id}, player_id #{self.player_id}')
     
     async def receive(self, text_data):
-        try:
-            data = json.loads(text_data)
-            message_type = data.get('type')
+    try:
+        data = json.loads(text_data)
+        message_type = data.get('type')
+
+        if message_type == 'move':
+            await self.handle_move(data)
+        elif message_type == 'chat_message':
+            await self.handle_chat(data)
+        elif message_type == 'typing':
+            await self.handle_typing(data)
+        elif message_type == 'surrender':  # ✅ AJOUTER CETTE LIGNE
+            await self.handle_surrender(data)
+        else:
+            print(f'⚠️ Type de message inconnu: {message_type}')
+    except json.JSONDecodeError as e:
+        print(f'❌ Erreur JSON: {e}')
+    except Exception as e:
+        print(f'❌ Erreur receive: {e}')
+    
+    async def handle_surrender(self, data):
+    """Gère l'abandon d'un joueur"""
+    try:
+        # Enregistrer l'abandon dans la base de données
+        result = await self.save_surrender()
+        
+        if result['success']:
+            print(f'🏳️ {result["loser_username"]} a abandonné la partie #{self.game_id}')
             
-            if message_type == 'move':
-                await self.handle_move(data)
-            elif message_type == 'chat_message':
-                await self.handle_chat(data)
-            elif message_type == 'typing':
-                await self.handle_typing(data)
-            else:
-                print(f'⚠️ Type de message inconnu: {message_type}')
-        except json.JSONDecodeError as e:
-            print(f'❌ Erreur JSON: {e}')
-        except Exception as e:
-            print(f'❌ Erreur receive: {e}')
+            # Diffuser l'abandon à tous les joueurs
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    'type': 'game_surrender',
+                    'loser_username': result['loser_username'],
+                    'loser_color': result['loser_color'],
+                    'winner_color': result['winner_color'],
+                }
+            )
+    except Exception as e:
+        print(f'❌ Erreur handle_surrender: {e}')
+
+@database_sync_to_async
+def save_surrender(self):
+    """Enregistre l'abandon dans la base de données"""
+    from .models import Game, Player
+    
+    try:
+        game = Game.objects.get(id=self.game_id)
+        player = Player.objects.get(game_id=self.game_id, id=self.player_id)
+        
+        # Mettre à jour le statut de la partie
+        game.status = 'finished'
+        game.winner = 'black' if player.color == 'white' else 'white'
+        game.save()
+        
+        print(f'✅ Partie #{self.game_id} terminée : {player.username} a abandonné')
+        
+        return {
+            'success': True,
+            'loser_username': player.username,
+            'loser_color': player.color,
+            'winner_color': 'black' if player.color == 'white' else 'white',
+        }
+    except Exception as e:
+        print(f'❌ Erreur save_surrender: {e}')
+        import traceback
+        traceback.print_exc()
+        return {
+            'success': False,
+            'error': str(e)
+        }
+
+async def game_surrender(self, event):
+    """Un joueur a abandonné"""
+    print(f'🏳️ [SURRENDER] {event["loser_username"]} a abandonné')
+    
+    await self.send(text_data=json.dumps({
+        'type': 'surrender',
+        'loser_username': event['loser_username'],
+        'loser_color': event['loser_color'],
+        'winner_color': event['winner_color'],
+    }))    
     
     @database_sync_to_async
     def get_game_data(self):
