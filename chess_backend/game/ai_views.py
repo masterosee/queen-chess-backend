@@ -1,6 +1,7 @@
 """
 Moteur d'IA d'échecs optimisé avec Alpha-Beta pruning
 ELO estimé: 1800-2000 (niveau club/intermédiaire avancé)
+🆕 AVEC SYSTÈME DE VÉRIFICATION PREMIUM CORRIGÉ
 """
 import chess
 import random
@@ -8,6 +9,7 @@ from typing import Tuple, Optional, Dict
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import json
+from .models import PlayerProfile
 
 class ChessAI:
     """Moteur d'échecs avec Alpha-Beta pruning et évaluation positionnelle avancée"""
@@ -103,11 +105,11 @@ class ChessAI:
     def __init__(self, skill_level: int = 3):
         """
         skill_level: 1-5 (optimisé pour multi-coups rapides)
-        1 = depth 1, très rapide (ELO ~800)
-        2 = depth 2, rapide (ELO ~1200)
-        3 = depth 2, moyen (ELO ~1400) - défaut
-        4 = depth 3, bon (ELO ~1600)
-        5 = depth 3, fort (ELO ~1700)
+        1 = depth 1, très rapide (ELO ~800) - 🆓 GRATUIT
+        2 = depth 2, rapide (ELO ~1200) - 🆓 GRATUIT
+        3 = depth 2, moyen (ELO ~1400) - 💎 PREMIUM
+        4 = depth 3, bon (ELO ~1600) - 💎 PREMIUM
+        5 = depth 3, fort (ELO ~1700) - 💎 PREMIUM
         """
         self.depth_map = {1: 1, 2: 2, 3: 2, 4: 3, 5: 3}
         self.max_depth = self.depth_map.get(skill_level, 2)
@@ -218,7 +220,7 @@ class ChessAI:
         return sorted(moves, key=move_priority)
     
     def alpha_beta(self, board: chess.Board, depth: int, alpha: int, beta: int,
-                   maximizing: bool) -> Tuple[int, Optional[chess.Move]]:
+                maximizing: bool) -> Tuple[int, Optional[chess.Move]]:
         """Algorithme Alpha-Beta avec transposition table"""
         self.nodes_searched += 1
 
@@ -314,17 +316,17 @@ def get_ai_move_engine(fen: str, skill_level: int = 3) -> str:
     ai = ChessAI(skill_level=skill_level)
     return ai.get_best_move(fen)
 
-
 @csrf_exempt
 def get_ai_move(request):
     """
-    Endpoint API pour obtenir TOUS les coups de l'IA jusqu'au tour du joueur
+    🆕 Endpoint API avec VÉRIFICATION PREMIUM CORRIGÉE
     
     POST /api/game/ai-move/
     Body: {
         "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
         "skill_level": 3,
-        "player_color": "white"
+        "player_color": "white",
+        "username": "John"
     }
     
     Returns: {
@@ -333,6 +335,10 @@ def get_ai_move(request):
         "final_fen": "...",
         "moves_count": 2
     }
+    
+    🔒 RESTRICTION CORRIGÉE:
+    - FREE: Niveaux 1-2 (Débutant et Facile) ✅
+    - PREMIUM/STUDENT: Tous les niveaux (1-5)
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
@@ -341,7 +347,15 @@ def get_ai_move(request):
         data = json.loads(request.body)
         initial_fen = data.get('fen')
         skill_level = data.get('skill_level', 3)
-        player_color = data.get('player_color', 'white')  # ✅ NOUVEAU
+        player_color = data.get('player_color', 'white')
+        username = data.get('username')
+
+        # VALIDATION USERNAME
+        if not username:
+            return JsonResponse({
+                'error': 'Username requis',
+                'code': 'USERNAME_REQUIRED'
+            }, status=400)
 
         if not initial_fen:
             return JsonResponse({'error': 'FEN position required'}, status=400)
@@ -350,13 +364,62 @@ def get_ai_move(request):
         if not isinstance(skill_level, int) or skill_level < 1 or skill_level > 5:
             skill_level = 3
 
-        # ✅ Valider player_color
+        # Valider player_color
         if player_color not in ['white', 'black']:
             player_color = 'white'
 
+        # 🔒 VÉRIFICATION PREMIUM CORRIGÉE
+        print(f"\n{'='*60}")
+        print(f"🔐 VÉRIFICATION ACCÈS PREMIUM")
+        print(f"{'='*60}")
+        print(f"👤 Username: {username}")
+        print(f"🎯 Niveau demandé: {skill_level}")
+        
+        # Récupérer ou créer le profil
+        profile, created = PlayerProfile.objects.get_or_create(
+            username=username,
+            defaults={'subscription_type': 'FREE'}
+        )
+        
+        if created:
+            print(f"🆕 Nouveau profil créé - Abonnement: FREE")
+        else:
+            print(f"✅ Profil trouvé - Abonnement: {profile.subscription_type}")
+        
+        # 🔒 VÉRIFICATION CORRIGÉE: Niveaux 1-2 gratuits, 3-5 premium
+        is_premium = profile.subscription_type in ['PREMIUM', 'STUDENT']
+        
+        # 🔥 FIX PRINCIPAL: Autoriser niveaux 1 ET 2 en gratuit
+        if not is_premium and skill_level > 2:
+            level_names = {1: 'Débutant', 2: 'Facile', 3: 'Moyen', 4: 'Difficile', 5: 'Expert'}
+            level_name = level_names.get(skill_level, 'Inconnu')
+            
+            print(f"🚫 ACCÈS REFUSÉ - Niveau {skill_level} ({level_name}) réservé aux abonnés")
+            print(f"   ℹ️ Utilisateur gratuit peut accéder aux niveaux 1-2 uniquement")
+            print(f"{'='*60}\n")
+            
+            return JsonResponse({
+                'error': f'Niveau {level_name} réservé aux abonnés Premium/Student',
+                'code': 'PREMIUM_REQUIRED',
+                'current_subscription': profile.subscription_type,
+                'max_free_level': 2,
+                'requested_level': skill_level,
+                'requested_level_name': level_name,
+                'message': 'Abonnez-vous pour accéder aux niveaux avancés (Moyen, Difficile, Expert)',
+                'free_levels': ['Débutant (1)', 'Facile (2)'],
+                'premium_levels': ['Moyen (3)', 'Difficile (4)', 'Expert (5)']
+            }, status=403)
+        
+        print(f"✅ ACCÈS AUTORISÉ - Niveau {skill_level}")
+        if is_premium:
+            print(f"   💎 Utilisateur Premium/Student")
+        else:
+            print(f"   🆓 Utilisateur gratuit (niveaux 1-2 autorisés)")
+        print(f"{'='*60}")
+
         print(f"\n{'='*60}")
         print(f"🤖 Requête IA Multi-Coups - Niveau {skill_level}")
-        print(f"🎮 Joueur: {player_color}")  # ✅ NOUVEAU
+        print(f"🎮 Joueur: {player_color}")
         print(f"📊 Position initiale: {initial_fen[:40]}...")
 
         # Créer l'échiquier
@@ -376,7 +439,7 @@ def get_ai_move(request):
             current_turn = "Blancs" if board.turn == chess.WHITE else "Noirs"
             print(f"\n🎯 Tour {len(ai_moves) + 1} - {current_turn}")
 
-            # ✅ CORRECTION : Vérifier si c'est le tour du JOUEUR
+            # Vérifier si c'est le tour du JOUEUR
             player_is_white = player_color == 'white'
             
             if (player_is_white and board.turn == chess.WHITE) or \

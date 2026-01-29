@@ -1,4 +1,4 @@
-# game/views.py - PARTIE 1/4
+# game/views.py - VERSION CORRIGÉE COMPLÈTE
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -84,8 +84,6 @@ def create_game(request):
         traceback.print_exc()
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-# game/views.py - PARTIE 2/4
-# Colle cette partie APRÈS la partie 1
 
 @api_view(['POST'])
 def join_game(request, game_id):
@@ -344,7 +342,7 @@ def game_state(request, game_id):
                 profile.refresh_from_db()
             
             white_data = {
-                'username': white_player.username,  # ✅ CORRECTION: Toujours utiliser Player.username
+                'username': white_player.username,
                 'color': 'white',
                 'connected': white_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#6A11CB',
@@ -366,7 +364,7 @@ def game_state(request, game_id):
                 profile.refresh_from_db()
             
             black_data = {
-                'username': black_player.username,  # ✅ CORRECTION: Toujours utiliser Player.username
+                'username': black_player.username,
                 'color': 'black',
                 'connected': black_player.connected,
                 'avatar_color': profile.avatar_color if profile else '#FF6B6B',
@@ -459,8 +457,7 @@ def list_games(request):
         
     except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-# game/views.py - PARTIE 3/4 ✅ AVEC CORRECTIONS
-# Colle cette partie APRÈS la partie 2
+
 
 # ══════════════════════════════════════════════════════════════════
 # VUES DE PROFIL ET AVATAR
@@ -482,7 +479,7 @@ def get_profile(request, username):
                 username=username,
                 avatar_initials=username[:2].upper() if len(username) >= 2 else username[0].upper(),
             )
-        
+
         print(f"✅ [GET_PROFILE] Profil: {username}")
         print(f"📸 [GET_PROFILE] Avatar URL: {profile.get_avatar_url()}")
         
@@ -492,11 +489,15 @@ def get_profile(request, username):
             'bio': profile.bio,
             'avatar_color': profile.avatar_color,
             'avatar_initials': profile.avatar_initials,
-            'avatar_url': profile.get_avatar_url(),  # ✅ Toujours un avatar
+            'avatar_url': profile.get_avatar_url(),
             'games_played': profile.games_played,
             'wins': profile.wins,
             'losses': profile.losses,
             'rating': profile.rating,
+            'subscription_type': profile.subscription_type,
+            'subscription_active': profile.is_subscription_active(),
+            'can_multiplayer': profile.can_access_multiplayer(),
+            'can_lessons': profile.can_access_lessons(),
             'created_at': profile.created_at.isoformat(),
         }, status=status.HTTP_200_OK)
         
@@ -507,96 +508,6 @@ def get_profile(request, username):
         return Response({
             'error': str(e)
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-@api_view(['POST'])
-def create_profile(request):
-    """Créer un nouveau profil de joueur (ou retourner l'existant)"""
-    try:
-        username = request.data.get('username')
-        bio = request.data.get('bio', 'Nouveau joueur d\'échecs')
-        avatar_color = request.data.get('avatar_color')
-        
-        if not username:
-            return Response(
-                {'error': 'Le nom d\'utilisateur est requis'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        print(f"\n{'='*60}")
-        print(f"🆕 [CREATE_PROFILE] Username: {username}")
-        print(f"{'='*60}")
-        
-        existing_profile = PlayerProfile.objects.filter(username=username).first()
-        
-        if existing_profile:
-            print(f"✅ [CREATE_PROFILE] Profil existant trouvé: ID={existing_profile.id}")
-            
-            # ✅ CORRECTION: Utiliser avatar_url directement
-            response_data = {
-                'success': True,
-                'message': 'Profil existant récupéré',
-                'profile': {
-                    'id': existing_profile.id,
-                    'username': existing_profile.username,
-                    'avatar_color': existing_profile.avatar_color,
-                    'avatar_initials': existing_profile.avatar_initials,
-                    # 'avatar_url': existing_profile.avatar_url,  
-                    'avatar_url': existing_profile.get_avatar_url,
-                    'bio': existing_profile.bio,
-                    'rating': existing_profile.rating,
-                    'games_played': existing_profile.games_played,
-                    'wins': existing_profile.wins,
-                    'losses': existing_profile.losses,
-                    'created_at': existing_profile.created_at.isoformat(),
-                }
-            }
-            print(f"✅ [CREATE_PROFILE] Réponse envoyée avec profil existant")
-            print(f"{'='*60}\n")
-            return Response(response_data, status=status.HTTP_200_OK)
-        
-        print(f"🆕 [CREATE_PROFILE] Création d'un nouveau profil...")
-        
-        if not avatar_color:
-            colors = ['#6A11CB', '#2575FC', '#FF512F', '#F09819', '#7F00FF', '#00B4DB', '#FF416C', '#FF4B2B']
-            avatar_color = random.choice(colors)
-        
-        avatar_initials = username[:2].upper()
-        
-        profile = PlayerProfile.objects.create(
-            username=username,
-            avatar_color=avatar_color,
-            avatar_initials=avatar_initials,
-            bio=bio,
-            rating=1200
-        )
-        
-        print(f"✅ [CREATE_PROFILE] Nouveau profil créé: ID={profile.id}")
-        print(f"{'='*60}\n")
-        
-        return Response({
-            'success': True,
-            'message': 'Profil créé avec succès',
-            'profile': {
-                'id': profile.id,
-                'username': profile.username,
-                'avatar_color': profile.avatar_color,
-                'avatar_initials': profile.avatar_initials,
-                'bio': profile.bio,
-                'rating': profile.rating,
-                'created_at': profile.created_at.isoformat(),
-            }
-        }, status=status.HTTP_201_CREATED)
-        
-    except Exception as e:
-        print(f"❌ [CREATE_PROFILE] ERREUR: {str(e)}")
-        import traceback
-        print(traceback.format_exc())
-        print(f"{'='*60}\n")
-        return Response(
-            {'error': f'Erreur lors de la création du profil: {str(e)}'},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
 
 
 @api_view(['PUT', 'PATCH'])
@@ -670,7 +581,6 @@ def update_profile(request, username):
         profile.save()
         print(f"💾 Profil sauvegardé avec succès")
         
-        # ✅ CORRECTION MAJEURE ICI - Utiliser avatar_url directement
         response_data = {
             'success': True,
             'message': 'Profil mis à jour avec succès',
@@ -680,8 +590,12 @@ def update_profile(request, username):
                 'bio': profile.bio,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': profile.get_avatar_url(),# ✅ CORRIGÉ: avatar_url au lieu de avatar_image
+                'avatar_url': profile.get_avatar_url(),
                 'rating': profile.rating,
+                'subscription_type': profile.subscription_type,
+                'subscription_active': profile.is_subscription_active(),
+                'can_multiplayer': profile.can_access_multiplayer(),
+                'can_lessons': profile.can_access_lessons(),
                 'games_played': profile.games_played,
                 'wins': profile.wins,
                 'losses': profile.losses,
@@ -714,13 +628,16 @@ def list_profiles(request):
         
         profiles_data = []
         for profile in profiles:
-            # ✅ CORRECTION: Utiliser avatar_url directement
             profiles_data.append({
                 'username': profile.username,
                 'avatar_color': profile.avatar_color,
                 'avatar_initials': profile.avatar_initials,
-                'avatar_url': profile.get_avatar_url(),# ✅ CORRIGÉ ICI
+                'avatar_url': profile.get_avatar_url(),
                 'rating': profile.rating,
+                'subscription_type': profile.subscription_type,
+                'subscription_active': profile.is_subscription_active(),
+                'can_multiplayer': profile.can_access_multiplayer(),
+                'can_lessons': profile.can_access_lessons(),
                 'games_played': profile.games_played,
                 'wins': profile.wins,
                 'losses': profile.losses,
@@ -733,8 +650,7 @@ def list_profiles(request):
         
     except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-# game/views.py - PARTIE 4/4 (FIN)
-# Colle cette partie APRÈS la partie 3
+
 
 @api_view(['POST'])
 def upload_avatar(request, username):
@@ -997,4 +913,64 @@ def send_chat_message(request, game_id):
         return Response(
             {'error': str(e)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )           
+        )
+
+
+@api_view(['POST'])
+def get_or_create_profile(request):
+    """
+    ✅ Récupère un profil existant OU en crée un nouveau FREE
+    
+    POST /api/profiles/get-or-create/
+    Body: {
+        "username": "Bernard"
+    }
+    
+    Réponse: {
+        "username": "Bernard",
+        "subscription_type": "PREMIUM",  # ou "FREE" si nouveau
+        "created": false  # true si nouveau profil
+    }
+    """
+    try:
+        username = request.data.get('username')
+        
+        if not username:
+            return Response({
+                'error': 'Username requis'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # ✅ get_or_create: Récupère s'il existe, crée s'il n'existe pas
+        profile, created = PlayerProfile.objects.get_or_create(
+            username=username,
+            defaults={
+                'subscription_type': 'FREE',
+                'avatar_initials': username[:2].upper() if len(username) >= 2 else username[0].upper()
+            }
+        )
+        
+        if created:
+            print(f"🆕 [GET_OR_CREATE] Nouveau profil FREE créé pour: {username}")
+        else:
+            print(f"✅ [GET_OR_CREATE] Profil existant récupéré: {username} ({profile.subscription_type})")
+        
+        return Response({
+            'username': profile.username,
+            'subscription_type': profile.subscription_type,
+            'subscription_active': profile.is_subscription_active(),
+            'can_multiplayer': profile.can_access_multiplayer(),
+            'can_lessons': profile.can_access_lessons(),
+            'avatar_url': profile.get_avatar_url(),
+            'avatar_color': profile.avatar_color,
+            'bio': profile.bio,
+            'rating': profile.rating,
+            'created': created,
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        print(f"❌ [GET_OR_CREATE] Erreur: {e}")
+        import traceback
+        traceback.print_exc()
+        return Response({
+            'error': str(e)
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
