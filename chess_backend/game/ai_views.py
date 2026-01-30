@@ -418,23 +418,21 @@ def get_ai_move(request):
         print(f"💎 Statut Premium: {'OUI' if is_premium else 'NON'}")
         
         # 🔥 VÉRIFICATION: Niveaux 1-2 gratuits, 3-5 premium
-        if not is_premium and skill_level > 2:
+        # 🔥 UTILISER LA MÉTHODE DU MODÈLE
+        if not profile.can_access_ai_level(skill_level):
             level_names = {1: 'Débutant', 2: 'Facile', 3: 'Moyen', 4: 'Difficile', 5: 'Expert'}
             level_name = level_names.get(skill_level, 'Inconnu')
             
             print(f"🚫 ACCÈS REFUSÉ - Niveau {skill_level} ({level_name}) réservé aux abonnés")
-            print(f"   ℹ️ Raison: {'Abonnement expiré' if profile.subscription_type in ['PREMIUM', 'STUDENT'] else 'Abonnement gratuit'}")
-            print(f"{'='*60}\n")
             
             return JsonResponse({
                 'error': f'Niveau {level_name} réservé aux abonnés Premium/Student',
                 'code': 'PREMIUM_REQUIRED',
                 'current_subscription': profile.subscription_type,
-                'premium_expired': profile.subscription_expires < timezone.now() if profile.subscription_expires else False,
                 'max_free_level': 2,
                 'requested_level': skill_level,
                 'requested_level_name': level_name,
-                'message': 'Abonnez-vous pour accéder aux niveaux avancés (Moyen, Difficile, Expert)',
+                'message': 'Abonnez-vous pour accéder aux niveaux avancés',
                 'free_levels': ['Débutant (1)', 'Facile (2)'],
                 'premium_levels': ['Moyen (3)', 'Difficile (4)', 'Expert (5)']
             }, status=403)
