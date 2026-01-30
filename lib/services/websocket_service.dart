@@ -2,9 +2,7 @@
 import 'dart:async';
 import '../config/api_config.dart';
 import 'dart:convert';
-import '../config/api_config.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-import '../config/api_config.dart';
 
 class WebSocketService {
   WebSocketChannel? _channel;
@@ -60,7 +58,8 @@ class WebSocketService {
     _reconnectAttempts++;
 
     try {
-      final wsUrl = ApiConfig.getGameWebSocketUrl(gameId.toString(), playerId.toString());
+      final wsUrl =
+          ApiConfig.getGameWebSocketUrl(gameId.toString(), playerId.toString());
       print('🔌 Connexion WebSocket (tentative #$_reconnectAttempts): $wsUrl');
 
       _channel = WebSocketChannel.connect(Uri.parse(wsUrl));
@@ -215,6 +214,37 @@ class WebSocketService {
       }));
     } catch (e) {
       print('❌ Erreur envoi typing: $e');
+    }
+  }
+
+  // ✅ ABANDON
+  void sendSurrender({required int playerId}) {
+    if (_channel != null && !_isDisposed) {
+      final message = json.encode({
+        'type': 'surrender',
+        'player_id': playerId,
+      });
+
+      _channel!.sink.add(message);
+      print('🏳️ Abandon envoyé');
+    } else {
+      print('❌ Impossible d\'envoyer l\'abandon : WebSocket non connecté');
+    }
+  }
+
+  // ✅ NOUVELLE PARTIE
+  void requestNewGame({required int playerId}) {
+    if (_channel != null && !_isDisposed) {
+      final message = json.encode({
+        'type': 'request_new_game',
+        'player_id': playerId,
+      });
+
+      _channel!.sink.add(message);
+      print('🎮 Demande de nouvelle partie envoyée');
+    } else {
+      print(
+          '❌ Impossible de demander nouvelle partie : WebSocket non connecté');
     }
   }
 

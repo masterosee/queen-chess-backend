@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/lobby_screen.dart';
+import 'screens/login_screen.dart'; // 🆕 CHANGÉ
 
 void main() {
   runApp(const MyApp());
@@ -12,11 +12,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Jeu d\'Échecs',
+      title: 'Queen Chess',
       theme: ThemeData(
-        primarySwatch: Colors.brown,
+        primarySwatch: Colors.deepPurple,
       ),
-      home: const LobbyScreen(),
+      home: const LoginScreen(), // 🆕 CHANGÉ
     );
   }
 }

@@ -20,6 +20,7 @@ class GameScreen extends StatefulWidget {
   final bool vsAI;
   final String? opponentName;
   final int? timePerPlayerMinutes;
+  final int? aiLevel; // ✅ AJOUT DU PARAMÈTRE
 
   const GameScreen({
     super.key,
@@ -31,6 +32,7 @@ class GameScreen extends StatefulWidget {
     this.vsAI = false,
     this.opponentName,
     this.timePerPlayerMinutes,
+    this.aiLevel, // ✅ AJOUT DU PARAMÈTRE
   });
 
   @override
@@ -41,7 +43,7 @@ class _GameScreenState extends State<GameScreen> {
   final chess_lib.Chess _game = chess_lib.Chess();
   String _status = 'Tour des Blancs';
   bool _isAITurn = false;
-  int _aiLevel = 3;
+  late int _aiLevel; // ✅ CHANGEMENT: Sera initialisé dans initState
   final List<Map<String, dynamic>> _moveHistory = [];
 
   // WebSocket
@@ -61,6 +63,10 @@ class _GameScreenState extends State<GameScreen> {
   String? _currentUserAvatarUrl;
   String? _displayUsername;
   String? _displayBio;
+
+  // 🔥 Statut premium de l'utilisateur
+  bool _isPremium = false;
+  bool _isLoadingPremiumStatus = true;
 
   // Profil adversaire
   String? _opponentAvatarColor;
@@ -99,6 +105,11 @@ class _GameScreenState extends State<GameScreen> {
     // Initialiser avec le username du widget
     _currentUsername = widget.username;
 
+    // ✅ AJOUT: Initialiser le niveau IA depuis le widget ou par défaut à 1
+    _aiLevel = widget.aiLevel ?? 1;
+    print(
+        '🎮 [DEBUG] Niveau IA initialisé: $_aiLevel (${_getLevelName(_aiLevel)})');
+
     // Ordre critique : TOUT en async pour s'assurer de l'ordre
     Future.microtask(() async {
       // 1. Charger le username sauvegardé
@@ -106,6 +117,11 @@ class _GameScreenState extends State<GameScreen> {
 
       // 2. Charger notre profil
       await _loadUserProfile();
+
+      // 🔥 2.5. Charger le statut premium
+      if (widget.vsAI) {
+        await _loadPremiumStatus();
+      }
 
       // 3. SI EN LIGNE : Charger l'adversaire IMMÉDIATEMENT
       if (widget.isOnline && !widget.vsAI) {
@@ -125,6 +141,16 @@ class _GameScreenState extends State<GameScreen> {
     if (widget.vsAI) {
       AIService.initialize();
       _bothPlayersConnected = true;
+
+      // ✅ Si le joueur est Noirs, l'IA joue en premier
+      if (widget.color == 'black') {
+        print('🤖 [IA] Le joueur a choisi Noirs, l\'IA va jouer en premier...');
+        Future.delayed(Duration(milliseconds: 1500), () {
+          if (mounted && !_game.game_over && !_isAITurn) {
+            _makeAIMove();
+          }
+        });
+      }
     }
 
     if (widget.isOnline) {
@@ -156,6 +182,43 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   // ===========================================================
+  // 🔥 CHARGEMENT DU STATUT PREMIUM
+  // ===========================================================
+  Future<void> _loadPremiumStatus() async {
+    print('🔒 [PREMIUM] Chargement du statut premium...');
+
+    try {
+      final usernameToCheck = _currentUsername ?? widget.username;
+      final profile = await _loadCompleteProfile(usernameToCheck);
+
+      if (profile != null && mounted) {
+        final subscriptionType = profile['subscription_type'] ?? 'FREE';
+        final isPremium =
+            subscriptionType == 'PREMIUM' || subscriptionType == 'STUDENT';
+
+        setState(() {
+          _isPremium = isPremium;
+          _isLoadingPremiumStatus = false;
+        });
+
+        print(
+            '✅ [PREMIUM] Statut chargé: $subscriptionType (Premium: ${isPremium ? "OUI" : "NON"})');
+      } else {
+        setState(() {
+          _isPremium = false;
+          _isLoadingPremiumStatus = false;
+        });
+      }
+    } catch (e) {
+      print('❌ [PREMIUM] Erreur chargement statut: $e');
+      setState(() {
+        _isPremium = false;
+        _isLoadingPremiumStatus = false;
+      });
+    }
+  }
+
+  // ===========================================================
   // CHARGEMENT DU USERNAME SAUVEGARDÉ
   // ===========================================================
   Future<void> _loadSavedUsername() async {
@@ -178,7 +241,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   // ===========================================================
-  // 🔥 NOUVEAU : CHARGEMENT PROFIL COMPLET DEPUIS L'API
+  // 🔥 CHARGEMENT PROFIL COMPLET DEPUIS L'API
   // ===========================================================
   Future<Map<String, dynamic>?> _loadCompleteProfile(String username) async {
     try {
@@ -223,7 +286,6 @@ class _GameScreenState extends State<GameScreen> {
         print('   - Status: ${data['status']}');
         print('   - Joueurs: ${data['players_count'] ?? 0}');
 
-        // 🔥 RÉCUPÉRATION DES USERNAMES DEPUIS L'API
         final whitePlayerData = data['white_player'];
         final blackPlayerData = data['black_player'];
 
@@ -252,7 +314,6 @@ class _GameScreenState extends State<GameScreen> {
 
         print('🎯 Adversaire détecté: $opponentUsername');
 
-        // 🔥 NOUVEAU : Charger le profil COMPLET de l'adversaire
         final opponentProfile = await _loadCompleteProfile(opponentUsername);
 
         if (opponentProfile != null && mounted) {
@@ -344,7 +405,6 @@ class _GameScreenState extends State<GameScreen> {
 
         print('   🎯 Adversaire identifié: $opponentUsername');
 
-        // 🔥 NOUVEAU : Charger le profil COMPLET
         final opponentProfile = await _loadCompleteProfile(opponentUsername);
 
         if (opponentProfile != null && mounted) {
@@ -586,6 +646,11 @@ class _GameScreenState extends State<GameScreen> {
     if (widget.isOnline && !widget.vsAI) {
       await _loadGameDataFromAPI();
     }
+
+    // 🔥 Recharger le statut premium après modification du profil
+    if (widget.vsAI) {
+      await _loadPremiumStatus();
+    }
   }
 
   // ===========================================================
@@ -640,6 +705,10 @@ class _GameScreenState extends State<GameScreen> {
 
       case 'typing':
         _handleTypingIndicator(message);
+        break;
+
+      case 'surrender':
+        _handleSurrenderNotification(message);
         break;
 
       case 'player_joined':
@@ -737,6 +806,25 @@ class _GameScreenState extends State<GameScreen> {
           }
         });
       }
+    }
+  }
+
+  void _handleSurrenderNotification(Map<String, dynamic> data) {
+    final loserUsername = data['loser_username'];
+    final winnerColor = data['winner_color'];
+
+    _timer?.cancel();
+
+    setState(() {
+      _status =
+          '$loserUsername a abandonné ! ${winnerColor == 'white' ? 'Les Blancs' : 'Les Noirs'} gagnent ! 🏳️';
+    });
+
+    if (mounted) {
+      _showGameOverDialog(
+        '${winnerColor == 'white' ? 'Les Blancs' : 'Les Noirs'} gagnent !',
+        '$loserUsername a abandonné la partie 🏳️',
+      );
     }
   }
 
@@ -891,51 +979,172 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     if (widget.vsAI && !_game.game_over) {
-      final isWhiteTurn = _game.turn == chess_lib.Color.WHITE;
-      final isAITurn = (widget.color == 'white' && !isWhiteTurn) ||
-          (widget.color == 'black' && isWhiteTurn);
-
-      if (isAITurn) {
-        Future.delayed(const Duration(milliseconds: 300), () {
-          if (mounted && !_game.game_over) _makeAIMove();
-        });
-      }
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted && !_game.game_over && !_isAITurn) {
+          _makeAIMove();
+        }
+      });
     }
   }
 
   Future<void> _makeAIMove() async {
     if (_isAITurn || _game.game_over) return;
+
     setState(() {
       _isAITurn = true;
       _status = 'IA réfléchit...';
     });
+
     try {
-      final bestMove =
-          await AIService.getBestMove(_game.fen, skillLevel: _aiLevel);
+      final aiResponse = await AIService.getBestMoves(
+        _game.fen,
+        skillLevel: _aiLevel,
+        playerColor: widget.color,
+        username: _currentUsername ?? widget.username,
+      );
+
       if (!mounted) return;
-      if (bestMove != null && bestMove.length >= 4) {
-        final from = bestMove.substring(0, 2);
-        final to = bestMove.substring(2, 4);
-        final result = _game.move({'from': from, 'to': to, 'promotion': 'q'});
-        if (result != null) {
-          _moveHistory.add({
-            'move': '$from-$to',
-            'player': 'IA (${_getLevelName(_aiLevel)})',
-            'timestamp': DateTime.now(),
-          });
-          setState(() {
-            _updateGameStatus();
-          });
-        }
+
+      // 🆕 VÉRIFICATION SI L'ACCÈS EST REFUSÉ (403)
+      if (aiResponse == null) {
+        final levelName = _getLevelName(_aiLevel);
+        print('⚠️ Accès refusé à ce niveau IA: $_aiLevel ($levelName)');
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('🔒 Niveau "$levelName" réservé aux abonnés Premium'),
+            backgroundColor: Colors.orange,
+            duration: Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'OK',
+              textColor: Colors.white,
+              onPressed: () {},
+            ),
+          ),
+        );
+
+        setState(() {
+          _aiLevel = 1;
+          _isAITurn = false;
+        });
+        return;
       }
+
+      if (aiResponse.moves.isNotEmpty) {
+        for (String moveUci in aiResponse.moves) {
+          if (!mounted || _game.game_over) break;
+
+          if (moveUci.length >= 4) {
+            final from = moveUci.substring(0, 2);
+            final to = moveUci.substring(2, 4);
+
+            final result =
+                _game.move({'from': from, 'to': to, 'promotion': 'q'});
+
+            if (result != null) {
+              _moveHistory.add({
+                'move': '$from-$to',
+                'player': 'IA (${_getLevelName(_aiLevel)})',
+                'timestamp': DateTime.now(),
+              });
+
+              await Future.delayed(const Duration(milliseconds: 300));
+
+              if (mounted) {
+                setState(() {
+                  _updateGameStatus();
+                });
+              }
+            }
+          }
+        }
+
+        print(
+            '✅ IA a joué ${aiResponse.moves.length} coup(s): ${aiResponse.moves.join(" → ")}');
+      } else {
+        print('⚠️ Aucun coup IA reçu');
+      }
+    } catch (e) {
+      print('❌ Erreur IA: $e');
     } finally {
-      if (mounted) setState(() => _isAITurn = false);
+      if (mounted) {
+        setState(() => _isAITurn = false);
+      }
     }
   }
 
+  // ===========================================================
+  // 🔥 FIX: CHANGEMENT DE NIVEAU IA AVEC VÉRIFICATION PREMIUM
+  // ===========================================================
   void _changeAILevel(int level) {
-    if (_isAITurn) return;
-    setState(() => _aiLevel = level);
+    print(
+        '🔄 [AI_LEVEL] Tentative de changement vers niveau $level (${_getLevelName(level)})');
+
+    if (_isAITurn) {
+      print('⏸️ [AI_LEVEL] IA en train de jouer, changement impossible');
+      return;
+    }
+
+// 🔥 FIX: Autoriser niveaux 1-2 même pendant chargement
+    if (_isLoadingPremiumStatus) {
+      if (level <= 2) {
+        setState(() {
+          _aiLevel = level;
+        });
+        print('✅ [AI_LEVEL] Niveau gratuit $level autorisé pendant chargement');
+        return;
+      }
+      print('⏳ [AI_LEVEL] Attente chargement pour niveau premium $level');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('⏳ Chargement du statut premium...'),
+          backgroundColor: Colors.blue,
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    // 🔥 VÉRIFICATION: Si utilisateur gratuit et niveau > 2, bloquer
+    if (!_isPremium && level > 2) {
+      final levelName = _getLevelName(level);
+      print(
+          '🔒 [AI_LEVEL] Accès refusé au niveau $level ($levelName) - Utilisateur gratuit');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('🔒 Niveau "$levelName" réservé aux abonnés Premium'),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 3),
+          action: SnackBarAction(
+            label: 'Voir Premium',
+            textColor: Colors.white,
+            onPressed: () {
+              // TODO: Ouvrir la page Premium
+            },
+          ),
+        ),
+      );
+      return;
+    }
+
+    // ✅ Changement autorisé
+    setState(() {
+      _aiLevel = level;
+    });
+
+    print('✅ [AI_LEVEL] Niveau IA changé à: $level (${_getLevelName(level)})');
+    print('   - isPremium: $_isPremium');
+    print('   - isLoadingPremiumStatus: $_isLoadingPremiumStatus');
+
+    // Confirmation visuelle pour l'utilisateur
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('✅ Niveau changé: ${_getLevelName(level)}'),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 1),
+      ),
+    );
   }
 
   String _getLevelName(int level) {
@@ -1016,6 +1225,11 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _undoMove() {
+    if (widget.isOnline && !widget.vsAI) {
+      _showSurrenderDialog();
+      return;
+    }
+
     if (_game.history.isNotEmpty) {
       _game.undo();
       if (_moveHistory.isNotEmpty) _moveHistory.removeLast();
@@ -1025,7 +1239,65 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  void _showSurrenderDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => AlertDialog(
+        title: const Text('⚠️ Attention',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text(
+          'En mode multijoueur, annuler un coup équivaut à abandonner la partie.\n\n'
+          'Voulez-vous vraiment abandonner ?',
+          style: TextStyle(fontSize: 16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Non, continuer'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _surrenderGame();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Oui, abandonner'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _surrenderGame() {
+    if (widget.isOnline) {
+      _wsService.sendSurrender(playerId: widget.playerId);
+    }
+
+    _timer?.cancel();
+
+    final loser = widget.color == 'white' ? 'Les Blancs' : 'Les Noirs';
+    final winner = widget.color == 'white' ? 'Les Noirs' : 'Les Blancs';
+
+    setState(() {
+      _status = '$loser ont abandonné ! $winner gagnent ! 🏳️';
+    });
+
+    _showGameOverDialog(
+      '$winner gagnent par abandon !',
+      '$loser ont abandonné la partie 🏳️',
+    );
+  }
+
   void _resetGame() {
+    if (widget.isOnline && !widget.vsAI) {
+      _showNewGameWarningDialog();
+      return;
+    }
+
     _timer?.cancel();
     _game.reset();
     setState(() {
@@ -1042,6 +1314,39 @@ class _GameScreenState extends State<GameScreen> {
         }
       }
     });
+  }
+
+  void _showNewGameWarningDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => AlertDialog(
+        title: const Text('⚠️ Attention',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        content: const Text(
+          'En mode multijoueur, demander une nouvelle partie équivaut à abandonner la partie actuelle.\n\n'
+          'Voulez-vous vraiment abandonner ?',
+          style: TextStyle(fontSize: 16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Non, continuer'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _surrenderGame();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Oui, abandonner'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showMoveHistory() {
@@ -1112,6 +1417,9 @@ class _GameScreenState extends State<GameScreen> {
     return ApiConfig.getAvatarUrl(avatarUrl);
   }
 
+  // ===========================================================
+  // 🔥 MÉTHODE _buildPlayerInfo CORRIGÉE - FIX OVERFLOW DÉFINITIF
+  // ===========================================================
   Widget _buildPlayerInfo({
     required String name,
     required String colorLabel,
@@ -1127,7 +1435,7 @@ class _GameScreenState extends State<GameScreen> {
 
     if (isOpponent) {
       if (widget.vsAI) {
-        displayName = 'IA (${_getLevelName(_aiLevel)})';
+        displayName = 'IA';
       } else if (!widget.isOnline) {
         displayName = widget.opponentName ?? 'Adversaire';
       } else if (!_bothPlayersConnected || _opponentDisplayUsername == null) {
@@ -1145,166 +1453,267 @@ class _GameScreenState extends State<GameScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       color: Colors.black.withOpacity(0.3),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (avatarInitials != null || fullAvatarUrl != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: CircleAvatar(
-                radius: 18,
-                backgroundColor: _parseColor(avatarColor ?? '#6A11CB'),
-                child: fullAvatarUrl != null
-                    ? ClipOval(
-                        child: Image.network(
-                          fullAvatarUrl,
-                          fit: BoxFit.cover,
-                          width: 36,
-                          height: 36,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: _parseColor(avatarColor ?? '#6A11CB'),
-                              child: Center(
-                                child: Text(
-                                  avatarInitials ?? '?',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
+          // ✅ PREMIÈRE LIGNE: Avatar + Nom + Timer
+          Row(
+            children: [
+              // Avatar
+              if (avatarInitials != null || fullAvatarUrl != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: CircleAvatar(
+                    radius: 18,
+                    backgroundColor: _parseColor(avatarColor ?? '#6A11CB'),
+                    child: fullAvatarUrl != null
+                        ? ClipOval(
+                            child: Image.network(
+                              fullAvatarUrl,
+                              fit: BoxFit.cover,
+                              width: 36,
+                              height: 36,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: _parseColor(avatarColor ?? '#6A11CB'),
+                                  child: Center(
+                                    child: Text(
+                                      avatarInitials ?? '?',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                            );
-                          },
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Center(
-                              child: CircularProgressIndicator(
-                                value: loadingProgress.expectedTotalBytes !=
-                                        null
-                                    ? loadingProgress.cumulativeBytesLoaded /
-                                        loadingProgress.expectedTotalBytes!
-                                    : null,
-                                strokeWidth: 2,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                    Colors.white),
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    : Text(
-                        avatarInitials ?? '?',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-              ),
-            ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+                                );
+                              },
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return Center(
+                                  child: CircularProgressIndicator(
+                                    value: loadingProgress.expectedTotalBytes !=
+                                            null
+                                        ? loadingProgress
+                                                .cumulativeBytesLoaded /
+                                            loadingProgress.expectedTotalBytes!
+                                        : null,
+                                    strokeWidth: 2,
+                                    valueColor:
+                                        const AlwaysStoppedAnimation<Color>(
+                                            Colors.white),
+                                  ),
+                                );
+                              },
+                            ),
+                          )
+                        : Text(
+                            avatarInitials ?? '?',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+
+              // Nom et couleur
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(
-                      child: Text(
-                        displayName,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          fontStyle:
-                              isWaiting ? FontStyle.italic : FontStyle.normal,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                    Text(
+                      displayName,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        fontStyle:
+                            isWaiting ? FontStyle.italic : FontStyle.normal,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                    Text(
+                      colorLabel,
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.7),
+                        fontSize: 11,
                       ),
                     ),
-                    if (showAILevel && widget.vsAI)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: Colors.purple.withOpacity(0.3),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.purple, width: 1),
-                          ),
-                          child: DropdownButton<int>(
-                            value: _aiLevel,
-                            dropdownColor: Colors.deepPurple[700],
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 11),
-                            underline: const SizedBox(),
-                            iconEnabledColor: Colors.white,
-                            iconSize: 18,
-                            isDense: true,
-                            items: const [
-                              DropdownMenuItem(
-                                  value: 1, child: Text('Débutant')),
-                              DropdownMenuItem(value: 2, child: Text('Facile')),
-                              DropdownMenuItem(value: 3, child: Text('Moyen')),
-                              DropdownMenuItem(
-                                  value: 4, child: Text('Difficile')),
-                              DropdownMenuItem(value: 5, child: Text('Expert')),
-                            ],
-                            onChanged: (level) {
-                              if (level != null) _changeAILevel(level);
-                            },
-                          ),
-                        ),
-                      ),
                   ],
                 ),
-                Text(
-                  colorLabel,
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (widget.timePerPlayerMinutes != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: isActive && _bothPlayersConnected
-                    ? Colors.amber.withOpacity(0.3)
-                    : Colors.white.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isActive && _bothPlayersConnected
-                      ? Colors.amber
-                      : Colors.white38,
-                  width: 2,
-                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _bothPlayersConnected ? Icons.timer : Icons.timer_off,
-                    color: _getTimerColor(
-                        timeSeconds, isActive && _bothPlayersConnected),
-                    size: 16,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _formatTime(timeSeconds),
-                    style: TextStyle(
-                      color: _getTimerColor(
-                          timeSeconds, isActive && _bothPlayersConnected),
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'monospace',
+
+              // Timer
+              if (widget.timePerPlayerMinutes != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isActive && _bothPlayersConnected
+                        ? Colors.amber.withOpacity(0.3)
+                        : Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isActive && _bothPlayersConnected
+                          ? Colors.amber
+                          : Colors.white38,
+                      width: 2,
                     ),
                   ),
-                ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _bothPlayersConnected ? Icons.timer : Icons.timer_off,
+                        color: _getTimerColor(
+                            timeSeconds, isActive && _bothPlayersConnected),
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatTime(timeSeconds),
+                        style: TextStyle(
+                          color: _getTimerColor(
+                              timeSeconds, isActive && _bothPlayersConnected),
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+
+          // ✅ DEUXIÈME LIGNE: Dropdown IA (seulement si vs IA)
+          if (showAILevel && widget.vsAI)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.purple.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.purple, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.psychology,
+                      color: Colors.purpleAccent,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Niveau:',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: DropdownButton<int>(
+                        value: _aiLevel,
+                        dropdownColor: Colors.deepPurple[700],
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        underline: const SizedBox(),
+                        iconEnabledColor: Colors.white,
+                        iconSize: 18,
+                        isDense: true,
+                        isExpanded: true,
+                        items: [
+                          const DropdownMenuItem(
+                            value: 1,
+                            child: Text('🟢 Débutant'),
+                          ),
+                          const DropdownMenuItem(
+                            value: 2,
+                            child: Text('🔵 Facile'),
+                          ),
+                          DropdownMenuItem(
+                            value: 3,
+                            enabled: _isPremium,
+                            child: Row(
+                              children: [
+                                Text(
+                                  '🟡 Moyen',
+                                  style: TextStyle(
+                                    color:
+                                        _isPremium ? Colors.white : Colors.grey,
+                                  ),
+                                ),
+                                if (!_isPremium) ...[
+                                  const SizedBox(width: 6),
+                                  const Icon(Icons.lock,
+                                      size: 14, color: Colors.grey),
+                                ],
+                              ],
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 4,
+                            enabled: _isPremium,
+                            child: Row(
+                              children: [
+                                Text(
+                                  '🟠 Difficile',
+                                  style: TextStyle(
+                                    color:
+                                        _isPremium ? Colors.white : Colors.grey,
+                                  ),
+                                ),
+                                if (!_isPremium) ...[
+                                  const SizedBox(width: 6),
+                                  const Icon(Icons.lock,
+                                      size: 14, color: Colors.grey),
+                                ],
+                              ],
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 5,
+                            enabled: _isPremium,
+                            child: Row(
+                              children: [
+                                Text(
+                                  '🔴 Expert',
+                                  style: TextStyle(
+                                    color:
+                                        _isPremium ? Colors.white : Colors.grey,
+                                  ),
+                                ),
+                                if (!_isPremium) ...[
+                                  const SizedBox(width: 6),
+                                  const Icon(Icons.lock,
+                                      size: 14, color: Colors.grey),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        onChanged: (level) {
+                          if (level != null) {
+                            print('📝 [DROPDOWN] Sélection niveau: $level');
+                            _changeAILevel(level);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -1319,7 +1728,13 @@ class _GameScreenState extends State<GameScreen> {
     bool isBoardDisabled = false;
 
     if (widget.vsAI) {
-      isBoardDisabled = _isAITurn || !isWhiteTurn;
+      final isMyTurn = (widget.color == 'white' && isWhiteTurn) ||
+          (widget.color == 'black' && !isWhiteTurn);
+
+      isBoardDisabled = _isAITurn || !isMyTurn;
+
+      print(
+          '🎮 [DEBUG] color=${widget.color}, whiteTurn=$isWhiteTurn, myTurn=$isMyTurn, disabled=$isBoardDisabled');
     } else if (widget.isOnline) {
       isBoardDisabled = false;
     }
@@ -1368,10 +1783,7 @@ class _GameScreenState extends State<GameScreen> {
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Colors.green,
-                      width: 2,
-                    ),
+                    border: Border.all(color: Colors.green, width: 2),
                   ),
                   child: IconButton(
                     icon: const Icon(Icons.chat_bubble_outline, size: 20),
@@ -1390,10 +1802,8 @@ class _GameScreenState extends State<GameScreen> {
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
-                      ),
+                      constraints:
+                          const BoxConstraints(minWidth: 16, minHeight: 16),
                       child: Text(
                         '${_chatMessages.length}',
                         style: const TextStyle(
@@ -1412,20 +1822,14 @@ class _GameScreenState extends State<GameScreen> {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Colors.green,
-                  width: 2,
-                ),
+                border: Border.all(color: Colors.green, width: 2),
               ),
               child: _buildRefreshButton(),
             ),
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: Colors.green,
-                width: 2,
-              ),
+              border: Border.all(color: Colors.green, width: 2),
             ),
             child: IconButton(
               icon: const Icon(Icons.history, size: 20),
@@ -1437,10 +1841,7 @@ class _GameScreenState extends State<GameScreen> {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: Colors.green,
-                width: 2,
-              ),
+              border: Border.all(color: Colors.green, width: 2),
             ),
             child: IconButton(
               icon: const Icon(Icons.account_circle, size: 22),
@@ -1462,112 +1863,230 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              _buildPlayerInfo(
-                name:
-                    widget.opponentName ?? 'En attente...', // ✅ CHANGEMENT ICI
-                colorLabel: widget.color == 'white' ? 'Noirs' : 'Blancs',
-                timeSeconds: widget.color == 'white'
-                    ? _blackTimeSeconds
-                    : _whiteTimeSeconds,
-                isActive: (widget.color != 'white') == isWhiteTurn,
-                showAILevel: widget.vsAI,
-                avatarColor: _opponentAvatarColor,
-                avatarInitials: _opponentAvatarInitials,
-                avatarUrl: _opponentAvatarUrl,
-                isOpponent: true,
-              ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final size =
-                                (constraints.maxWidth < constraints.maxHeight
-                                        ? constraints.maxWidth
-                                        : constraints.maxHeight) *
-                                    0.99;
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isLandscape = constraints.maxWidth > constraints.maxHeight;
 
-                            return CustomChessBoard(
-                              game: _game,
-                              onMove: _onMove,
-                              disabled: isBoardDisabled,
-                              size: size,
-                              flipped: widget.color == 'black',
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    if (_isChatVisible && widget.isOnline)
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: MediaQuery.of(context).size.width * 0.8,
-                        child: ChatWidget(
-                          currentPlayerId: widget.playerId,
-                          messages: _chatMessages,
-                          onSendMessage: _sendChatMessage,
-                          typingUsername: _typingUsername,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              _buildPlayerInfo(
-                name: widget.username,
-                colorLabel: widget.color == 'white' ? 'Blancs' : 'Noirs',
-                timeSeconds: widget.color == 'white'
-                    ? _whiteTimeSeconds
-                    : _blackTimeSeconds,
-                isActive: (widget.color == 'white') == isWhiteTurn,
-                avatarColor: _currentUserAvatarColor,
-                avatarInitials: _currentUserAvatarInitials,
-                avatarUrl: _currentUserAvatarUrl,
-                isOpponent: false,
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                color: Colors.black.withOpacity(0.3),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              if (isLandscape) {
+                return Row(
                   children: [
-                    ElevatedButton.icon(
-                      onPressed: _isAITurn ? null : _undoMove,
-                      icon: const Icon(Icons.undo, size: 18),
-                      label:
-                          const Text('Annuler', style: TextStyle(fontSize: 12)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blueGrey,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        minimumSize: const Size(0, 36),
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _buildPlayerInfo(
+                            name: widget.opponentName ?? 'En attente...',
+                            colorLabel:
+                                widget.color == 'white' ? 'Noirs' : 'Blancs',
+                            timeSeconds: widget.color == 'white'
+                                ? _blackTimeSeconds
+                                : _whiteTimeSeconds,
+                            isActive: (widget.color != 'white') == isWhiteTurn,
+                            showAILevel: widget.vsAI,
+                            avatarColor: _opponentAvatarColor,
+                            avatarInitials: _opponentAvatarInitials,
+                            avatarUrl: _opponentAvatarUrl,
+                            isOpponent: true,
+                          ),
+                          _buildPlayerInfo(
+                            name: widget.username,
+                            colorLabel:
+                                widget.color == 'white' ? 'Blancs' : 'Noirs',
+                            timeSeconds: widget.color == 'white'
+                                ? _whiteTimeSeconds
+                                : _blackTimeSeconds,
+                            isActive: (widget.color == 'white') == isWhiteTurn,
+                            avatarColor: _currentUserAvatarColor,
+                            avatarInitials: _currentUserAvatarInitials,
+                            avatarUrl: _currentUserAvatarUrl,
+                            isOpponent: false,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            color: Colors.black.withOpacity(0.3),
+                            child: Column(
+                              children: [
+                                ElevatedButton.icon(
+                                  onPressed: _isAITurn ? null : _undoMove,
+                                  icon: const Icon(Icons.undo, size: 16),
+                                  label: const Text('Annuler',
+                                      style: TextStyle(fontSize: 11)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.blueGrey,
+                                    foregroundColor: Colors.white,
+                                    minimumSize:
+                                        const Size(double.infinity, 32),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                ElevatedButton.icon(
+                                  onPressed: _isAITurn ? null : _resetGame,
+                                  icon: const Icon(Icons.refresh, size: 16),
+                                  label: const Text('Nouvelle',
+                                      style: TextStyle(fontSize: 11)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.deepOrange,
+                                    foregroundColor: Colors.white,
+                                    minimumSize:
+                                        const Size(double.infinity, 32),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    ElevatedButton.icon(
-                      onPressed: _isAITurn ? null : _resetGame,
-                      icon: const Icon(Icons.refresh, size: 18),
-                      label: const Text('Nouvelle',
-                          style: TextStyle(fontSize: 12)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepOrange,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        minimumSize: const Size(0, 36),
+                    Expanded(
+                      flex: 6,
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final size = constraints.maxHeight * 1.00;
+
+                                  return CustomChessBoard(
+                                    game: _game,
+                                    onMove: _onMove,
+                                    disabled: isBoardDisabled,
+                                    size: size,
+                                    flipped: widget.color == 'black',
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          if (_isChatVisible && widget.isOnline)
+                            Positioned(
+                              right: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: constraints.maxWidth * 0.3,
+                              child: ChatWidget(
+                                currentPlayerId: widget.playerId,
+                                messages: _chatMessages,
+                                onSendMessage: _sendChatMessage,
+                                typingUsername: _typingUsername,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ),
-            ],
+                );
+              } else {
+                return Column(
+                  children: [
+                    _buildPlayerInfo(
+                      name: widget.opponentName ?? 'En attente...',
+                      colorLabel: widget.color == 'white' ? 'Noirs' : 'Blancs',
+                      timeSeconds: widget.color == 'white'
+                          ? _blackTimeSeconds
+                          : _whiteTimeSeconds,
+                      isActive: (widget.color != 'white') == isWhiteTurn,
+                      showAILevel: widget.vsAI,
+                      avatarColor: _opponentAvatarColor,
+                      avatarInitials: _opponentAvatarInitials,
+                      avatarUrl: _opponentAvatarUrl,
+                      isOpponent: true,
+                    ),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final size = (constraints.maxWidth <
+                                              constraints.maxHeight
+                                          ? constraints.maxWidth
+                                          : constraints.maxHeight) *
+                                      0.95;
+
+                                  return CustomChessBoard(
+                                    game: _game,
+                                    onMove: _onMove,
+                                    disabled: isBoardDisabled,
+                                    size: size,
+                                    flipped: widget.color == 'black',
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          if (_isChatVisible && widget.isOnline)
+                            Positioned(
+                              right: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: MediaQuery.of(context).size.width * 0.8,
+                              child: ChatWidget(
+                                currentPlayerId: widget.playerId,
+                                messages: _chatMessages,
+                                onSendMessage: _sendChatMessage,
+                                typingUsername: _typingUsername,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    _buildPlayerInfo(
+                      name: widget.username,
+                      colorLabel: widget.color == 'white' ? 'Blancs' : 'Noirs',
+                      timeSeconds: widget.color == 'white'
+                          ? _whiteTimeSeconds
+                          : _blackTimeSeconds,
+                      isActive: (widget.color == 'white') == isWhiteTurn,
+                      avatarColor: _currentUserAvatarColor,
+                      avatarInitials: _currentUserAvatarInitials,
+                      avatarUrl: _currentUserAvatarUrl,
+                      isOpponent: false,
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      color: Colors.black.withOpacity(0.3),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: _isAITurn ? null : _undoMove,
+                            icon: const Icon(Icons.undo, size: 18),
+                            label: const Text('Annuler',
+                                style: TextStyle(fontSize: 12)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blueGrey,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              minimumSize: const Size(0, 36),
+                            ),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: _isAITurn ? null : _resetGame,
+                            icon: const Icon(Icons.refresh, size: 18),
+                            label: const Text('Nouvelle',
+                                style: TextStyle(fontSize: 12)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.deepOrange,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              minimumSize: const Size(0, 36),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
+            },
           ),
         ),
       ),

@@ -52,6 +52,21 @@ class ProfileService {
     print('🗑️ [SERVICE] Cache vidé');
   }
 
+  // 🆕 Sauvegarder le type d'abonnement
+  Future<void> saveSubscription(String subscription) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_subscription', subscription);
+    print('💾 Abonnement sauvegardé: $subscription');
+  }
+
+  // 🆕 Récupérer le type d'abonnement
+  Future<String?> getSubscription() async {
+    final prefs = await SharedPreferences.getInstance();
+    final subscription = prefs.getString('user_subscription');
+    print('📖 Abonnement chargé: $subscription');
+    return subscription;
+  }
+
   Future<Map<String, dynamic>?> getUserProfile({
     required String username,
   }) async {
@@ -331,5 +346,50 @@ class ProfileService {
       return username.substring(0, 2).toUpperCase();
     }
     return username[0].toUpperCase();
+  }
+
+  // 🆕 NOUVELLES MÉTHODES POUR PREMIUM
+  Future<Map<String, dynamic>> getOrCreateProfile(String username) async {
+    try {
+      print('📡 [SERVICE] getOrCreateProfile: $username');
+      final url = Uri.parse('$baseUrl/profiles/profile/');
+
+      final response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: json.encode({'username': username}),
+          )
+          .timeout(timeout);
+
+      print('📊 [SERVICE] Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        print('✅ [SERVICE] Profil récupéré: ${data['profile']['username']}');
+        print('💎 [SERVICE] Premium: ${data['is_premium']}');
+
+        // Sauvegarder le statut d'abonnement localement
+        await saveSubscription(data['profile']['subscription']);
+
+        return data;
+      } else {
+        print('❌ [SERVICE] Erreur: ${response.statusCode} - ${response.body}');
+        throw Exception('Failed to get profile: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('❌ [SERVICE] Exception getOrCreateProfile: $e');
+      throw Exception('Error getting profile: $e');
+    }
+  }
+
+  Future<bool> isPremium(String username) async {
+    try {
+      final data = await getOrCreateProfile(username);
+      return data['is_premium'] ?? false;
+    } catch (e) {
+      print('❌ [SERVICE] Error checking premium status: $e');
+      return false;
+    }
   }
 }
