@@ -1,7 +1,7 @@
 """
 Moteur d'IA d'échecs optimisé avec Alpha-Beta pruning
 ELO estimé: 1800-2000 (niveau club/intermédiaire avancé)
-🆕 AVEC SYSTÈME DE VÉRIFICATION PREMIUM CORRIGÉ
+🆕 AVEC SYSTÈME DE VÉRIFICATION PREMIUM CORRIGÉ + DATE D'EXPIRATION
 """
 import chess
 import random
@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import json
 from .models import PlayerProfile
+from django.utils import timezone
 
 class ChessAI:
     """Moteur d'échecs avec Alpha-Beta pruning et évaluation positionnelle avancée"""
@@ -316,10 +317,34 @@ def get_ai_move_engine(fen: str, skill_level: int = 3) -> str:
     ai = ChessAI(skill_level=skill_level)
     return ai.get_best_move(fen)
 
+
+def check_user_premium_access(profile):
+    """
+    🔥 FONCTION DE VÉRIFICATION PREMIUM CORRIGÉE
+    
+    Vérifie si l'utilisateur a accès premium en tenant compte de:
+    1. Le type d'abonnement (PREMIUM ou STUDENT)
+    2. La date d'expiration (si None = accès illimité)
+    
+    Returns:
+        bool: True si l'utilisateur a accès premium
+    """
+    # Vérifier le type d'abonnement
+    if profile.subscription_type not in ['PREMIUM', 'STUDENT']:
+        return False
+    
+    # Si premium_expires_at est None = accès illimité
+    if profile.premium_expires_at is None:
+        return True
+    
+    # Sinon vérifier la date d'expiration
+    return profile.premium_expires_at > timezone.now()
+
+
 @csrf_exempt
 def get_ai_move(request):
     """
-    🆕 Endpoint API avec VÉRIFICATION PREMIUM CORRIGÉE
+    🆕 Endpoint API avec VÉRIFICATION PREMIUM CORRIGÉE + DATE D'EXPIRATION
     
     POST /api/game/ai-move/
     Body: {
@@ -338,7 +363,7 @@ def get_ai_move(request):
     
     🔒 RESTRICTION CORRIGÉE:
     - FREE: Niveaux 1-2 (Débutant et Facile) ✅
-    - PREMIUM/STUDENT: Tous les niveaux (1-5)
+    - PREMIUM/STUDENT (avec date valide ou None): Tous les niveaux (1-5)
     """
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
@@ -368,7 +393,7 @@ def get_ai_move(request):
         if player_color not in ['white', 'black']:
             player_color = 'white'
 
-        # 🔒 VÉRIFICATION PREMIUM CORRIGÉE
+        # 🔒 VÉRIFICATION PREMIUM CORRIGÉE AVEC DATE
         print(f"\n{'='*60}")
         print(f"🔐 VÉRIFICATION ACCÈS PREMIUM")
         print(f"{'='*60}")
@@ -385,23 +410,27 @@ def get_ai_move(request):
             print(f"🆕 Nouveau profil créé - Abonnement: FREE")
         else:
             print(f"✅ Profil trouvé - Abonnement: {profile.subscription_type}")
+            print(f"📅 Date expiration: {profile.premium_expires_at or 'Illimité'}")
         
-        # 🔒 VÉRIFICATION CORRIGÉE: Niveaux 1-2 gratuits, 3-5 premium
-        is_premium = profile.subscription_type in ['PREMIUM', 'STUDENT']
+        # 🔥 UTILISER LA NOUVELLE FONCTION DE VÉRIFICATION
+        is_premium = check_user_premium_access(profile)
         
-        # 🔥 FIX PRINCIPAL: Autoriser niveaux 1 ET 2 en gratuit
+        print(f"💎 Statut Premium: {'OUI' if is_premium else 'NON'}")
+        
+        # 🔥 VÉRIFICATION: Niveaux 1-2 gratuits, 3-5 premium
         if not is_premium and skill_level > 2:
             level_names = {1: 'Débutant', 2: 'Facile', 3: 'Moyen', 4: 'Difficile', 5: 'Expert'}
             level_name = level_names.get(skill_level, 'Inconnu')
             
             print(f"🚫 ACCÈS REFUSÉ - Niveau {skill_level} ({level_name}) réservé aux abonnés")
-            print(f"   ℹ️ Utilisateur gratuit peut accéder aux niveaux 1-2 uniquement")
+            print(f"   ℹ️ Raison: {'Abonnement expiré' if profile.subscription_type in ['PREMIUM', 'STUDENT'] else 'Abonnement gratuit'}")
             print(f"{'='*60}\n")
             
             return JsonResponse({
                 'error': f'Niveau {level_name} réservé aux abonnés Premium/Student',
                 'code': 'PREMIUM_REQUIRED',
                 'current_subscription': profile.subscription_type,
+                'premium_expired': profile.premium_expires_at < timezone.now() if profile.premium_expires_at else False,
                 'max_free_level': 2,
                 'requested_level': skill_level,
                 'requested_level_name': level_name,
@@ -412,7 +441,7 @@ def get_ai_move(request):
         
         print(f"✅ ACCÈS AUTORISÉ - Niveau {skill_level}")
         if is_premium:
-            print(f"   💎 Utilisateur Premium/Student")
+            print(f"   💎 Utilisateur Premium/Student actif")
         else:
             print(f"   🆓 Utilisateur gratuit (niveaux 1-2 autorisés)")
         print(f"{'='*60}")
