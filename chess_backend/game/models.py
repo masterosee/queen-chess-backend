@@ -1,457 +1,501 @@
-# game/models.py
-from django.db import models
-from django.utils import timezone
-from PIL import Image
-import json
+"""
+Moteur d'IA d'échecs optimisé avec Alpha-Beta pruning
+ELO estimé: 1800-2000 (niveau club/intermédiaire avancé)
+🆕 AVEC SYSTÈME DE VÉRIFICATION PREMIUM CORRIGÉ - UTILISE subscription_expires
+"""
+import chess
 import random
-import os
-from datetime import timedelta
+from typing import Tuple, Optional, Dict
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+from .models import PlayerProfile
 
+class ChessAI:
+    """Moteur d'échecs avec Alpha-Beta pruning et évaluation positionnelle avancée"""
+    
+    # Tables de valeurs positionnelles (bonus pour placer les pièces aux bonnes cases)
+    PAWN_TABLE = [
+        0,  0,  0,  0,  0,  0,  0,  0,
+        50, 50, 50, 50, 50, 50, 50, 50,
+        10, 10, 20, 30, 30, 20, 10, 10,
+        5,  5, 10, 25, 25, 10,  5,  5,
+        0,  0,  0, 20, 20,  0,  0,  0,
+        5, -5,-10,  0,  0,-10, -5,  5,
+        5, 10, 10,-20,-20, 10, 10,  5,
+        0,  0,  0,  0,  0,  0,  0,  0
+    ]
 
-class Game(models.Model):
-    STATUS_CHOICES = [
-        ('waiting', 'En attente'),  
-        ('playing', 'En cours'),
-        ('finished', 'Terminée'),
+    KNIGHT_TABLE = [
+        -50,-40,-30,-30,-30,-30,-40,-50,
+        -40,-20,  0,  0,  0,  0,-20,-40,
+        -30,  0, 10, 15, 15, 10,  0,-30,
+        -30,  5, 15, 20, 20, 15,  5,-30,
+        -30,  0, 15, 20, 20, 15,  0,-30,
+        -30,  5, 10, 15, 15, 10,  5,-30,
+        -40,-20,  0,  5,  5,  0,-20,-40,
+        -50,-40,-30,-30,-30,-30,-40,-50
+    ]
+
+    BISHOP_TABLE = [
+        -20,-10,-10,-10,-10,-10,-10,-20,
+        -10,  0,  0,  0,  0,  0,  0,-10,
+        -10,  0,  5, 10, 10,  5,  0,-10,
+        -10,  5,  5, 10, 10,  5,  5,-10,
+        -10,  0, 10, 10, 10, 10,  0,-10,
+        -10, 10, 10, 10, 10, 10, 10,-10,
+        -10,  5,  0,  0,  0,  0,  5,-10,
+        -20,-10,-10,-10,-10,-10,-10,-20
+    ]
+
+    ROOK_TABLE = [
+        0,  0,  0,  0,  0,  0,  0,  0,
+        5, 10, 10, 10, 10, 10, 10,  5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        0,  0,  0,  5,  5,  0,  0,  0
+    ]
+
+    QUEEN_TABLE = [
+        -20,-10,-10, -5, -5,-10,-10,-20,
+        -10,  0,  0,  0,  0,  0,  0,-10,
+        -10,  0,  5,  5,  5,  5,  0,-10,
+        -5,  0,  5,  5,  5,  5,  0, -5,
+        0,  0,  5,  5,  5,  5,  0, -5,
+        -10,  5,  5,  5,  5,  5,  0,-10,
+        -10,  0,  5,  0,  0,  0,  0,-10,
+        -20,-10,-10, -5, -5,-10,-10,-20
+    ]
+
+    KING_MG_TABLE = [  # Middle game
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -20,-30,-30,-40,-40,-30,-30,-20,
+        -10,-20,-20,-20,-20,-20,-20,-10,
+        20, 20,  0,  0,  0,  0, 20, 20,
+        20, 30, 10,  0,  0, 10, 30, 20
+    ]
+
+    KING_EG_TABLE = [  # Endgame
+        -50,-40,-30,-20,-20,-30,-40,-50,
+        -30,-20,-10,  0,  0,-10,-20,-30,
+        -30,-10, 20, 30, 30, 20,-10,-30,
+        -30,-10, 30, 40, 40, 30,-10,-30,
+        -30,-10, 30, 40, 40, 30,-10,-30,
+        -30,-10, 20, 30, 30, 20,-10,-30,
+        -30,-30,  0,  0,  0,  0,-30,-30,
+        -50,-30,-30,-30,-30,-30,-30,-50
     ]
     
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='waiting')
-    fen = models.TextField(default='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')
-    current_turn = models.CharField(max_length=5, default='white')
-    winner = models.CharField(max_length=10, null=True, blank=True)
-    time_per_player = models.IntegerField(null=True, blank=True, help_text="Minutes par joueur")
+    # Valeurs des pièces
+    PIECE_VALUES = {
+        chess.PAWN: 100,
+        chess.KNIGHT: 320,
+        chess.BISHOP: 330,
+        chess.ROOK: 500,
+        chess.QUEEN: 900,
+        chess.KING: 20000
+    }
 
-    def __str__(self):
-        return f"Game #{self.id} - {self.status}"
+    def __init__(self, skill_level: int = 3):
+        """
+        skill_level: 1-5 (optimisé pour multi-coups rapides)
+        1 = depth 1, très rapide (ELO ~800) - 🆓 GRATUIT
+        2 = depth 2, rapide (ELO ~1200) - 🆓 GRATUIT
+        3 = depth 2, moyen (ELO ~1400) - 💎 PREMIUM
+        4 = depth 3, bon (ELO ~1600) - 💎 PREMIUM
+        5 = depth 3, fort (ELO ~1700) - 💎 PREMIUM
+        """
+        self.depth_map = {1: 1, 2: 2, 3: 2, 4: 3, 5: 3}
+        self.max_depth = self.depth_map.get(skill_level, 2)
+        self.transposition_table: Dict[str, Tuple[int, int, Optional[chess.Move]]] = {}
+        self.nodes_searched = 0
 
-    def add_player(self, username):
-        """Ajouter un joueur avec assignation automatique de couleur"""
-        existing_players = self.players.all()
+    def get_position_value(self, piece: chess.Piece, square: int, is_endgame: bool) -> int:
+        """Retourne le bonus positionnel pour une pièce sur une case donnée"""
+        if piece.color == chess.BLACK:
+            square = 63 - square
 
-        if existing_players.count() >= 2:
-            raise ValueError("Cette partie est déjà complète")
+        piece_type = piece.piece_type
 
-        if existing_players.filter(username=username).exists():
-            raise ValueError(f"Le joueur {username} est déjà dans cette partie")
+        if piece_type == chess.PAWN:
+            return self.PAWN_TABLE[square]
+        elif piece_type == chess.KNIGHT:
+            return self.KNIGHT_TABLE[square]
+        elif piece_type == chess.BISHOP:
+            return self.BISHOP_TABLE[square]
+        elif piece_type == chess.ROOK:
+            return self.ROOK_TABLE[square]
+        elif piece_type == chess.QUEEN:
+            return self.QUEEN_TABLE[square]
+        elif piece_type == chess.KING:
+            return self.KING_EG_TABLE[square] if is_endgame else self.KING_MG_TABLE[square]
 
-        if not existing_players.exists():
-            color = 'white'
+        return 0
+
+    def is_endgame(self, board: chess.Board) -> bool:
+        """Détermine si on est en fin de partie"""
+        queens = len(board.pieces(chess.QUEEN, chess.WHITE)) + len(board.pieces(chess.QUEEN, chess.BLACK))
+        minors = (len(board.pieces(chess.KNIGHT, chess.WHITE)) +
+                 len(board.pieces(chess.BISHOP, chess.WHITE)) +
+                 len(board.pieces(chess.KNIGHT, chess.BLACK)) +
+                 len(board.pieces(chess.BISHOP, chess.BLACK)))
+
+        return queens == 0 or (queens == 2 and minors <= 2)
+
+    def evaluate_board(self, board: chess.Board) -> int:
+        """Évalue une position (positif = avantage blancs, négatif = avantage noirs)"""
+        if board.is_checkmate():
+            return -30000 if board.turn else 30000
+
+        if board.is_stalemate() or board.is_insufficient_material():
+            return 0
+
+        score = 0
+        is_eg = self.is_endgame(board)
+
+        # Évaluation matérielle + positionnelle
+        for square in chess.SQUARES:
+            piece = board.piece_at(square)
+            if piece:
+                material_value = self.PIECE_VALUES[piece.piece_type]
+                position_value = self.get_position_value(piece, square, is_eg)
+                piece_score = material_value + position_value
+
+                score += piece_score if piece.color == chess.WHITE else -piece_score
+
+        # Bonus mobilité
+        board.turn = chess.WHITE
+        white_mobility = board.legal_moves.count()
+        board.turn = chess.BLACK
+        black_mobility = board.legal_moves.count()
+        board.turn = not board.turn
+
+        score += (white_mobility - black_mobility) * 10
+
+        # Pénalité pour roi exposé en milieu de partie
+        if not is_eg:
+            white_king_sq = board.king(chess.WHITE)
+            black_king_sq = board.king(chess.BLACK)
+
+            if white_king_sq:
+                white_king_safety = len(list(board.attacks(white_king_sq)))
+                score -= white_king_safety * 5
+
+            if black_king_sq:
+                black_king_safety = len(list(board.attacks(black_king_sq)))
+                score += black_king_safety * 5
+
+        return score
+
+    def order_moves(self, board: chess.Board, moves: list) -> list:
+        """Ordonne les coups pour optimiser l'élagage alpha-beta"""
+        def move_priority(move):
+            score = 0
+
+            # Prioriser les captures
+            if board.is_capture(move):
+                victim = board.piece_at(move.to_square)
+                attacker = board.piece_at(move.from_square)
+                if victim and attacker:
+                    score += 10000 + self.PIECE_VALUES[victim.piece_type] - self.PIECE_VALUES[attacker.piece_type]
+
+            # Prioriser les échecs
+            board.push(move)
+            if board.is_check():
+                score += 5000
+            board.pop()
+
+            # Prioriser les promotions
+            if move.promotion:
+                score += 8000
+
+            return -score
+
+        return sorted(moves, key=move_priority)
+    
+    def alpha_beta(self, board: chess.Board, depth: int, alpha: int, beta: int,
+                maximizing: bool) -> Tuple[int, Optional[chess.Move]]:
+        """Algorithme Alpha-Beta avec transposition table"""
+        self.nodes_searched += 1
+
+        # Vérifier la table de transposition
+        board_hash = board.fen()
+        if board_hash in self.transposition_table:
+            stored_depth, stored_score, stored_move = self.transposition_table[board_hash]
+            if stored_depth >= depth:
+                return stored_score, stored_move
+
+        # Condition d'arrêt
+        if depth == 0 or board.is_game_over():
+            score = self.evaluate_board(board)
+            return score, None
+
+        legal_moves = list(board.legal_moves)
+        if not legal_moves:
+            return self.evaluate_board(board), None
+
+        # Ordonner les coups
+        legal_moves = self.order_moves(board, legal_moves)
+
+        best_move = legal_moves[0]
+
+        if maximizing:
+            max_eval = float('-inf')
+            for move in legal_moves:
+                board.push(move)
+                eval_score, _ = self.alpha_beta(board, depth - 1, alpha, beta, False)
+                board.pop()
+
+                if eval_score > max_eval:
+                    max_eval = eval_score
+                    best_move = move
+
+                alpha = max(alpha, eval_score)
+                if beta <= alpha:
+                    break
+
+            self.transposition_table[board_hash] = (depth, max_eval, best_move)
+            return max_eval, best_move
         else:
-            existing_colors = list(existing_players.values_list('color', flat=True))
-            if 'white' not in existing_colors:
-                color = 'white'
-            elif 'black' not in existing_colors:
-                color = 'black'
-            else:
-                raise ValueError("Les deux couleurs sont déjà assignées")
+            min_eval = float('inf')
+            for move in legal_moves:
+                board.push(move)
+                eval_score, _ = self.alpha_beta(board, depth - 1, alpha, beta, True)
+                board.pop()
 
-        player = Player.objects.create(
-            game=self,
-            username=username,
-            color=color
-        )
+                if eval_score < min_eval:
+                    min_eval = eval_score
+                    best_move = move
 
-        if self.players.count() == 2:
-            self.status = 'playing'
-            self.save()
+                beta = min(beta, eval_score)
+                if beta <= alpha:
+                    break
 
-        return player
+            self.transposition_table[board_hash] = (depth, min_eval, best_move)
+            return min_eval, best_move
 
-    class Meta:
-        ordering = ['-created_at']
+    def get_best_move(self, fen: str) -> str:
+        """Retourne le meilleur coup au format UCI"""
+        self.nodes_searched = 0
+        self.transposition_table.clear()
 
-class PlayerProfile(models.Model):
-    # 🆕 CHOIX D'ABONNEMENT
-    SUBSCRIPTION_CHOICES = [
-        ('FREE', 'Gratuit'),
-        ('STUDENT', 'Étudiant - Cours'),
-        ('PREMIUM', 'Premium'),
-    ]
-    
-    username = models.CharField(max_length=100, unique=True, db_index=True)
-    avatar_color = models.CharField(max_length=7, default='#6A11CB')
-    avatar_initials = models.CharField(max_length=2, blank=True)
-    avatar_image = models.ImageField(upload_to='avatars/', null=True, blank=True)
-    avatar_url = models.URLField(max_length=500, blank=True, null=True, help_text="URL de l'avatar hébergé sur ImgBB")
-    bio = models.TextField(max_length=200, blank=True)
-    games_played = models.IntegerField(default=0)
-    wins = models.IntegerField(default=0)
-    losses = models.IntegerField(default=0)
-    rating = models.IntegerField(default=1200)
-    
-    # 🆕 SYSTÈME D'ABONNEMENT
-    subscription_type = models.CharField(
-        max_length=10, 
-        choices=SUBSCRIPTION_CHOICES, 
-        default='FREE',
-        help_text="Type d'abonnement de l'utilisateur"
-    )
-    subscription_expires = models.DateTimeField(
-        null=True, 
-        blank=True,
-        help_text="Date d'expiration de l'abonnement payant (NULL = permanent)"
-    )
-    subscription_started = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="Date de début de l'abonnement actuel"
-    )
-    
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
-    def save(self, *args, **kwargs):
-        if not self.avatar_initials and self.username:
-            words = self.username.split()
-            if len(words) >= 2:
-                self.avatar_initials = (words[0][0] + words[1][0]).upper()
-            else:
-                self.avatar_initials = self.username[:2].upper() if len(self.username) >= 2 else self.username[0].upper()
-        
-        if not self.avatar_color or self.avatar_color == '#6A11CB':
-            colors = ['#6A11CB', '#FF6B6B', '#4ECDC4', '#FFD93D', '#95E1D3', '#F38181', '#AA96DA', '#FCBAD3', '#A8D8EA', '#FFAAA7']
-            self.avatar_color = random.choice(colors)
-        
-        super().save(*args, **kwargs)
-        
-        if self.avatar_image:
-            self._resize_avatar()
-    
-    def _resize_avatar(self):
-        try:
-            img = Image.open(self.avatar_image.path)
-            if img.mode in ('RGBA', 'LA', 'P'):
-                img = img.convert('RGB')
-            if img.height > 512 or img.width > 512:
-                output_size = (512, 512)
-                img.thumbnail(output_size, Image.Resampling.LANCZOS)
-                img.save(self.avatar_image.path, quality=85, optimize=True)
-        except Exception as e:
-            print(f"Erreur redimensionnement avatar: {e}")
-    
-    def delete_avatar(self):
-        if self.avatar_image:
-            if os.path.isfile(self.avatar_image.path):
-                os.remove(self.avatar_image.path)
-            self.avatar_image = None
-            self.save()
-    
-    def get_avatar_url(self):
-        """Retourne l'avatar uploadé ou génère un avatar par défaut"""
-        if self.avatar_url:
-            url = self.avatar_url
-            if url.startswith('http://'):
-                url = url.replace('http://', 'https://', 1)
-            return url
-        return f"https://ui-avatars.com/api/?name={self.username}&background={self.avatar_color.replace('#', '')}&color=fff&size=200&bold=true"
-    
-    # ===========================================================================
-    # 🔥 CORRECTION CRITIQUE: MÉTHODES DE VÉRIFICATION D'ACCÈS
-    # ===========================================================================
-    
-    def is_subscription_active(self):
-        """Vérifie si l'abonnement est encore valide"""
-        if self.subscription_type == 'FREE':
-            return True
-        
-        # Si pas de date d'expiration = abonnement permanent
-        if not self.subscription_expires:
-            return True
-        
-        return timezone.now() < self.subscription_expires
+        board = chess.Board(fen)
 
-    def can_access_ai_level(self, level):
-        """
-        🔒 CORRECTION DU BUG PREMIUM
-        
-        Vérifie si l'utilisateur peut accéder à ce niveau d'IA
-        
-        Args:
-            level (int): Niveau demandé (1-5)
-            
-        Returns:
-            bool: True si autorisé, False sinon
-            
-        Règles:
-            - FREE: Niveaux 1-2 uniquement
-            - PREMIUM/STUDENT (actif): Tous les niveaux (1-5)
-            - PREMIUM/STUDENT (expiré): Reset à FREE → Niveaux 1-2
-        """
-        # 🔥 CORRECTION 1: Utilisateurs gratuits
-        if self.subscription_type == 'FREE':
-            is_allowed = level in [1, 2]
-            
-            # Log pour débogage
-            if not is_allowed:
-                print(f"🚫 [ACCESS DENIED] {self.username} (FREE) tente niveau {level}")
-            else:
-                print(f"✅ [ACCESS OK] {self.username} (FREE) accède au niveau {level}")
-            
-            return is_allowed  # ✅ FIX: Retourne correctement True/False
-        
-        # 🔥 CORRECTION 2: Vérifier expiration (PREMIUM/STUDENT uniquement)
-        if self.subscription_expires and timezone.now() > self.subscription_expires:
-            print(f"⚠️ [EXPIRED] Abonnement expiré pour {self.username}, reset à FREE")
-            self.subscription_type = 'FREE'
-            self.subscription_expires = None
-            self.save()
-            
-            # Après reset, vérifier à nouveau
-            is_allowed = level in [1, 2]
-            print(f"{'✅' if is_allowed else '🚫'} [POST-RESET] {self.username} niveau {level}")
-            return is_allowed
-        
-        # 🔥 CORRECTION 3: Premium/Student actif = accès complet
-        print(f"✅ [PREMIUM/STUDENT] {self.username} ({self.subscription_type}) accède au niveau {level}")
-        return True
+        if board.is_game_over():
+            raise ValueError("Partie terminée")
 
-    def can_access_multiplayer(self):
-        """Vérifie si l'utilisateur peut accéder au multijoueur"""
-        if self.subscription_type == 'FREE':
-            return False
-        
-        # Vérifier expiration seulement si date existe
-        if self.subscription_expires and timezone.now() > self.subscription_expires:
-            print(f"⚠️ Abonnement expiré pour {self.username}, reset à FREE")
-            self.subscription_type = 'FREE'
-            self.save()
-            return False
-        
-        return True
+        maximizing = board.turn == chess.WHITE
+        _, best_move = self.alpha_beta(board, self.max_depth, float('-inf'), float('inf'), maximizing)
 
-    def can_access_lessons(self):
-        """Vérifie si l'utilisateur peut accéder aux cours"""
-        if self.subscription_type == 'FREE':
-            return False
-        
-        # Vérifier expiration seulement si date existe
-        if self.subscription_expires and timezone.now() > self.subscription_expires:
-            print(f"⚠️ Abonnement expiré pour {self.username}, reset à FREE")
-            self.subscription_type = 'FREE'
-            self.save()
-            return False
-        
-        return self.subscription_type in ['STUDENT', 'PREMIUM']
+        if best_move is None:
+            legal_moves = list(board.legal_moves)
+            best_move = random.choice(legal_moves) if legal_moves else None
 
-    def upgrade_subscription(self, subscription_type, duration_days=None):
-        """Met à niveau l'abonnement
-        
-        Args:
-            subscription_type: 'STUDENT' ou 'PREMIUM'
-            duration_days: Nombre de jours (None = permanent)
-        """
-        if subscription_type not in ['STUDENT', 'PREMIUM']:
-            raise ValueError("Type d'abonnement invalide")
-        
-        self.subscription_type = subscription_type
-        self.subscription_started = timezone.now()
-        
-        # Si duration_days est None, abonnement permanent
-        if duration_days is not None:
-            self.subscription_expires = timezone.now() + timedelta(days=duration_days)
-        else:
-            self.subscription_expires = None  # Permanent
-        
-        self.save()
-        print(f"✅ {self.username} upgraded to {subscription_type} (expires: {self.subscription_expires or 'PERMANENT'})")
-    
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'username': self.username,
-            'avatar_color': self.avatar_color,
-            'avatar_initials': self.avatar_initials,
-            'avatar_url': self.get_avatar_url(),
-            'bio': self.bio,
-            'games_played': self.games_played,
-            'wins': self.wins,
-            'losses': self.losses,
-            'rating': self.rating,
-            # 🆕 INFOS ABONNEMENT
-            'subscription_type': self.subscription_type,
-            'subscription_active': self.is_subscription_active(),
-            'subscription_expires': self.subscription_expires.isoformat() if self.subscription_expires else None,
-            'can_multiplayer': self.can_access_multiplayer(),
-            'can_lessons': self.can_access_lessons(),
-        }
-    
-    def __str__(self):
-        return f"{self.username} ({self.subscription_type})"
-    
-    class Meta:
-        ordering = ['-created_at']
+        print(f"🧠 Nœuds explorés: {self.nodes_searched:,} | Profondeur: {self.max_depth}")
+
+        return best_move.uci() if best_move else None
 
 
-class Player(models.Model):
-    COLOR_CHOICES = [
-        ('white', 'Blanc'),
-        ('black', 'Noir'),
-    ]
+def get_ai_move_engine(fen: str, skill_level: int = 3) -> str:
+    """
+    Interface simplifiée pour obtenir un coup de l'IA
+
+    Args:
+        fen: Position FEN
+        skill_level: 1-5 (1=faible, 5=très fort)
+
+    Returns:
+        Coup au format UCI (ex: "e2e4")
+    """
+    ai = ChessAI(skill_level=skill_level)
+    return ai.get_best_move(fen)
+
+@csrf_exempt
+def get_ai_move(request):
+    """
+    🆕 Endpoint API avec VÉRIFICATION PREMIUM CORRIGÉE
+    🔥 UTILISE can_access_ai_level() du modèle PlayerProfile
     
-    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='players')
-    username = models.CharField(max_length=100)
-    profile = models.ForeignKey(PlayerProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='game_sessions')
-    color = models.CharField(max_length=5, choices=COLOR_CHOICES)
-    connected = models.BooleanField(default=True)
-    joined_at = models.DateTimeField(auto_now_add=True)
+    POST /api/game/ai-move/
+    Body: {
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "skill_level": 3,
+        "player_color": "white",
+        "username": "John"
+    }
     
-    def save(self, *args, **kwargs):
-        if self.username:
-            try:
-                profile = PlayerProfile.objects.get(username=self.username)
-                self.profile = profile
-                print(f"✅ Profil trouvé: {self.username} - {profile.subscription_type}")
-            except PlayerProfile.DoesNotExist:
-                print(f"⚠️ Pas de profil pour {self.username}")
-                self.profile = None
+    Returns: {
+        "success": true,
+        "moves": ["e7e5", "g8f6"],
+        "final_fen": "...",
+        "moves_count": 2
+    }
     
-        super().save(*args, **kwargs)
-    
-    def to_dict(self):
-        profile_data = {}
-        if self.profile:
-            profile_data = {
-                'avatar_color': self.profile.avatar_color,
-                'avatar_initials': self.profile.avatar_initials,
-                'avatar_url': self.profile.get_avatar_url(),
-                'bio': self.profile.bio,
-            }
+    🔒 RESTRICTION:
+    - FREE: Niveaux 1-2 (Débutant et Facile) ✅
+    - PREMIUM/STUDENT: Tous les niveaux (1-5)
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        initial_fen = data.get('fen')
+        skill_level = data.get('skill_level', 3)
+        player_color = data.get('player_color', 'white')
+        username = data.get('username')
+
+        # VALIDATION USERNAME
+        if not username:
+            return JsonResponse({
+                'error': 'Username requis',
+                'code': 'USERNAME_REQUIRED'
+            }, status=400)
+
+        if not initial_fen:
+            return JsonResponse({'error': 'FEN position required'}, status=400)
+
+        # Valider skill_level
+        if not isinstance(skill_level, int) or skill_level < 1 or skill_level > 5:
+            skill_level = 3
+
+        # Valider player_color
+        if player_color not in ['white', 'black']:
+            player_color = 'white'
+
+        # 🔒 VÉRIFICATION PREMIUM - UTILISE LA MÉTHODE DU MODÈLE
+        print(f"\n{'='*60}")
+        print(f"🔐 VÉRIFICATION ACCÈS PREMIUM")
+        print(f"{'='*60}")
+        print(f"👤 Username: {username}")
+        print(f"🎯 Niveau demandé: {skill_level}")
         
-        return {
-            'id': self.id,
-            'username': self.username,
-            'color': self.color,
-            'connected': self.connected,
-            **profile_data,
-        }
-    
-    def __str__(self):
-        return f"{self.username} ({self.color}) - Game #{self.game.id}"
-    
-    class Meta:
-        ordering = ['joined_at']
-        unique_together = ['game', 'color']
-
-
-class Move(models.Model):
-    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='moves')
-    player = models.ForeignKey(Player, on_delete=models.CASCADE)
-    from_square = models.CharField(max_length=2)
-    to_square = models.CharField(max_length=2)
-    promotion = models.CharField(max_length=1, null=True, blank=True)
-    fen_after = models.TextField()
-    move_number = models.IntegerField()
-    timestamp = models.DateTimeField(auto_now_add=True)
-    
-    def __str__(self):
-        return f"Move #{self.move_number}: {self.from_square}->{self.to_square}"
-    
-    class Meta:
-        ordering = ['move_number']
-
-
-class ChatMessage(models.Model):
-    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name='chat_messages')
-    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='messages')
-    message = models.TextField(max_length=500)
-    timestamp = models.DateTimeField(auto_now_add=True)
-    is_system = models.BooleanField(default=False)
-    
-    def __str__(self):
-        return f"{self.player.username}: {self.message[:50]}"
-    
-    def to_dict(self):
-        profile = self.player.profile
-        avatar_url = None
-        if profile:
-            avatar_url = profile.get_avatar_url()
-        
-        return {
-            'id': self.id,
-            'player_id': self.player.id,
-            'username': self.player.username,
-            'avatar_color': profile.avatar_color if profile else '#6A11CB',
-            'avatar_initials': profile.avatar_initials if profile else self.player.username[:2].upper(),
-            'avatar_url': avatar_url,
-            'message': self.message,
-            'timestamp': self.timestamp.isoformat(),
-            'is_system': self.is_system,
-        }
-
-
-class PremiumRequest(models.Model):
-    """Modèle pour stocker les demandes d'accès premium"""
-    
-    STATUS_CHOICES = [
-        ('PENDING', 'En attente'),
-        ('APPROVED', 'Approuvée'),
-        ('REJECTED', 'Rejetée'),
-    ]
-    
-    ACCESS_TYPE_CHOICES = [
-        ('PREMIUM', 'Premium'),
-        ('STUDENT', 'Étudiant'),
-    ]
-    
-    # Informations personnelles
-    full_name = models.CharField(max_length=255, default='', blank=True)
-    username = models.CharField(max_length=100, db_index=True)
-    email = models.EmailField()
-    phone = models.CharField(max_length=20, blank=True)
-    reason = models.TextField()
-    access_type = models.CharField(
-        max_length=10, 
-        choices=ACCESS_TYPE_CHOICES,
-        default='PREMIUM'
-    )
-    status = models.CharField(
-        max_length=10,
-        choices=STATUS_CHOICES,
-        default='PENDING'
-    )
-    
-    # Dates
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    reviewed_at = models.DateTimeField(null=True, blank=True)
-    
-    # Notes admin
-    admin_notes = models.TextField(blank=True, help_text="Notes de l'administrateur")
-    
-    class Meta:
-        ordering = ['-created_at']
-        verbose_name = "Demande Premium"
-        verbose_name_plural = "Demandes Premium"
-    
-    def __str__(self):
-        return f"{self.username} - {self.access_type} ({self.status})"
-    
-    def approve(self, duration_days=None):
-        """Approuver la demande et activer l'abonnement
-        
-        Args:
-            duration_days: Nombre de jours (None = permanent)
-        """
-        self.status = 'APPROVED'
-        self.reviewed_at = timezone.now()
-        self.save()
-        
-        # Activer l'abonnement
+        # Récupérer ou créer le profil
         profile, created = PlayerProfile.objects.get_or_create(
-            username=self.username
+            username=username,
+            defaults={'subscription_type': 'FREE'}
         )
-        profile.upgrade_subscription(self.access_type, duration_days)
         
-        print(f"✅ Demande approuvée pour {self.username}")
-    
-    def reject(self, admin_notes=''):
-        """Rejeter la demande"""
-        self.status = 'REJECTED'
-        self.reviewed_at = timezone.now()
-        if admin_notes:
-            self.admin_notes = admin_notes
-        self.save()
+        if created:
+            print(f"🆕 Nouveau profil créé - Abonnement: FREE")
+        else:
+            print(f"✅ Profil trouvé - Abonnement: {profile.subscription_type}")
+            print(f"📅 Date expiration: {profile.subscription_expires or 'Illimité'}")
         
-        print(f"❌ Demande rejetée pour {self.username}")
+        # 🔥 UTILISER LA MÉTHODE can_access_ai_level() DU MODÈLE
+        can_access = profile.can_access_ai_level(skill_level)
+        
+        if not can_access:
+            level_names = {1: 'Débutant', 2: 'Facile', 3: 'Moyen', 4: 'Difficile', 5: 'Expert'}
+            level_name = level_names.get(skill_level, 'Inconnu')
+            
+            print(f"🚫 ACCÈS REFUSÉ - Niveau {skill_level} ({level_name})")
+            print(f"{'='*60}\n")
+            
+            return JsonResponse({
+                'error': f'Niveau {level_name} réservé aux abonnés Premium/Student',
+                'code': 'PREMIUM_REQUIRED',
+                'current_subscription': profile.subscription_type,
+                'max_free_level': 2,
+                'requested_level': skill_level,
+                'requested_level_name': level_name,
+                'message': 'Abonnez-vous pour accéder aux niveaux avancés (Moyen, Difficile, Expert)',
+                'free_levels': ['Débutant (1)', 'Facile (2)'],
+                'premium_levels': ['Moyen (3)', 'Difficile (4)', 'Expert (5)']
+            }, status=403)
+        
+        print(f"✅ ACCÈS AUTORISÉ - Niveau {skill_level}")
+        print(f"{'='*60}")
+
+        print(f"\n{'='*60}")
+        print(f"🤖 Requête IA Multi-Coups - Niveau {skill_level}")
+        print(f"🎮 Joueur: {player_color}")
+        print(f"📊 Position initiale: {initial_fen[:40]}...")
+
+        # Créer l'échiquier
+        board = chess.Board(initial_fen)
+        
+        if board.is_game_over():
+            return JsonResponse({'error': 'Game is over'}, status=400)
+
+        # LOGIQUE MULTI-COUPS
+        ai_moves = []
+        max_moves = 50
+        ai = ChessAI(skill_level=skill_level)
+
+        print(f"🔄 Début séquence IA...")
+
+        while not board.is_game_over() and len(ai_moves) < max_moves:
+            current_turn = "Blancs" if board.turn == chess.WHITE else "Noirs"
+            print(f"\n🎯 Tour {len(ai_moves) + 1} - {current_turn}")
+
+            # Vérifier si c'est le tour du JOUEUR
+            player_is_white = player_color == 'white'
+            
+            if (player_is_white and board.turn == chess.WHITE) or \
+               (not player_is_white and board.turn == chess.BLACK):
+                print(f"✋ Tour du joueur ({player_color}) détecté - Fin de la séquence")
+                break
+
+            # SINON L'IA JOUE
+            current_fen = board.fen()
+            
+            try:
+                move_uci = ai.get_best_move(current_fen)
+                
+                if not move_uci:
+                    print("❌ Aucun coup disponible")
+                    break
+
+                # Jouer le coup
+                move = chess.Move.from_uci(move_uci)
+                if move in board.legal_moves:
+                    board.push(move)
+                    ai_moves.append(move_uci)
+                    print(f"✅ IA joue: {move_uci}")
+                else:
+                    print(f"❌ Coup illégal: {move_uci}")
+                    break
+
+            except Exception as e:
+                print(f"❌ Erreur calcul coup: {e}")
+                break
+
+        # Résultat final
+        final_fen = board.fen()
+        current_turn_final = "Blancs" if board.turn == chess.WHITE else "Noirs"
+        
+        print(f"\n📊 RÉSULTAT FINAL:")
+        print(f"   Coups IA joués: {len(ai_moves)}")
+        print(f"   Séquence: {' → '.join(ai_moves) if ai_moves else 'Aucun'}")
+        print(f"   Tour actuel: {current_turn_final}")
+        print(f"   FEN final: {final_fen[:40]}...")
+        print(f"{'='*60}\n")
+
+        if not ai_moves:
+            return JsonResponse({
+                'error': 'No AI moves could be made'
+            }, status=400)
+
+        return JsonResponse({
+            'success': True,
+            'moves': ai_moves,
+            'final_fen': final_fen,
+            'skill_level': skill_level,
+            'moves_count': len(ai_moves)
+        })
+
+    except ValueError as e:
+        print(f"❌ Erreur validation: {e}")
+        return JsonResponse({'error': str(e)}, status=400)
+    except Exception as e:
+        print(f"❌ Erreur inattendue: {e}")
+        import traceback
+        traceback.print_exc()
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
