@@ -9,7 +9,7 @@ from typing import Tuple, Optional, Dict
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import json
-
+from .models import PlayerProfile
 
 class ChessAI:
     """Moteur d'échecs avec Alpha-Beta pruning et évaluation positionnelle avancée"""
