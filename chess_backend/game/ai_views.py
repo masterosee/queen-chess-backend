@@ -333,12 +333,12 @@ def check_user_premium_access(profile):
     if profile.subscription_type not in ['PREMIUM', 'STUDENT']:
         return False
     
-    # Si premium_expires_at est None = accès illimité
-    if profile.premium_expires_at is None:
+    # Si subscription_expires est None = accès illimité
+    if profile.subscription_expires is None:
         return True
     
     # Sinon vérifier la date d'expiration
-    return profile.premium_expires_at > timezone.now()
+    return profile.subscription_expires > timezone.now()
 
 
 @csrf_exempt
@@ -410,7 +410,7 @@ def get_ai_move(request):
             print(f"🆕 Nouveau profil créé - Abonnement: FREE")
         else:
             print(f"✅ Profil trouvé - Abonnement: {profile.subscription_type}")
-            print(f"📅 Date expiration: {profile.premium_expires_at or 'Illimité'}")
+            print(f"📅 Date expiration: {profile.subscription_expires or 'Illimité'}")
         
         # 🔥 UTILISER LA NOUVELLE FONCTION DE VÉRIFICATION
         is_premium = check_user_premium_access(profile)
@@ -430,7 +430,7 @@ def get_ai_move(request):
                 'error': f'Niveau {level_name} réservé aux abonnés Premium/Student',
                 'code': 'PREMIUM_REQUIRED',
                 'current_subscription': profile.subscription_type,
-                'premium_expired': profile.premium_expires_at < timezone.now() if profile.premium_expires_at else False,
+                'premium_expired': profile.subscription_expires < timezone.now() if profile.subscription_expires else False,
                 'max_free_level': 2,
                 'requested_level': skill_level,
                 'requested_level_name': level_name,
