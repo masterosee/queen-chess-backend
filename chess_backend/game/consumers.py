@@ -60,14 +60,20 @@ class GameConsumer(AsyncWebsocketConsumer):
                 await self.handle_chat(data)
             elif message_type == 'typing':
                 await self.handle_typing(data)
-            elif message_type == 'surrender':  # ✅ AJOUTER CETTE LIGNE
+            elif message_type == 'surrender':  # ✅ ABANDON
                 await self.handle_surrender(data)
+            elif message_type == 'request_new_game':  # ✅ NOUVELLE PARTIE
+                await self.handle_new_game_request(data)
             else:
                 print(f'⚠️ Type de message inconnu: {message_type}')
         except json.JSONDecodeError as e:
             print(f'❌ Erreur JSON: {e}')
         except Exception as e:
             print(f'❌ Erreur receive: {e}')
+    
+    # ============================================
+    # ✅ GESTION DE L'ABANDON
+    # ============================================
     
     async def handle_surrender(self, data):
         """Gère l'abandon d'un joueur"""
@@ -132,6 +138,92 @@ class GameConsumer(AsyncWebsocketConsumer):
             'loser_color': event['loser_color'],
             'winner_color': event['winner_color'],
         }))
+    
+    # ============================================
+    # ✅ GESTION DE NOUVELLE PARTIE
+    # ============================================
+    
+    async def handle_new_game_request(self, data):
+        """Gère la demande de nouvelle partie"""
+        try:
+            result = await self.create_new_game()
+            
+            if result['success']:
+                print(f'🎮 Nouvelle partie créée: #{result["game_id"]}')
+                
+                # Diffuser à tous les joueurs
+                await self.channel_layer.group_send(
+                    self.room_group_name,
+                    {
+                        'type': 'new_game_created',
+                        'game_id': result['game_id'],
+                        'requester_username': result['requester_username'],
+                    }
+                )
+        except Exception as e:
+            print(f'❌ Erreur handle_new_game_request: {e}')
+    
+    @database_sync_to_async
+    def create_new_game(self):
+        """Crée une nouvelle partie avec les mêmes joueurs"""
+        from .models import Game, Player
+        import chess
+        
+        try:
+            # Récupérer l'ancienne partie
+            old_game = Game.objects.get(id=self.game_id)
+            old_players = Player.objects.filter(game=old_game)
+            
+            # Récupérer le joueur qui fait la demande
+            requester = Player.objects.get(game_id=self.game_id, id=self.player_id)
+            
+            # Créer nouvelle partie
+            new_game = Game.objects.create(
+                fen=chess.Board().fen(),
+                current_turn='white',
+                status='waiting'
+            )
+            
+            # Recréer les joueurs (inverser les couleurs)
+            for old_player in old_players:
+                new_color = 'black' if old_player.color == 'white' else 'white'
+                Player.objects.create(
+                    game=new_game,
+                    username=old_player.username,
+                    color=new_color,
+                    profile=old_player.profile,
+                    connected=False
+                )
+            
+            print(f'✅ Nouvelle partie créée: #{new_game.id}')
+            
+            return {
+                'success': True,
+                'game_id': new_game.id,
+                'requester_username': requester.username,
+            }
+        except Exception as e:
+            print(f'❌ Erreur create_new_game: {e}')
+            import traceback
+            traceback.print_exc()
+            return {
+                'success': False,
+                'error': str(e)
+            }
+    
+    async def new_game_created(self, event):
+        """Nouvelle partie créée"""
+        print(f'🎮 [NEW_GAME] Partie #{event["game_id"]} créée par {event["requester_username"]}')
+        
+        await self.send(text_data=json.dumps({
+            'type': 'new_game',
+            'game_id': event['game_id'],
+            'requester_username': event['requester_username'],
+        }))
+    
+    # ============================================
+    # RESTE DU CODE (inchangé)
+    # ============================================
     
     @database_sync_to_async
     def get_game_data(self):
