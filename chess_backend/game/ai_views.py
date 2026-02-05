@@ -1,7 +1,7 @@
 """
 Moteur d'IA d'échecs optimisé avec Alpha-Beta pruning
 ELO estimé: 1800-2000 (niveau club/intermédiaire avancé)
-🆕 AVEC SYSTÈME DE VÉRIFICATION PREMIUM CORRIGÉ + DATE D'EXPIRATION
+🔥 VERSION CORRIGÉE - PROBLÈME PREMIUM RÉSOLU
 """
 import chess
 import random
@@ -344,7 +344,7 @@ def check_user_premium_access(profile):
 @csrf_exempt
 def get_ai_move(request):
     """
-    🆕 Endpoint API avec VÉRIFICATION PREMIUM CORRIGÉE + DATE D'EXPIRATION
+    🔥 Endpoint API avec VÉRIFICATION PREMIUM CORRIGÉE
     
     POST /api/game/ai-move/
     Body: {
@@ -361,7 +361,7 @@ def get_ai_move(request):
         "moves_count": 2
     }
     
-    🔒 RESTRICTION CORRIGÉE:
+    🔒 RESTRICTION:
     - FREE: Niveaux 1-2 (Débutant et Facile) ✅
     - PREMIUM/STUDENT (avec date valide ou None): Tous les niveaux (1-5)
     """
@@ -393,7 +393,7 @@ def get_ai_move(request):
         if player_color not in ['white', 'black']:
             player_color = 'white'
 
-        # 🔒 VÉRIFICATION PREMIUM CORRIGÉE AVEC DATE
+        # 🔒 VÉRIFICATION PREMIUM CORRIGÉE
         print(f"\n{'='*60}")
         print(f"🔐 VÉRIFICATION ACCÈS PREMIUM")
         print(f"{'='*60}")
@@ -412,18 +412,20 @@ def get_ai_move(request):
             print(f"✅ Profil trouvé - Abonnement: {profile.subscription_type}")
             print(f"📅 Date expiration: {profile.subscription_expires or 'Illimité'}")
         
-        # 🔥 UTILISER LA NOUVELLE FONCTION DE VÉRIFICATION
+        # 🔥 VÉRIFICATION PREMIUM AVEC LA FONCTION DÉDIÉE
         is_premium = check_user_premium_access(profile)
         
         print(f"💎 Statut Premium: {'OUI' if is_premium else 'NON'}")
         
-        # 🔥 VÉRIFICATION: Niveaux 1-2 gratuits, 3-5 premium
-        # 🔥 UTILISER LA MÉTHODE DU MODÈLE
-        if not profile.can_access_ai_level(skill_level):
+        # 🔥 LOGIQUE SIMPLIFIÉE ET CLAIRE
+        # Niveaux 1-2 = GRATUIT pour tous
+        # Niveaux 3-4-5 = PREMIUM/STUDENT uniquement
+        if skill_level >= 3 and not is_premium:
             level_names = {1: 'Débutant', 2: 'Facile', 3: 'Moyen', 4: 'Difficile', 5: 'Expert'}
             level_name = level_names.get(skill_level, 'Inconnu')
             
             print(f"🚫 ACCÈS REFUSÉ - Niveau {skill_level} ({level_name}) réservé aux abonnés")
+            print(f"{'='*60}\n")
             
             return JsonResponse({
                 'error': f'Niveau {level_name} réservé aux abonnés Premium/Student',
