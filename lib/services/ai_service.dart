@@ -28,15 +28,16 @@ class AIService {
     String fenPosition, {
     int depth = 15,
     int skillLevel = 5,
-    String playerColor = 'white', // ✅ NOUVEAU paramètre
-    required String username, // 🆕 AJOUTEZ CETTE LIGNE
+    String playerColor = 'white',
+    required String username, // ✅ USERNAME REQUIS
   }) async {
     try {
       print('\n🤖 ========================================');
       print('🤖 [IA] Demande coups Alpha-Beta');
       print('🤖 ========================================');
       print('📊 Niveau: $skillLevel (${getLevelName(skillLevel)})');
-      print('🎮 Joueur: $playerColor'); // ✅ NOUVEAU log
+      print('🎮 Joueur: $playerColor');
+      print('👤 Username: $username'); // ✅ LOG DU USERNAME
       print('🌐 Backend: $_baseUrl');
 
       final url = Uri.parse('$_baseUrl/api/game/ai-move/');
@@ -55,8 +56,8 @@ class AIService {
         body: jsonEncode({
           'fen': fenPosition,
           'skill_level': skillLevel,
-          'player_color': playerColor, // ✅ NOUVEAU
-          'username': username, // 🆕 AJOUTEZ CETTE LIGNE
+          'player_color': playerColor,
+          'username': username, // ✅ USERNAME TRANSMIS
         }),
       )
           .timeout(
@@ -74,6 +75,10 @@ class AIService {
         print('🔒 Accès refusé: ${data['error']}');
         print(
             '💳 Upgrade requis - Abonnement actuel: ${data['current_subscription']}');
+
+        // ✅ NOUVEAU: Afficher plus d'informations pour debug
+        print('👤 Username vérifié: ${data['username'] ?? 'non fourni'}');
+        print('🎯 Niveau demandé: $skillLevel');
 
         // Retourner null avec info qu'upgrade est requis
         return null;
@@ -122,21 +127,6 @@ class AIService {
       print('🤖 ========================================\n');
       return null;
     }
-  }
-
-  /// Ancienne méthode pour compatibilité (retourne seulement le 1er coup)
-  @Deprecated('Utilisez getBestMoves() pour obtenir tous les coups')
-  static Future<String?> getBestMove(
-    String fenPosition, {
-    int depth = 15,
-    int skillLevel = 5,
-  }) async {
-    final response = await getBestMoves(
-      fenPosition,
-      skillLevel: skillLevel,
-      username: 'guest',
-    );
-    return response?.moves.isNotEmpty == true ? response!.moves.first : null;
   }
 
   static Future<bool> checkBackendHealth() async {

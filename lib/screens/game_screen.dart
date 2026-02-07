@@ -1000,7 +1000,7 @@ class _GameScreenState extends State<GameScreen> {
         _game.fen,
         skillLevel: _aiLevel,
         playerColor: widget.color,
-        username: _currentUsername ?? widget.username,
+        username: widget.username,
       );
 
       if (!mounted) return;
@@ -1418,7 +1418,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   // ===========================================================
-  // 🔥 MÉTHODE _buildPlayerInfo CORRIGÉE - FIX OVERFLOW DÉFINITIF
+  // 🔥 MÉTHODE _buildPlayerInfo CORRIGÉE - AVEC GLASSMORPHISME
   // ===========================================================
   Widget _buildPlayerInfo({
     required String name,
@@ -1451,28 +1451,43 @@ class _GameScreenState extends State<GameScreen> {
     final isWaiting = displayName == 'En attente...';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      color: Colors.black.withOpacity(0.3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        // ✅ GLASSMORPHISME au lieu de couleur opaque
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withOpacity(0.1),
+            Colors.white.withOpacity(0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ✅ PREMIÈRE LIGNE: Avatar + Nom + Timer
+          // ✅ PREMIÈRE LIGNE: Avatar + Nom + Timer (COMPACTE)
           Row(
             children: [
-              // Avatar
+              // Avatar (plus petit en portrait)
               if (avatarInitials != null || fullAvatarUrl != null)
                 Padding(
-                  padding: const EdgeInsets.only(right: 10),
+                  padding: const EdgeInsets.only(right: 6),
                   child: CircleAvatar(
-                    radius: 18,
+                    radius: 14,
                     backgroundColor: _parseColor(avatarColor ?? '#6A11CB'),
                     child: fullAvatarUrl != null
                         ? ClipOval(
                             child: Image.network(
                               fullAvatarUrl,
                               fit: BoxFit.cover,
-                              width: 36,
-                              height: 36,
+                              width: 28,
+                              height: 28,
                               errorBuilder: (context, error, stackTrace) {
                                 return Container(
                                   color: _parseColor(avatarColor ?? '#6A11CB'),
@@ -1481,7 +1496,7 @@ class _GameScreenState extends State<GameScreen> {
                                       avatarInitials ?? '?',
                                       style: const TextStyle(
                                         color: Colors.white,
-                                        fontSize: 12,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -1499,7 +1514,7 @@ class _GameScreenState extends State<GameScreen> {
                                                 .cumulativeBytesLoaded /
                                             loadingProgress.expectedTotalBytes!
                                         : null,
-                                    strokeWidth: 2,
+                                    strokeWidth: 1.5,
                                     valueColor:
                                         const AlwaysStoppedAnimation<Color>(
                                             Colors.white),
@@ -1512,14 +1527,14 @@ class _GameScreenState extends State<GameScreen> {
                             avatarInitials ?? '?',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                   ),
                 ),
 
-              // Nom et couleur
+              // Nom et couleur (flexible pour s'adapter)
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1529,7 +1544,7 @@ class _GameScreenState extends State<GameScreen> {
                       displayName,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 14,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         fontStyle:
                             isWaiting ? FontStyle.italic : FontStyle.normal,
@@ -1541,28 +1556,28 @@ class _GameScreenState extends State<GameScreen> {
                       colorLabel,
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.7),
-                        fontSize: 11,
+                        fontSize: 9,
                       ),
                     ),
                   ],
                 ),
               ),
 
-              // Timer
+              // Timer (plus compact)
               if (widget.timePerPlayerMinutes != null)
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                   decoration: BoxDecoration(
                     color: isActive && _bothPlayersConnected
                         ? Colors.amber.withOpacity(0.3)
                         : Colors.white.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: isActive && _bothPlayersConnected
                           ? Colors.amber
                           : Colors.white38,
-                      width: 2,
+                      width: 1.5,
                     ),
                   ),
                   child: Row(
@@ -1572,15 +1587,15 @@ class _GameScreenState extends State<GameScreen> {
                         _bothPlayersConnected ? Icons.timer : Icons.timer_off,
                         color: _getTimerColor(
                             timeSeconds, isActive && _bothPlayersConnected),
-                        size: 14,
+                        size: 12,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 3),
                       Text(
                         _formatTime(timeSeconds),
                         style: TextStyle(
                           color: _getTimerColor(
                               timeSeconds, isActive && _bothPlayersConnected),
-                          fontSize: 14,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
                         ),
@@ -1591,74 +1606,87 @@ class _GameScreenState extends State<GameScreen> {
             ],
           ),
 
-          // ✅ DEUXIÈME LIGNE: Dropdown IA (seulement si vs IA)
+          // ✅ DEUXIÈME LIGNE: Dropdown IA (VERSION ULTRA-COMPACTE)
           if (showAILevel && widget.vsAI)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: 4),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.purple.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.purple, width: 1.5),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.purple, width: 1),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
                       Icons.psychology,
                       color: Colors.purpleAccent,
-                      size: 16,
+                      size: 14,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     const Text(
-                      'Niveau:',
+                      'Niv:',
                       style: TextStyle(
                         color: Colors.white70,
-                        fontSize: 12,
+                        fontSize: 10,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     Expanded(
                       child: DropdownButton<int>(
                         value: _aiLevel,
                         dropdownColor: Colors.deepPurple[700],
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
                         underline: const SizedBox(),
                         iconEnabledColor: Colors.white,
-                        iconSize: 18,
+                        iconSize: 16,
                         isDense: true,
                         isExpanded: true,
                         items: [
                           const DropdownMenuItem(
                             value: 1,
-                            child: Text('🟢 Débutant'),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('🟢 Débutant'),
+                            ),
                           ),
                           const DropdownMenuItem(
                             value: 2,
-                            child: Text('🔵 Facile'),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('🔵 Facile'),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: 3,
                             enabled: _isPremium,
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  '🟡 Moyen',
-                                  style: TextStyle(
-                                    color:
-                                        _isPremium ? Colors.white : Colors.grey,
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      '🟡 Moyen',
+                                      style: TextStyle(
+                                        color: _isPremium
+                                            ? Colors.white
+                                            : Colors.grey,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 if (!_isPremium) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 4),
                                   const Icon(Icons.lock,
-                                      size: 14, color: Colors.grey),
+                                      size: 12, color: Colors.grey),
                                 ],
                               ],
                             ),
@@ -1667,18 +1695,25 @@ class _GameScreenState extends State<GameScreen> {
                             value: 4,
                             enabled: _isPremium,
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  '🟠 Difficile',
-                                  style: TextStyle(
-                                    color:
-                                        _isPremium ? Colors.white : Colors.grey,
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      '🟠 Difficile',
+                                      style: TextStyle(
+                                        color: _isPremium
+                                            ? Colors.white
+                                            : Colors.grey,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 if (!_isPremium) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 4),
                                   const Icon(Icons.lock,
-                                      size: 14, color: Colors.grey),
+                                      size: 12, color: Colors.grey),
                                 ],
                               ],
                             ),
@@ -1687,18 +1722,25 @@ class _GameScreenState extends State<GameScreen> {
                             value: 5,
                             enabled: _isPremium,
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  '🔴 Expert',
-                                  style: TextStyle(
-                                    color:
-                                        _isPremium ? Colors.white : Colors.grey,
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      '🔴 Expert',
+                                      style: TextStyle(
+                                        color: _isPremium
+                                            ? Colors.white
+                                            : Colors.grey,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 if (!_isPremium) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 4),
                                   const Icon(Icons.lock,
-                                      size: 14, color: Colors.grey),
+                                      size: 12, color: Colors.grey),
                                 ],
                               ],
                             ),
@@ -1740,6 +1782,7 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     return Scaffold(
+      backgroundColor: const Color(0xFF1a1a2e),
       appBar: AppBar(
         leading: widget.isOnline
             ? Icon(
@@ -1860,7 +1903,11 @@ class _GameScreenState extends State<GameScreen> {
             image: AssetImage('assets/images/game_background.png'),
             fit: BoxFit.cover,
             opacity: 0.5,
+            onError: (exception, stackTrace) {
+              print('Erreur chargement background: $exception');
+            },
           ),
+          color: const Color(0xFF1a1a2e),
         ),
         child: SafeArea(
           child: LayoutBuilder(
@@ -1868,13 +1915,18 @@ class _GameScreenState extends State<GameScreen> {
               final isLandscape = constraints.maxWidth > constraints.maxHeight;
 
               if (isLandscape) {
+                // 🔥 MODE PAYSAGE (HORIZONTAL) - Avec glassmorphisme visible
                 return Row(
                   children: [
-                    Expanded(
-                      flex: 1,
+                    // COLONNE DE GAUCHE: Infos joueurs + boutons (15%)
+                    Container(
+                      width: constraints.maxWidth * 0.15,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 6),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          // Adversaire
                           _buildPlayerInfo(
                             name: widget.opponentName ?? 'En attente...',
                             colorLabel:
@@ -1889,6 +1941,76 @@ class _GameScreenState extends State<GameScreen> {
                             avatarUrl: _opponentAvatarUrl,
                             isOpponent: true,
                           ),
+
+                          const Spacer(),
+
+                          // Boutons d'action
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              // ✅ GLASSMORPHISME
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Colors.white.withOpacity(0.1),
+                                  Colors.white.withOpacity(0.05),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 36,
+                                  child: ElevatedButton.icon(
+                                    onPressed: _isAITurn ? null : _undoMove,
+                                    icon: const Icon(Icons.undo, size: 14),
+                                    label: const Text('Annuler',
+                                        style: TextStyle(fontSize: 11)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.blueGrey,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 36,
+                                  child: ElevatedButton.icon(
+                                    onPressed: _isAITurn ? null : _resetGame,
+                                    icon: const Icon(Icons.refresh, size: 14),
+                                    label: const Text('Nouvelle',
+                                        style: TextStyle(fontSize: 11)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.deepOrange,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const Spacer(),
+
+                          // Joueur actuel
                           _buildPlayerInfo(
                             name: widget.username,
                             colorLabel:
@@ -1902,62 +2024,30 @@ class _GameScreenState extends State<GameScreen> {
                             avatarUrl: _currentUserAvatarUrl,
                             isOpponent: false,
                           ),
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            color: Colors.black.withOpacity(0.3),
-                            child: Column(
-                              children: [
-                                ElevatedButton.icon(
-                                  onPressed: _isAITurn ? null : _undoMove,
-                                  icon: const Icon(Icons.undo, size: 16),
-                                  label: const Text('Annuler',
-                                      style: TextStyle(fontSize: 11)),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.blueGrey,
-                                    foregroundColor: Colors.white,
-                                    minimumSize:
-                                        const Size(double.infinity, 32),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                ElevatedButton.icon(
-                                  onPressed: _isAITurn ? null : _resetGame,
-                                  icon: const Icon(Icons.refresh, size: 16),
-                                  label: const Text('Nouvelle',
-                                      style: TextStyle(fontSize: 11)),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.deepOrange,
-                                    foregroundColor: Colors.white,
-                                    minimumSize:
-                                        const Size(double.infinity, 32),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
                     ),
+
+                    // 🔥 ÉCHIQUIER (85% - le background est visible)
                     Expanded(
-                      flex: 6,
                       child: Stack(
                         children: [
                           Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final size = constraints.maxHeight * 1.00;
+                            child: LayoutBuilder(
+                              builder: (context, innerConstraints) {
+                                final maxSize = innerConstraints.maxWidth >
+                                        innerConstraints.maxHeight
+                                    ? innerConstraints.maxHeight * 0.98
+                                    : innerConstraints.maxWidth * 0.98;
 
-                                  return CustomChessBoard(
-                                    game: _game,
-                                    onMove: _onMove,
-                                    disabled: isBoardDisabled,
-                                    size: size,
-                                    flipped: widget.color == 'black',
-                                  );
-                                },
-                              ),
+                                return CustomChessBoard(
+                                  game: _game,
+                                  onMove: _onMove,
+                                  disabled: isBoardDisabled,
+                                  size: maxSize,
+                                  flipped: widget.color == 'black',
+                                );
+                              },
                             ),
                           ),
                           if (_isChatVisible && widget.isOnline)
@@ -1965,7 +2055,7 @@ class _GameScreenState extends State<GameScreen> {
                               right: 0,
                               top: 0,
                               bottom: 0,
-                              width: constraints.maxWidth * 0.3,
+                              width: 280,
                               child: ChatWidget(
                                 currentPlayerId: widget.playerId,
                                 messages: _chatMessages,
@@ -1979,8 +2069,10 @@ class _GameScreenState extends State<GameScreen> {
                   ],
                 );
               } else {
+                // 🔥 MODE PORTRAIT (VERTICAL) - Avec glassmorphisme visible
                 return Column(
                   children: [
+                    // Info adversaire
                     _buildPlayerInfo(
                       name: widget.opponentName ?? 'En attente...',
                       colorLabel: widget.color == 'white' ? 'Noirs' : 'Blancs',
@@ -1994,6 +2086,8 @@ class _GameScreenState extends State<GameScreen> {
                       avatarUrl: _opponentAvatarUrl,
                       isOpponent: true,
                     ),
+
+                    // 🔥 Échiquier + Chat (le background est visible)
                     Expanded(
                       child: Stack(
                         children: [
@@ -2035,6 +2129,8 @@ class _GameScreenState extends State<GameScreen> {
                         ],
                       ),
                     ),
+
+                    // Info joueur actuel
                     _buildPlayerInfo(
                       name: widget.username,
                       colorLabel: widget.color == 'white' ? 'Blancs' : 'Noirs',
@@ -2047,40 +2143,62 @@ class _GameScreenState extends State<GameScreen> {
                       avatarUrl: _currentUserAvatarUrl,
                       isOpponent: false,
                     ),
+
+                    // 🔥 Barre de boutons avec glassmorphisme
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
-                      color: Colors.black.withOpacity(0.3),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: _isAITurn ? null : _undoMove,
-                            icon: const Icon(Icons.undo, size: 18),
-                            label: const Text('Annuler',
-                                style: TextStyle(fontSize: 12)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blueGrey,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              minimumSize: const Size(0, 36),
-                            ),
+                      decoration: BoxDecoration(
+                        // ✅ GLASSMORPHISME
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white.withOpacity(0.1),
+                            Colors.white.withOpacity(0.05),
+                          ],
+                        ),
+                        border: Border(
+                          top: BorderSide(
+                            color: Colors.white.withOpacity(0.2),
+                            width: 1,
                           ),
-                          ElevatedButton.icon(
-                            onPressed: _isAITurn ? null : _resetGame,
-                            icon: const Icon(Icons.refresh, size: 18),
-                            label: const Text('Nouvelle',
-                                style: TextStyle(fontSize: 12)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.deepOrange,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              minimumSize: const Size(0, 36),
+                        ),
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: _isAITurn ? null : _undoMove,
+                              icon: const Icon(Icons.undo, size: 18),
+                              label: const Text('Annuler',
+                                  style: TextStyle(fontSize: 12)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blueGrey,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                minimumSize: const Size(0, 36),
+                              ),
                             ),
-                          ),
-                        ],
+                            ElevatedButton.icon(
+                              onPressed: _isAITurn ? null : _resetGame,
+                              icon: const Icon(Icons.refresh, size: 18),
+                              label: const Text('Nouvelle',
+                                  style: TextStyle(fontSize: 12)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.deepOrange,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                minimumSize: const Size(0, 36),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

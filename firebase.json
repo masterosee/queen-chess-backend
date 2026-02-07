@@ -6,9 +6,37 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "headers": [
+      {
+        "source": "**/*.@(pdf)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/pdf"
+          },
+          {
+            "key": "Content-Disposition",
+            "value": "inline"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(jpg|jpeg|gif|png|svg|webp)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      }
+    ],
     "rewrites": [
       {
-        "source": "!{/assets/**,/**/*.js,/**/*.json,/**/*.png,/**/*.jpg,/**/*.ico,/**/*.css,/**/*.pdf}",
+        "source": "!**/*.@(pdf|jpg|jpeg|png|gif|svg|webp|js|css|ico|json|woff|woff2|ttf)",
         "destination": "/index.html"
       }
     ]

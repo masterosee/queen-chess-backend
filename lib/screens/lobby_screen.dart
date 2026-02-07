@@ -7,11 +7,13 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:math' as math;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/game_service.dart';
 import '../services/premium_service.dart';
 import '../widgets/premium_request_dialog.dart';
 import 'game_screen.dart';
+import 'login_screen.dart';
 
 // Import conditionnel pour le web
 import 'dart:html' as html show window;
@@ -41,6 +43,7 @@ class _LobbyScreenState extends State<LobbyScreen>
   bool _hoverCreate = false;
   bool _hoverJoin = false;
   bool _hoverManual = false;
+  bool _hoverPremium = false;
 
   // Controllers d'animation
   late AnimationController _pulseController;
@@ -75,6 +78,56 @@ class _LobbyScreenState extends State<LobbyScreen>
     _pulseController.dispose();
     _rotateController.dispose();
     super.dispose();
+  }
+
+  // Retour au login avec confirmation
+  void _returnToLogin() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.black.withOpacity(0.85),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            const Icon(Icons.logout, color: Color(0xFFFFD700)),
+            const SizedBox(width: 10),
+            const Text(
+              'Retour au login',
+              style: TextStyle(color: Colors.white),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Voulez-vous vraiment retourner à l\'écran de connexion ?',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'Annuler',
+              style: TextStyle(color: Color(0xFF00CED1)),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const LoginScreen(),
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFFD700),
+              foregroundColor: Colors.black,
+            ),
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Charger le statut d'abonnement
@@ -242,7 +295,8 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
 
     final timeMinutes = await _showTimerSelectionDialog();
-    if (timeMinutes == null && !mounted) return;
+    // ✅ CORRECTION : Utiliser OR (||) au lieu de AND (&&)
+    if (timeMinutes == null || !mounted) return;
 
     setState(() => _isLoading = true);
     try {
@@ -272,7 +326,9 @@ class _LobbyScreenState extends State<LobbyScreen>
       if (!mounted) return;
       _showErrorDialog('Erreur: $e');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -392,6 +448,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
 
     final selectedTime = await _showTimerSelectionDialog();
+    // ✅ CORRECTION : Utiliser OR (||) au lieu de AND (&&)
     if (selectedTime == null || !mounted) return;
 
     final parsedId = int.tryParse(gameId);
@@ -423,7 +480,9 @@ class _LobbyScreenState extends State<LobbyScreen>
       if (!mounted) return;
       _showErrorDialog('Impossible de rejoindre la partie :\n$e');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -435,15 +494,14 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
 
     final selectedLevel = await _showAILevelSelectionDialog();
-    if (selectedLevel == null) return;
+    if (selectedLevel == null || !mounted) return;
 
     final selectedColor = await _showColorSelectionDialog();
-    if (selectedColor == null) return;
+    if (selectedColor == null || !mounted) return;
 
     final timeMinutes = await _showTimerSelectionDialog();
     if (!mounted) return;
 
-    // 🎯 CORRECTION DU BUG : Obtenir le nom du niveau pour l'affichage
     final levelName = _getAILevelName(selectedLevel);
 
     final gameId = DateTime.now().millisecondsSinceEpoch;
@@ -457,15 +515,14 @@ class _LobbyScreenState extends State<LobbyScreen>
           color: selectedColor,
           isOnline: false,
           vsAI: true,
-          aiLevel: selectedLevel, // ✅ FIX: Passer le niveau IA
-          opponentName: 'IA $levelName', // ✅ FIX: Nom correct avec niveau
+          aiLevel: selectedLevel,
+          opponentName: 'IA $levelName',
           timePerPlayerMinutes: timeMinutes,
         ),
       ),
     );
   }
 
-  /// 🎯 NOUVELLE FONCTION : Obtenir le nom du niveau IA
   String _getAILevelName(int level) {
     switch (level) {
       case 1:
@@ -764,33 +821,52 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Ouvrir le manuel PDF
   Future<void> _openManual() async {
-    try {
-      if (kIsWeb) {
-        html.window.open('assets/documents/Guides_des_Echecs.pdf', '_blank');
-      } else {
-        if (Platform.isAndroid) {
-          final status = await Permission.storage.request();
-          if (!status.isGranted) {
-            _showErrorDialog('Permission de stockage refusée');
-            return;
-          }
+    final pdfUrl =
+        'https://chessmeta-ossinyb.web.app/assets/assets/documents/Guides_des_Echecs.pdf';
+
+    if (kIsWeb) {
+      try {
+        html.window.open(pdfUrl, '_blank');
+        print('✅ PDF ouvert dans un nouvel onglet');
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('📖 Guide ouvert dans un nouvel onglet'),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 2),
+            ),
+          );
         }
-
-        final byteData =
-            await rootBundle.load('assets/documents/Guides_des_Echecs.pdf');
-        final tempDir = await getTemporaryDirectory();
-        final tempPath = '${tempDir.path}/Guides_des_Echecs.pdf';
-        final file = File(tempPath);
-        await file.writeAsBytes(byteData.buffer.asUint8List());
-
-        final result = await OpenFile.open(tempPath);
-
-        if (result.type != ResultType.done) {
-          _showErrorDialog('Impossible d\'ouvrir le PDF');
+      } catch (e) {
+        print('❌ Erreur ouverture PDF Web: $e');
+        if (mounted) {
+          _showErrorDialog('Erreur lors de l\'ouverture du PDF: $e');
         }
       }
-    } catch (e) {
-      _showErrorDialog('Erreur: $e');
+    } else {
+      final uri = Uri.parse(pdfUrl);
+
+      try {
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(
+            uri,
+            mode: LaunchMode.externalApplication,
+          );
+          print('✅ PDF ouvert avec url_launcher');
+        } else {
+          print('❌ Impossible d\'ouvrir le PDF');
+          if (mounted) {
+            _showErrorDialog(
+                'Impossible d\'ouvrir le PDF. Vérifiez que vous avez un lecteur PDF installé.');
+          }
+        }
+      } catch (e) {
+        print('❌ Erreur ouverture PDF Mobile: $e');
+        if (mounted) {
+          _showErrorDialog('Erreur lors de l\'ouverture du PDF: $e');
+        }
+      }
     }
   }
 
@@ -1064,18 +1140,18 @@ class _LobbyScreenState extends State<LobbyScreen>
   /// Widget pour un nom de dédicace
   Widget _buildDedicationName(String name) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Text(
         name,
         style: const TextStyle(
-          color: Color(0xFF39FF14), // Vert phosphorescent
-          fontSize: 8,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 0.5,
+          color: Color(0xFF39FF14),
+          fontSize: 9,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
           shadows: [
             Shadow(
               color: Color(0xFF39FF14),
-              blurRadius: 4,
+              blurRadius: 6,
             ),
           ],
         ),
@@ -1102,6 +1178,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       onExit: (_) => onHover(false),
       child: GestureDetector(
         onTap: isAccessible ? onTap : null,
+        behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
@@ -1110,7 +1187,6 @@ class _LobbyScreenState extends State<LobbyScreen>
             ..rotateZ(isHovered ? 0.01 : 0),
           child: Stack(
             children: [
-              // Forme hexagonale avec glassmorphisme
               ClipPath(
                 clipper: HexagonClipper(),
                 child: Container(
@@ -1121,12 +1197,12 @@ class _LobbyScreenState extends State<LobbyScreen>
                       end: Alignment.bottomRight,
                       colors: isAccessible
                           ? [
-                              Colors.white.withOpacity(0.1),
                               Colors.white.withOpacity(0.05),
+                              Colors.white.withOpacity(0.02),
                             ]
                           : [
-                              Colors.grey.withOpacity(0.1),
                               Colors.grey.withOpacity(0.05),
+                              Colors.grey.withOpacity(0.02),
                             ],
                     ),
                     border: Border.all(
@@ -1144,8 +1220,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                   ),
                 ),
               ),
-
-              // Contenu
               ClipPath(
                 clipper: HexagonClipper(),
                 child: Container(
@@ -1155,7 +1229,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Icône avec effet de glow
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -1183,8 +1256,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                         ),
                       ),
                       const SizedBox(height: 12),
-
-                      // Titre
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -1222,8 +1293,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                         ],
                       ),
                       const SizedBox(height: 4),
-
-                      // Sous-titre
                       Text(
                         subtitle,
                         style: TextStyle(
@@ -1250,308 +1319,483 @@ class _LobbyScreenState extends State<LobbyScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Row(
-          children: [
-            // Logo au lieu du texte "Lobby"
-            Image.asset(
-              'assets/images/logo.png',
-              height: 40,
-              errorBuilder: (context, error, stackTrace) {
-                return const Icon(Icons.emoji_events,
-                    color: Color(0xFFFFD700), size: 40);
+      backgroundColor: const Color(0xFF1a1a2e),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: const Color(0xFF1a1a2e), // ✅ FIX ZONE GRISE
+        child: Container(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/images/backgroundyl.png'),
+              fit: BoxFit.cover,
+              onError: (exception, stackTrace) {
+                print('Erreur chargement background: $exception');
               },
             ),
-            const SizedBox(width: 8),
-          ],
-        ),
-        actions: [
-          _buildPremiumStatusWidget(),
-          const SizedBox(width: 16),
-        ],
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/backgroundyl.png'),
-            fit: BoxFit.cover,
           ),
-        ),
-        child: Container(
-          // Overlay sombre pour améliorer la lisibilité
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.5),
-                Colors.black.withOpacity(0.7),
-                Colors.black.withOpacity(0.6),
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  // En-tête avec nom d'utilisateur - Glassmorphisme
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white.withOpacity(0.1),
-                          Colors.white.withOpacity(0.05),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: const Color(0xFFFFD700).withOpacity(0.3),
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Row(
-                          children: [
-                            ScaleTransition(
-                              scale: _pulseAnimation,
-                              child: CircleAvatar(
-                                backgroundColor:
-                                    const Color(0xFFFFD700).withOpacity(0.3),
-                                child: Text(
-                                  _username.isNotEmpty
-                                      ? _username[0].toUpperCase()
-                                      : 'J',
-                                  style: const TextStyle(
-                                    color: Color(0xFFFFD700),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Bienvenue, $_username',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  if (_subscriptionStatus != null)
-                                    Text(
-                                      _subscriptionStatus!.isPremium
-                                          ? '💎 Accès Premium'
-                                          : '⭐ Version Gratuite',
-                                      style: TextStyle(
-                                        color: _subscriptionStatus!.isPremium
-                                            ? const Color(0xFFFFD700)
-                                            : const Color(0xFF00CED1),
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+          child: Stack(
+            children: [
+              // Gradient Overlay
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.5),
+                      Colors.black.withOpacity(0.7),
+                      Colors.black.withOpacity(0.6),
+                    ],
                   ),
-                  const SizedBox(height: 16),
+                ),
+              ),
 
-                  // Signature "Créé par Ossiny Bernard"
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF00CED1).withOpacity(0.2),
-                          const Color(0xFF9c88ff).withOpacity(0.2),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: const Color(0xFF00CED1).withOpacity(0.3),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.code,
-                          color: Color(0xFF00CED1),
-                          size: 16,
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Créé par Ossiny Bernard',
-                          style: TextStyle(
-                            color: Color(0xFF00CED1),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Options de jeu en grille hexagonale
-                  Expanded(
-                    child: Center(
-                      child: SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 20,
-                          runSpacing: 20,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 160,
-                              child: _buildHexagonButton(
-                                title: 'Jouer vs IA',
-                                subtitle: 'Entraînez-vous',
-                                icon: Icons.psychology,
-                                color: const Color(0xFF00CED1),
-                                onTap: _createAIGame,
-                                isHovered: _hoverIA,
-                                onHover: (hover) =>
-                                    setState(() => _hoverIA = hover),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 160,
-                              child: _buildHexagonButton(
-                                title: 'Créer partie',
-                                subtitle: 'En ligne',
-                                icon: Icons.add_circle,
-                                color: const Color(0xFFFFD700),
-                                onTap: _createOnlineGame,
-                                isHovered: _hoverCreate,
-                                onHover: (hover) =>
-                                    setState(() => _hoverCreate = hover),
-                                isPremiumFeature:
-                                    _subscriptionStatus?.isFree ?? true,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 160,
-                              child: _buildHexagonButton(
-                                title: 'Rejoindre',
-                                subtitle: 'Avec ID',
-                                icon: Icons.login,
-                                color: const Color(0xFF9c88ff),
-                                onTap: _joinGameDialog,
-                                isHovered: _hoverJoin,
-                                onHover: (hover) =>
-                                    setState(() => _hoverJoin = hover),
-                                isPremiumFeature:
-                                    _subscriptionStatus?.isFree ?? true,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 160,
-                              child: _buildHexagonButton(
-                                title: 'Guide PDF',
-                                subtitle: 'Règles & stratégies',
-                                icon: Icons.book,
-                                color: const Color(0xFF32cd32),
-                                onTap: _openManual,
-                                isHovered: _hoverManual,
-                                onHover: (hover) =>
-                                    setState(() => _hoverManual = hover),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Footer avec chargement
-                  if (_isLoading)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          ScaleTransition(
-                            scale: _pulseAnimation,
-                            child: const CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Color(0xFFFFD700)),
+              // AppBar avec logo cliquable
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: AppBar(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  title: Row(
+                    children: [
+                      InkWell(
+                        onTap: _returnToLogin,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: const Color(0xFFFFD700).withOpacity(0.3),
+                              width: 2,
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Connexion en cours...',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          // Dédicaces en vert phosphorescent
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _buildDedicationName('Claude'),
-                              _buildDedicationName('Oliver'),
-                              _buildDedicationName('Lily'),
-                              _buildDedicationName('Yami'),
-                              _buildDedicationName('Sylvie'),
-                              _buildDedicationName('Lori-Anne'),
+                              Image.asset(
+                                'assets/images/logo.png',
+                                height: 40,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return const Icon(Icons.emoji_events,
+                                      color: Color(0xFFFFD700), size: 40);
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.home,
+                                color: Color(0xFFFFD700),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
                             ],
                           ),
-                          const SizedBox(width: 16),
-                          // Logo et nom
-                          Image.asset(
-                            'assets/images/logo.png',
-                            height: 30,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
-                                Icons.emoji_events,
-                                color: Colors.white54,
-                                size: 30,
-                              );
-                            },
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    _buildPremiumStatusWidget(),
+                    const SizedBox(width: 16),
+                  ],
+                ),
+              ),
+
+              // Content
+              Positioned.fill(
+                top: kToolbarHeight + MediaQuery.of(context).padding.top,
+                child: SafeArea(
+                  top: false,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isLandscape =
+                          constraints.maxWidth > constraints.maxHeight;
+
+                      return SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'QueenChessMeta ${DateTime.now().year}',
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.5),
-                              fontSize: 12,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isLandscape ? 16 : 20,
+                              vertical: isLandscape ? 8 : 12,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Top Content
+                                Column(
+                                  children: [
+                                    // Header utilisateur
+                                    Container(
+                                      padding:
+                                          EdgeInsets.all(isLandscape ? 12 : 16),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.white.withOpacity(0.1),
+                                            Colors.white.withOpacity(0.05),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFD700)
+                                              .withOpacity(0.3),
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: BackdropFilter(
+                                          filter: ImageFilter.blur(
+                                              sigmaX: 10, sigmaY: 10),
+                                          child: Row(
+                                            children: [
+                                              ScaleTransition(
+                                                scale: _pulseAnimation,
+                                                child: CircleAvatar(
+                                                  radius: isLandscape ? 18 : 20,
+                                                  backgroundColor:
+                                                      const Color(0xFFFFD700)
+                                                          .withOpacity(0.3),
+                                                  child: Text(
+                                                    _username.isNotEmpty
+                                                        ? _username[0]
+                                                            .toUpperCase()
+                                                        : 'J',
+                                                    style: TextStyle(
+                                                      color: const Color(
+                                                          0xFFFFD700),
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize:
+                                                          isLandscape ? 14 : 18,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      'Bienvenue, $_username',
+                                                      style: TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: isLandscape
+                                                            ? 14
+                                                            : 16,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                    if (_subscriptionStatus !=
+                                                        null)
+                                                      Text(
+                                                        _subscriptionStatus!
+                                                                .isPremium
+                                                            ? '💎 Accès Premium'
+                                                            : '⭐ Version Gratuite',
+                                                        style: TextStyle(
+                                                          color: _subscriptionStatus!
+                                                                  .isPremium
+                                                              ? const Color(
+                                                                  0xFFFFD700)
+                                                              : const Color(
+                                                                  0xFF00CED1),
+                                                          fontSize: isLandscape
+                                                              ? 10
+                                                              : 12,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: isLandscape ? 10 : 16),
+
+                                    // Créateur
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: isLandscape ? 10 : 12,
+                                        vertical: isLandscape ? 6 : 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            const Color(0xFF00CED1)
+                                                .withOpacity(0.2),
+                                            const Color(0xFF9c88ff)
+                                                .withOpacity(0.2),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: const Color(0xFF00CED1)
+                                              .withOpacity(0.3),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.code,
+                                            color: const Color(0xFF00CED1),
+                                            size: isLandscape ? 14 : 16,
+                                          ),
+                                          SizedBox(width: isLandscape ? 6 : 8),
+                                          Text(
+                                            'Créé par Ossiny Bernard',
+                                            style: TextStyle(
+                                              color: const Color(0xFF00CED1),
+                                              fontSize: isLandscape ? 10 : 12,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: isLandscape ? 12 : 20),
+
+                                    // Grille de boutons hexagonaux
+                                    Wrap(
+                                      spacing: isLandscape ? 12 : 20,
+                                      runSpacing: isLandscape ? 12 : 20,
+                                      alignment: WrapAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                          width: isLandscape ? 140 : 160,
+                                          child: _buildHexagonButton(
+                                            title: 'Jouer vs IA',
+                                            subtitle: 'Entraînez-vous',
+                                            icon: Icons.psychology,
+                                            color: const Color(0xFF00CED1),
+                                            onTap: _createAIGame,
+                                            isHovered: _hoverIA,
+                                            onHover: (hover) => setState(
+                                                () => _hoverIA = hover),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: isLandscape ? 140 : 160,
+                                          child: _buildHexagonButton(
+                                            title: 'Créer partie',
+                                            subtitle: 'En ligne',
+                                            icon: Icons.add_circle,
+                                            color: const Color(0xFFFFD700),
+                                            onTap: _createOnlineGame,
+                                            isHovered: _hoverCreate,
+                                            onHover: (hover) => setState(
+                                                () => _hoverCreate = hover),
+                                            isPremiumFeature:
+                                                _subscriptionStatus?.isFree ??
+                                                    true,
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: isLandscape ? 140 : 160,
+                                          child: _buildHexagonButton(
+                                            title: 'Rejoindre',
+                                            subtitle: 'Avec ID',
+                                            icon: Icons.login,
+                                            color: const Color(0xFF9c88ff),
+                                            onTap: _joinGameDialog,
+                                            isHovered: _hoverJoin,
+                                            onHover: (hover) => setState(
+                                                () => _hoverJoin = hover),
+                                            isPremiumFeature:
+                                                _subscriptionStatus?.isFree ??
+                                                    true,
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: isLandscape ? 140 : 160,
+                                          child: _buildHexagonButton(
+                                            title: 'Guide PDF',
+                                            subtitle: 'Règles & stratégies',
+                                            icon: Icons.book,
+                                            color: const Color(0xFF32cd32),
+                                            onTap: _openManual,
+                                            isHovered: _hoverManual,
+                                            onHover: (hover) => setState(
+                                                () => _hoverManual = hover),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: isLandscape ? 140 : 160,
+                                          child: _buildHexagonButton(
+                                            title: 'Premium',
+                                            subtitle: 'Débloquer tout',
+                                            icon: Icons.lock_open,
+                                            color: Colors.orange,
+                                            onTap: () {
+                                              showPremiumRequestDialog(
+                                                context,
+                                                username: _username,
+                                                featureName: 'Premium',
+                                                accessType: 'PREMIUM',
+                                              ).then((requested) {
+                                                if (requested) {
+                                                  _loadSubscriptionStatus();
+                                                }
+                                              });
+                                            },
+                                            isHovered: _hoverPremium,
+                                            onHover: (hover) => setState(
+                                                () => _hoverPremium = hover),
+                                            isPremiumFeature: false,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+
+                                // Bottom Content (Footer)
+                                if (_isLoading)
+                                  Container(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      children: [
+                                        ScaleTransition(
+                                          scale: _pulseAnimation,
+                                          child:
+                                              const CircularProgressIndicator(
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    Color(0xFFFFD700)),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        const Text(
+                                          'Connexion en cours...',
+                                          style: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      top: isLandscape ? 12 : 20,
+                                      bottom: isLandscape ? 8 : 16,
+                                    ),
+                                    child: Container(
+                                      padding:
+                                          EdgeInsets.all(isLandscape ? 12 : 16),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.white.withOpacity(0.05),
+                                            Colors.white.withOpacity(0.02),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: const Color(0xFF39FF14)
+                                              .withOpacity(0.2),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              _buildDedicationName('Claude'),
+                                              _buildDedicationName('Oliver'),
+                                              _buildDedicationName('Lily'),
+                                              _buildDedicationName('Yami'),
+                                              _buildDedicationName('Sylvie'),
+                                              _buildDedicationName('Lori-Ann'),
+                                            ],
+                                          ),
+                                          SizedBox(
+                                              width: isLandscape ? 16 : 20),
+                                          Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white
+                                                  .withOpacity(0.05),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Image.asset(
+                                              'assets/images/logo.png',
+                                              height: isLandscape ? 28 : 32,
+                                              errorBuilder:
+                                                  (context, error, stackTrace) {
+                                                return Icon(
+                                                  Icons.emoji_events,
+                                                  color:
+                                                      const Color(0xFFFFD700),
+                                                  size: isLandscape ? 28 : 32,
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                          SizedBox(width: isLandscape ? 8 : 12),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                'QueenChessMeta',
+                                                style: TextStyle(
+                                                  color:
+                                                      const Color(0xFFFFD700),
+                                                  fontSize:
+                                                      isLandscape ? 11 : 13,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              Text(
+                                                '© ${DateTime.now().year}',
+                                                style: TextStyle(
+                                                  color: Colors.white
+                                                      .withOpacity(0.5),
+                                                  fontSize:
+                                                      isLandscape ? 9 : 11,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -1559,7 +1803,6 @@ class _LobbyScreenState extends State<LobbyScreen>
   }
 }
 
-/// Clipper personnalisé pour forme hexagonale
 class HexagonClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -1567,7 +1810,6 @@ class HexagonClipper extends CustomClipper<Path> {
     final w = size.width;
     final h = size.height;
 
-    // Hexagone horizontal allongé
     path.moveTo(w * 0.25, 0);
     path.lineTo(w * 0.75, 0);
     path.lineTo(w, h * 0.5);

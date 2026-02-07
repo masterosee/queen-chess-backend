@@ -19,14 +19,17 @@ dependencies:
   path_provider: ^2.1.1
   open_file: ^3.3.2
   permission_handler: ^11.0.1
+  url_launcher: ^6.2.5
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
+  flutter_lints: ^3.0.0
 
 flutter:
-  uses-material-design: true
+  uses-material-design: true  # ⚠️ LIGNE AJOUTÉE - ESSENTIELLE POUR LES ICÔNES !
+  
   assets:
-    - assets/images/
     - assets/documents/
+    - assets/documents/Guides_des_Echecs.pdf
+    - assets/images/
