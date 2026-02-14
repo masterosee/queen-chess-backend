@@ -104,3 +104,4 @@ zope.interface==8.1.1
 dj-database-url==2.1.0
 python-chess==1.999
 stockfish==3.28.0
+stripe==7.11.0
