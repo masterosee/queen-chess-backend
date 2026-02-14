@@ -1,6 +1,7 @@
 # chess_backend/game/urls.py
 
 from django.urls import path
+from accounts.views import initiate_payment, payment_history  # Ligne à ajouter en haut
 from . import views
 from . import ai_views
 from . import health_views
@@ -10,6 +11,8 @@ app_name = 'game'
 
 urlpatterns = [
     path('test/', views.test_connection, name='test_connection'),
+    path('payments/initiate/', initiate_payment, name='initiate_payment'),
+    path('payments/history/', payment_history, name='payment_history'),
     
     # GESTION DES PARTIES
     path('create/', views.create_game, name='create_game'),

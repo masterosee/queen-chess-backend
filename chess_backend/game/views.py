@@ -1,6 +1,8 @@
 # game/views.py - VERSION CORRIGÉE COMPLÈTE
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.decorators import permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework import status
 from .models import Game, Player, PlayerProfile, Move, ChatMessage
 from PIL import Image
@@ -464,6 +466,7 @@ def list_games(request):
 # ══════════════════════════════════════════════════════════════════
 
 @api_view(['GET'])
+@permission_classes([AllowAny]) 
 def get_profile(request, username):
     """Récupérer le profil d'un joueur (ou le créer s'il n'existe pas)"""
     try:
