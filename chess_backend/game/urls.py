@@ -14,13 +14,14 @@ urlpatterns = [
     path('payments/initiate/', initiate_payment, name='initiate_payment'),
     path('payments/history/', payment_history, name='payment_history'),
     
-    # GESTION DES PARTIES
+    path('health/', views.health_check, name='health_check'),
     path('create/', views.create_game, name='create_game'),
     path('list/', views.list_games, name='list_games'),
     path('games/<int:game_id>/', views.get_game_details, name='get_game_details'),
     path('<int:game_id>/join/', views.join_game, name='join_game'),
     path('profiles/get-or-create/', views.get_or_create_profile, name='get_or_create_profile'),
     path('<int:game_id>/move/', views.make_move, name='make_move'),
+    path('<int:game_id>/surrender/', views.surrender_game, name='surrender_game'),  # ✅ AJOUTER
     path('<int:game_id>/state/', views.game_state, name='game_state'),
     
     # GESTION DES PROFILS

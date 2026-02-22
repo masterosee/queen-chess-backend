@@ -20,6 +20,7 @@ dependencies:
   open_file: ^3.3.2
   permission_handler: ^11.0.1
   url_launcher: ^6.2.5
+  provider: ^6.1.1  # ✅ AJOUTÉ pour LanguageProvider
 
 dev_dependencies:
   flutter_test:
@@ -27,9 +28,28 @@ dev_dependencies:
   flutter_lints: ^3.0.0
 
 flutter:
-  uses-material-design: true  # ⚠️ LIGNE AJOUTÉE - ESSENTIELLE POUR LES ICÔNES !
+  uses-material-design: true
   
   assets:
     - assets/documents/
     - assets/documents/Guides_des_Echecs.pdf
     - assets/images/
+    - assets/images/background.png
+    - assets/images/backgroundyl.png
+    - assets/images/backgroundylik.png
+    - assets/images/black_bishop.png
+    - assets/images/black_king.png
+    - assets/images/black_knight.png
+    - assets/images/black_pawn.png
+    - assets/images/black_queen.png
+    - assets/images/black_rook.png
+    - assets/images/game_background.png
+    - assets/images/Gemini_Generate.png
+    - assets/images/logo.png
+    - assets/images/Untitled.png
+    - assets/images/white_bishop.png
+    - assets/images/white_king.png
+    - assets/images/white_knight.png
+    - assets/images/white_pawn.png
+    - assets/images/white_queen.png
+    - assets/images/white_rook.png

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/premium_service.dart';
+import '../config/translations.dart';
+import '../config/language_provider.dart';
 
-/// 🆕 Dialog pour demander l'accès Premium - FORMULAIRE COMPLET
+/// Dialog pour demander l'accès Premium - entièrement internationalisé
 class PremiumRequestDialog extends StatefulWidget {
   final String username;
   final String featureName; // "IA Niveau X" ou "Multijoueur"
@@ -66,18 +69,18 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
           SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     result.message,
-                    style: TextStyle(fontSize: 14),
+                    style: const TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.green,
-            duration: Duration(seconds: 5),
+            duration: const Duration(seconds: 5),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -97,31 +100,35 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final lang = Provider.of<LanguageProvider>(context).currentLanguage;
+    final t = (String key) => AppTranslations.get(key, lang);
+
     return AlertDialog(
       backgroundColor: const Color(0xFF1a1a2e),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Color(0xFFFFD700).withOpacity(0.3), width: 2),
+        side: BorderSide(
+            color: const Color(0xFFFFD700).withOpacity(0.3), width: 2),
       ),
       title: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(8),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Color(0xFFFFD700).withOpacity(0.2),
+              color: const Color(0xFFFFD700).withOpacity(0.2),
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: const Icon(
               Icons.diamond,
               color: Color(0xFFFFD700),
               size: 24,
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Accès Premium',
-              style: TextStyle(
+              t('premium_access_title'),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -139,26 +146,26 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
             children: [
               // Bandeau info
               Container(
-                padding: EdgeInsets.all(12),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Color(0xFF00CED1).withOpacity(0.1),
+                  color: const Color(0xFF00CED1).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Color(0xFF00CED1).withOpacity(0.3),
+                    color: const Color(0xFF00CED1).withOpacity(0.3),
                   ),
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.lock,
                       color: Color(0xFF00CED1),
                       size: 20,
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Fonctionnalité réservée : ${widget.featureName}',
-                        style: TextStyle(
+                        '${t('premium_feature_reserved')}${widget.featureName}',
+                        style: const TextStyle(
                           color: Color(0xFF00CED1),
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -169,190 +176,196 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
                 ),
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               Text(
-                'Remplissez ce formulaire pour demander l\'accès premium :',
-                style: TextStyle(
+                t('premium_form_intro'),
+                style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 14,
                 ),
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Champ Nom complet
               Text(
-                'Nom complet *',
-                style: TextStyle(
+                t('full_name_label'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _fullNameController,
                 decoration: InputDecoration(
-                  hintText: 'Votre nom complet',
-                  hintStyle: TextStyle(color: Colors.white54),
-                  prefixIcon: Icon(Icons.person, color: Color(0xFFFFD700)),
+                  hintText: t('full_name_hint'),
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon:
+                      const Icon(Icons.person, color: Color(0xFFFFD700)),
                   filled: true,
-                  fillColor: Color(0xFF16213e),
+                  fillColor: const Color(0xFF16213e),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFFFFD700)),
+                    borderSide: const BorderSide(color: Color(0xFFFFD700)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFF00CED1), width: 2),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF00CED1), width: 2),
                   ),
                 ),
-                style: TextStyle(color: Colors.white),
+                style: const TextStyle(color: Colors.white),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Nom complet requis';
+                    return t('full_name_required');
                   }
                   if (value.trim().length < 3) {
-                    return 'Nom trop court';
+                    return t('full_name_too_short');
                   }
                   return null;
                 },
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Champ Email
               Text(
-                'Votre email *',
-                style: TextStyle(
+                t('your_email_label'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _emailController,
                 decoration: InputDecoration(
                   hintText: 'exemple@email.com',
-                  hintStyle: TextStyle(color: Colors.white54),
-                  prefixIcon: Icon(Icons.email, color: Color(0xFFFFD700)),
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon: const Icon(Icons.email, color: Color(0xFFFFD700)),
                   filled: true,
-                  fillColor: Color(0xFF16213e),
+                  fillColor: const Color(0xFF16213e),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFFFFD700)),
+                    borderSide: const BorderSide(color: Color(0xFFFFD700)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFF00CED1), width: 2),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF00CED1), width: 2),
                   ),
                 ),
-                style: TextStyle(color: Colors.white),
+                style: const TextStyle(color: Colors.white),
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Email requis';
+                    return t('enter_email');
                   }
                   if (!value.contains('@') || !value.contains('.')) {
-                    return 'Email invalide';
+                    return t('enter_valid_email');
                   }
                   return null;
                 },
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Champ Téléphone
               Text(
-                'Numéro de téléphone *',
-                style: TextStyle(
+                t('phone_label'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _phoneController,
                 decoration: InputDecoration(
-                  hintText: '+509 1234 5678',
-                  hintStyle: TextStyle(color: Colors.white54),
-                  prefixIcon: Icon(Icons.phone, color: Color(0xFFFFD700)),
+                  hintText: t('phone_hint'),
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon: const Icon(Icons.phone, color: Color(0xFFFFD700)),
                   filled: true,
-                  fillColor: Color(0xFF16213e),
+                  fillColor: const Color(0xFF16213e),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFFFFD700)),
+                    borderSide: const BorderSide(color: Color(0xFFFFD700)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFF00CED1), width: 2),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF00CED1), width: 2),
                   ),
                 ),
-                style: TextStyle(color: Colors.white),
+                style: const TextStyle(color: Colors.white),
                 keyboardType: TextInputType.phone,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Téléphone requis';
+                    return t('phone_required');
                   }
                   if (value.trim().length < 8) {
-                    return 'Numéro invalide';
+                    return t('phone_invalid');
                   }
                   return null;
                 },
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Champ Raison
               Text(
-                'Pourquoi souhaitez-vous l\'accès premium ? *',
-                style: TextStyle(
+                t('reason_label'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _reasonController,
                 decoration: InputDecoration(
-                  hintText: 'Exemple: Je suis un élève passionné d\'échecs...',
-                  hintStyle: TextStyle(color: Colors.white54),
-                  prefixIcon: Icon(Icons.message, color: Color(0xFFFFD700)),
+                  hintText: t('reason_hint'),
+                  hintStyle: const TextStyle(color: Colors.white54),
+                  prefixIcon:
+                      const Icon(Icons.message, color: Color(0xFFFFD700)),
                   filled: true,
-                  fillColor: Color(0xFF16213e),
+                  fillColor: const Color(0xFF16213e),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFFFFD700)),
+                    borderSide: const BorderSide(color: Color(0xFFFFD700)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Color(0xFF00CED1), width: 2),
+                    borderSide:
+                        const BorderSide(color: Color(0xFF00CED1), width: 2),
                   ),
                 ),
-                style: TextStyle(color: Colors.white),
+                style: const TextStyle(color: Colors.white),
                 maxLines: 4,
                 maxLength: 300,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Veuillez expliquer votre motivation';
+                    return t('reason_required');
                   }
                   if (value.trim().length < 20) {
-                    return 'Veuillez donner plus de détails (min 20 caractères)';
+                    return t('reason_too_short');
                   }
                   return null;
                 },
               ),
 
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
 
               // Message erreur
               if (_errorMessage != null)
                 Container(
-                  padding: EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.red.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
@@ -360,40 +373,42 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline, color: Colors.red, size: 20),
-                      SizedBox(width: 10),
+                      const Icon(Icons.error_outline,
+                          color: Colors.red, size: 20),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: TextStyle(color: Colors.red, fontSize: 12),
+                          style:
+                              const TextStyle(color: Colors.red, fontSize: 12),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-              // Info supplémentaire
+              // Info délai de traitement
               Container(
-                padding: EdgeInsets.all(10),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Color(0xFFFFD700).withOpacity(0.1),
+                  color: const Color(0xFFFFD700).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.info_outline,
                       color: Color(0xFFFFD700),
                       size: 18,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Votre demande sera examinée sous 48h. Vous recevrez une réponse par email.',
-                        style: TextStyle(
+                        t('premium_review_notice'),
+                        style: const TextStyle(
                           color: Color(0xFFFFD700),
                           fontSize: 11,
                         ),
@@ -410,14 +425,14 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.pop(context, false),
           child: Text(
-            'Annuler',
-            style: TextStyle(color: Color(0xFF00CED1)),
+            t('cancel'),
+            style: const TextStyle(color: Color(0xFF00CED1)),
           ),
         ),
         ElevatedButton.icon(
           onPressed: _isSubmitting ? null : _submitRequest,
           icon: _isSubmitting
-              ? SizedBox(
+              ? const SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
@@ -425,12 +440,12 @@ class _PremiumRequestDialogState extends State<PremiumRequestDialog> {
                     valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
                 )
-              : Icon(Icons.send),
-          label: Text(_isSubmitting ? 'Envoi...' : 'Envoyer la demande'),
+              : const Icon(Icons.send),
+          label: Text(_isSubmitting ? t('sending') : t('send_request')),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xFFFFD700),
-            foregroundColor: Color(0xFF1a1a2e),
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            backgroundColor: const Color(0xFFFFD700),
+            foregroundColor: const Color(0xFF1a1a2e),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),

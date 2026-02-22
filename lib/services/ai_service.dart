@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AIService {
-  static const bool _isProduction = true;
+  static const bool _isProduction = true; // ✅ KOYEB
 
   static String get _baseUrl {
     if (_isProduction) {
-      return 'https://queen-chess-backend.onrender.com';
+      return 'https://chessmeta.pythonanywhere.com';
     } else {
-      return 'https://queen-chess-backend.onrender.com';
+      return 'https://chessmeta.pythonanywhere.com'; // ← CHANGÉ ICI
     }
   }
 
@@ -23,21 +23,23 @@ class AIService {
     }
   }
 
-  /// Retourne TOUS les coups de l'IA jusqu'au tour du joueur
+  /// 🆕 Retourne TOUS les coups de l'IA avec choix du moteur
   static Future<AIResponse?> getBestMoves(
     String fenPosition, {
     int depth = 15,
     int skillLevel = 5,
     String playerColor = 'white',
-    required String username, // ✅ USERNAME REQUIS
+    required String username,
+    String engineType = 'alpha-beta',
   }) async {
     try {
       print('\n🤖 ========================================');
-      print('🤖 [IA] Demande coups Alpha-Beta');
+      print('🤖 [IA] Demande coups - ${engineType.toUpperCase()}');
       print('🤖 ========================================');
       print('📊 Niveau: $skillLevel (${getLevelName(skillLevel)})');
       print('🎮 Joueur: $playerColor');
-      print('👤 Username: $username'); // ✅ LOG DU USERNAME
+      print('👤 Username: $username');
+      print('🤖 Moteur: $engineType');
       print('🌐 Backend: $_baseUrl');
 
       final url = Uri.parse('$_baseUrl/api/game/ai-move/');
@@ -57,7 +59,8 @@ class AIService {
           'fen': fenPosition,
           'skill_level': skillLevel,
           'player_color': playerColor,
-          'username': username, // ✅ USERNAME TRANSMIS
+          'username': username,
+          'engine_type': engineType, // 🆕 PARAMÈTRE MOTEUR
         }),
       )
           .timeout(
@@ -75,32 +78,28 @@ class AIService {
         print('🔒 Accès refusé: ${data['error']}');
         print(
             '💳 Upgrade requis - Abonnement actuel: ${data['current_subscription']}');
-
-        // ✅ NOUVEAU: Afficher plus d'informations pour debug
-        print('👤 Username vérifié: ${data['username'] ?? 'non fourni'}');
-        print('🎯 Niveau demandé: $skillLevel');
-
-        // Retourner null avec info qu'upgrade est requis
         return null;
       }
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
-        // ✅ NOUVEAU FORMAT: Réception de plusieurs coups
         if (data['success'] == true && data['moves'] != null) {
           final moves = List<String>.from(data['moves']);
           final finalFen = data['final_fen'] as String?;
           final movesCount = data['moves_count'] as int? ?? moves.length;
+          final engine = data['engine'] as String? ?? engineType;
 
           print('✅ Coups reçus: ${moves.join(" → ")}');
           print('📊 Nombre de coups: $movesCount');
+          print('🤖 Moteur utilisé: $engine');
           print('🤖 ========================================\n');
 
           return AIResponse(
             moves: moves,
             finalFen: finalFen,
             movesCount: movesCount,
+            engine: engine,
           );
         } else if (data['error'] != null) {
           print('⚠️ Erreur backend: ${data['error']}');
@@ -186,15 +185,17 @@ class AIService {
   }
 }
 
-/// Classe pour la réponse de l'IA avec plusieurs coups
+/// 🆕 Classe pour la réponse de l'IA avec info sur le moteur
 class AIResponse {
   final List<String> moves;
   final String? finalFen;
   final int movesCount;
+  final String engine; // 🆕 'Alpha-Beta' ou 'Stockfish'
 
   AIResponse({
     required this.moves,
     this.finalFen,
     required this.movesCount,
+    this.engine = 'Stockfish',
   });
 }

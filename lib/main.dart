@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/lobby_screen.dart';
+import 'services/auth_service.dart';
+import 'config/language_provider.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
-// ✅ FIX DÉFINITIF : Custom ScrollBehavior pour éliminer l'effet glow gris
 class NoGlowScrollBehavior extends ScrollBehavior {
   @override
   Widget buildOverscrollIndicator(
@@ -13,7 +16,6 @@ class NoGlowScrollBehavior extends ScrollBehavior {
     Widget child,
     ScrollableDetails details,
   ) {
-    // Retourne juste l'enfant sans l'effet glow
     return child;
   }
 }
@@ -23,24 +25,37 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Queen Chess',
-
-      // ✅ FIX GLOW : Appliquer le ScrollBehavior personnalisé à TOUTE l'app
-      scrollBehavior: NoGlowScrollBehavior(),
-
-      theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-        scaffoldBackgroundColor: const Color(0xFF1a1a2e),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
-          surface: const Color(0xFF1a1a2e),
+    return ChangeNotifierProvider(
+      create: (_) => LanguageProvider(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Queen Chess',
+        scrollBehavior: NoGlowScrollBehavior(),
+        theme: ThemeData(
+          primarySwatch: Colors.deepPurple,
+          scaffoldBackgroundColor: const Color(0xFF1a1a2e),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.deepPurple,
+            brightness: Brightness.dark,
+            surface: const Color(0xFF1a1a2e),
+          ),
+          useMaterial3: true,
         ),
-        useMaterial3: true,
+        home: FutureBuilder<bool>(
+          future: AuthService().isLoggedIn(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (snapshot.data == true) {
+              return LobbyScreen(username: 'Player');
+            }
+            return const LoginScreen();
+          },
+        ),
       ),
-      home: const LoginScreen(),
     );
   }
 }

@@ -6,7 +6,7 @@ import '../config/api_config.dart';
 
 class GameService {
   // ⚠️ IMPORTANT: Changer selon votre configuration
-  // - Chrome/Edge: http://127.0.0.1:8000/api/game
+  // - Chrome/Edge: https://chessmeta.pythonanywhere.com/api/game
   // - Émulateur Android: http://10.0.2.2:8000/api/game
   // - Appareil physique: http://[IP_DE_VOTRE_PC]:8000/api/game
   static String get baseUrl => ApiConfig.gameApiUrl;
@@ -19,11 +19,11 @@ class GameService {
   // ═══════════════════════════════════════════════════════════════════
 
   /// Vérifie si le serveur Django est accessible
+  /// Vérifie si le serveur Django est accessible
   static Future<bool> testConnection() async {
     try {
-      // 🔥 CORRECTION : Utiliser /list/ au lieu de /test/
       final response = await http
-          .get(Uri.parse('$baseUrl/list/'))
+          .get(Uri.parse('$baseUrl/health/')) // ✅ Route sans authentification
           .timeout(const Duration(seconds: 3));
 
       if (response.statusCode == 200) {

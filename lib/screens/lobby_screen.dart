@@ -1,19 +1,25 @@
 import 'dart:io';
 import 'dart:ui';
+import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:url_launcher/url_launcher.dart';
-
+import 'package:flutter/services.dart';
 import '../services/game_service.dart';
 import '../services/premium_service.dart';
 import '../widgets/premium_request_dialog.dart';
+import '../config/language_provider.dart';
+import '../config/translations.dart';
 import 'game_screen.dart';
 import 'login_screen.dart';
+import 'payment_screen.dart';
 
 // Import conditionnel pour le web
 import 'dart:html' as html show window;
@@ -82,6 +88,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   // Retour au login avec confirmation
   void _returnToLogin() {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -91,22 +100,22 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.logout, color: Color(0xFFFFD700)),
             const SizedBox(width: 10),
-            const Text(
-              'Retour au login',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('return_to_login', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
-        content: const Text(
-          'Voulez-vous vraiment retourner à l\'écran de connexion ?',
-          style: TextStyle(color: Colors.white70),
+        content: Text(
+          AppTranslations.get('confirm_return', lang),
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Annuler',
-              style: TextStyle(color: Color(0xFF00CED1)),
+            child: Text(
+              AppTranslations.get('cancel', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
             ),
           ),
           ElevatedButton(
@@ -123,7 +132,7 @@ class _LobbyScreenState extends State<LobbyScreen>
               backgroundColor: const Color(0xFFFFD700),
               foregroundColor: Colors.black,
             ),
-            child: const Text('Confirmer'),
+            child: Text(AppTranslations.get('confirm', lang)),
           ),
         ],
       ),
@@ -167,6 +176,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Dialog de sélection du temps de jeu
   Future<int?> _showTimerSelectionDialog() async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     return await showDialog<int?>(
       context: context,
       builder: (context) => AlertDialog(
@@ -176,9 +188,9 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.timer, color: Color(0xFFFFD700)),
             const SizedBox(width: 10),
-            const Text(
-              'Choisir le temps de jeu',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('choose_time', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
@@ -186,22 +198,27 @@ class _LobbyScreenState extends State<LobbyScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Sélectionnez la durée pour chaque joueur:',
-                style: TextStyle(fontSize: 14, color: Colors.white70),
+              Text(
+                AppTranslations.get('select_duration', lang),
+                style: const TextStyle(fontSize: 14, color: Colors.white70),
               ),
               const SizedBox(height: 20),
-              _buildTimeOption(context, 3, '3 minutes', 'Blitz rapide ⚡'),
-              _buildTimeOption(context, 5, '5 minutes', 'Blitz standard'),
-              _buildTimeOption(context, 10, '10 minutes', 'Rapide 🎯'),
-              _buildTimeOption(context, 15, '15 minutes', 'Classique'),
-              _buildTimeOption(context, 30, '30 minutes', 'Longue partie ♟️'),
+              _buildTimeOption(context, 3, '3 minutes',
+                  AppTranslations.get('blitz_fast', lang)),
+              _buildTimeOption(context, 5, '5 minutes',
+                  AppTranslations.get('blitz_standard', lang)),
+              _buildTimeOption(context, 10, '10 minutes',
+                  AppTranslations.get('rapid', lang)),
+              _buildTimeOption(context, 15, '15 minutes',
+                  AppTranslations.get('classic', lang)),
+              _buildTimeOption(context, 30, '30 minutes',
+                  AppTranslations.get('long_game', lang)),
               const Divider(height: 30, color: Colors.white24),
               _buildTimeOption(
                 context,
                 null,
-                'Sans limite',
-                'Partie libre ∞',
+                AppTranslations.get('unlimited', lang),
+                AppTranslations.get('free_game', lang),
                 isUnlimited: true,
               ),
             ],
@@ -210,8 +227,10 @@ class _LobbyScreenState extends State<LobbyScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler',
-                style: TextStyle(color: Color(0xFF00CED1))),
+            child: Text(
+              AppTranslations.get('cancel', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
+            ),
           ),
         ],
       ),
@@ -274,28 +293,26 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
 
     if (_username.isEmpty) {
-      _showErrorDialog('Veuillez entrer un nom de joueur');
+      final lang =
+          Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+      _showErrorDialog(AppTranslations.get('enter_username_warning', lang));
       return;
     }
 
     final canAccess = _subscriptionStatus?.canAccessMultiplayer ?? false;
 
     if (!canAccess) {
-      final requested = await showPremiumRequestDialog(
+      await Navigator.push(
         context,
-        username: _username,
-        featureName: 'Multijoueur en ligne',
-        accessType: 'PREMIUM',
+        MaterialPageRoute(
+          builder: (context) => PaymentScreen(username: _username),
+        ),
       );
-
-      if (requested) {
-        await _loadSubscriptionStatus();
-      }
+      await _loadSubscriptionStatus();
       return;
     }
 
     final timeMinutes = await _showTimerSelectionDialog();
-    // ✅ CORRECTION : Utiliser OR (||) au lieu de AND (&&)
     if (timeMinutes == null || !mounted) return;
 
     setState(() => _isLoading = true);
@@ -333,19 +350,19 @@ class _LobbyScreenState extends State<LobbyScreen>
   }
 
   /// Dialog pour rejoindre une partie
-  void _joinGameDialog() {
+  void _joinGameDialog() async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     if (_subscriptionStatus != null &&
         !_subscriptionStatus!.canAccessMultiplayer) {
-      showPremiumRequestDialog(
+      await Navigator.push(
         context,
-        username: _username,
-        featureName: 'Multijoueur en ligne',
-        accessType: 'PREMIUM',
-      ).then((requested) {
-        if (requested) {
-          _loadSubscriptionStatus();
-        }
-      });
+        MaterialPageRoute(
+          builder: (context) => PaymentScreen(username: _username),
+        ),
+      );
+      await _loadSubscriptionStatus();
       return;
     }
 
@@ -355,7 +372,7 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
 
     if (_username.isEmpty) {
-      _showErrorDialog('Veuillez entrer un nom de joueur');
+      _showErrorDialog(AppTranslations.get('enter_username_warning', lang));
       return;
     }
 
@@ -370,18 +387,18 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.login, color: Color(0xFF00CED1)),
             const SizedBox(width: 10),
-            const Text(
-              'Rejoindre une partie',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('join_game', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Entrez l\'ID de la partie :',
-              style: TextStyle(color: Colors.white70),
+            Text(
+              '${AppTranslations.get('game_id', lang)} ',
+              style: const TextStyle(color: Colors.white70),
             ),
             const SizedBox(height: 15),
             TextField(
@@ -414,9 +431,9 @@ class _LobbyScreenState extends State<LobbyScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Annuler',
-              style: TextStyle(color: Color(0xFF00CED1)),
+            child: Text(
+              AppTranslations.get('cancel', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
             ),
           ),
           ElevatedButton(
@@ -428,7 +445,7 @@ class _LobbyScreenState extends State<LobbyScreen>
               backgroundColor: const Color(0xFFFFD700),
               foregroundColor: Colors.black,
             ),
-            child: const Text('Rejoindre'),
+            child: Text(AppTranslations.get('join_game', lang)),
           ),
         ],
       ),
@@ -437,6 +454,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Rejoindre une partie existante
   void _joinGame(String gameId) async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     if (gameId.isEmpty) {
       _showErrorDialog('Veuillez entrer un ID de partie');
       return;
@@ -448,7 +468,6 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
 
     final selectedTime = await _showTimerSelectionDialog();
-    // ✅ CORRECTION : Utiliser OR (||) au lieu de AND (&&)
     if (selectedTime == null || !mounted) return;
 
     final parsedId = int.tryParse(gameId);
@@ -486,10 +505,13 @@ class _LobbyScreenState extends State<LobbyScreen>
     }
   }
 
-  /// Créer une partie contre IA
+  /// 🆕 Créer une partie contre IA
   void _createAIGame() async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     if (_username.isEmpty) {
-      _showErrorDialog('Veuillez entrer un nom de joueur');
+      _showErrorDialog(AppTranslations.get('enter_username_warning', lang));
       return;
     }
 
@@ -502,39 +524,58 @@ class _LobbyScreenState extends State<LobbyScreen>
     final timeMinutes = await _showTimerSelectionDialog();
     if (!mounted) return;
 
-    final levelName = _getAILevelName(selectedLevel);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return EngineSelectionDialog(
+          skillLevel: selectedLevel,
+          onEngineSelected: (String engineType) {
+            Navigator.pop(dialogContext);
 
-    final gameId = DateTime.now().millisecondsSinceEpoch;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => GameScreen(
-          gameId: gameId,
-          playerId: 1,
-          username: _username,
-          color: selectedColor,
-          isOnline: false,
-          vsAI: true,
-          aiLevel: selectedLevel,
-          opponentName: 'IA $levelName',
-          timePerPlayerMinutes: timeMinutes,
-        ),
-      ),
+            final levelName = _getAILevelName(selectedLevel);
+            final gameId = DateTime.now().millisecondsSinceEpoch;
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GameScreen(
+                  gameId: gameId,
+                  playerId: 1,
+                  username: _username,
+                  color: selectedColor,
+                  isOnline: false,
+                  vsAI: true,
+                  aiLevel: selectedLevel,
+                  opponentName: engineType == 'stockfish'
+                      ? '🐟 Stockfish $levelName'
+                      : '🧠 Alpha-Beta $levelName',
+                  timePerPlayerMinutes: timeMinutes,
+                  engineType: engineType,
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
   String _getAILevelName(int level) {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     switch (level) {
       case 1:
-        return 'Débutant';
+        return AppTranslations.get('beginner', lang);
       case 2:
-        return 'Facile';
+        return AppTranslations.get('easy', lang);
       case 3:
-        return 'Moyen';
+        return AppTranslations.get('medium', lang);
       case 4:
-        return 'Difficile';
+        return AppTranslations.get('hard', lang);
       case 5:
-        return 'Expert';
+        return AppTranslations.get('expert', lang);
       default:
         return 'Niveau $level';
     }
@@ -542,6 +583,8 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Dialog de sélection du niveau IA
   Future<int?> _showAILevelSelectionDialog() async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     final isFree = _subscriptionStatus?.isFree ?? true;
 
     return await showDialog<int?>(
@@ -553,9 +596,9 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.psychology, color: Color(0xFFFFD700)),
             const SizedBox(width: 10),
-            const Text(
-              'Choisissez le niveau IA',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('choose_ai_level', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
@@ -574,12 +617,12 @@ class _LobbyScreenState extends State<LobbyScreen>
                       color: const Color(0xFF00CED1).withOpacity(0.3),
                     ),
                   ),
-                  child: Row(
+                  child: const Row(
                     children: [
-                      const Icon(Icons.info_outline,
+                      Icon(Icons.info_outline,
                           color: Color(0xFF00CED1), size: 18),
-                      const SizedBox(width: 8),
-                      const Expanded(
+                      SizedBox(width: 8),
+                      Expanded(
                         child: Text(
                           'Version gratuite : Niveaux 1-2 seulement',
                           style: TextStyle(
@@ -591,24 +634,26 @@ class _LobbyScreenState extends State<LobbyScreen>
                     ],
                   ),
                 ),
-              _buildAILevelOption(
-                  context, 1, 'Débutant', 'ELO ~800 - Pour débuter', true),
-              _buildAILevelOption(
-                  context, 2, 'Facile', 'ELO ~1200 - Apprentissage', true),
-              _buildAILevelOption(
-                  context, 3, 'Moyen', 'ELO ~1400 - Intermédiaire', !isFree),
-              _buildAILevelOption(
-                  context, 4, 'Difficile', 'ELO ~1600 - Avancé', !isFree),
-              _buildAILevelOption(
-                  context, 5, 'Expert', 'ELO ~1700+ - Champion', !isFree),
+              _buildAILevelOption(context, 1,
+                  AppTranslations.get('beginner', lang), 'ELO ~800', true),
+              _buildAILevelOption(context, 2, AppTranslations.get('easy', lang),
+                  'ELO ~1200', true),
+              _buildAILevelOption(context, 3,
+                  AppTranslations.get('medium', lang), 'ELO ~1400', !isFree),
+              _buildAILevelOption(context, 4, AppTranslations.get('hard', lang),
+                  'ELO ~1600', !isFree),
+              _buildAILevelOption(context, 5,
+                  AppTranslations.get('expert', lang), 'ELO ~1700+', !isFree),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler',
-                style: TextStyle(color: Color(0xFF00CED1))),
+            child: Text(
+              AppTranslations.get('cancel', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
+            ),
           ),
         ],
       ),
@@ -687,18 +732,15 @@ class _LobbyScreenState extends State<LobbyScreen>
         ),
         onTap: canAccess
             ? () => Navigator.pop(context, level)
-            : () {
+            : () async {
                 Navigator.pop(context);
-                showPremiumRequestDialog(
+                await Navigator.push(
                   context,
-                  username: _username,
-                  featureName: 'IA Niveau $name',
-                  accessType: 'PREMIUM',
-                ).then((requested) {
-                  if (requested) {
-                    _loadSubscriptionStatus();
-                  }
-                });
+                  MaterialPageRoute(
+                    builder: (context) => PaymentScreen(username: _username),
+                  ),
+                );
+                await _loadSubscriptionStatus();
               },
       ),
     );
@@ -706,6 +748,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Dialog de sélection de couleur
   Future<String?> _showColorSelectionDialog() async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     return await showDialog<String?>(
       context: context,
       builder: (context) => AlertDialog(
@@ -715,9 +760,9 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.palette, color: Color(0xFFFFD700)),
             const SizedBox(width: 10),
-            const Text(
-              'Choisissez votre couleur',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('choose_color', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
@@ -751,17 +796,17 @@ class _LobbyScreenState extends State<LobbyScreen>
                     size: 24,
                   ),
                 ),
-                title: const Text(
-                  'Blancs',
-                  style: TextStyle(
+                title: Text(
+                  AppTranslations.get('whites', lang),
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     fontSize: 16,
                   ),
                 ),
-                subtitle: const Text(
-                  'Vous commencez ♔',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                subtitle: Text(
+                  AppTranslations.get('you_start', lang),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 trailing:
                     const Icon(Icons.chevron_right, color: Color(0xFFFFD700)),
@@ -789,17 +834,17 @@ class _LobbyScreenState extends State<LobbyScreen>
                     size: 24,
                   ),
                 ),
-                title: const Text(
-                  'Noirs',
-                  style: TextStyle(
+                title: Text(
+                  AppTranslations.get('blacks', lang),
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     fontSize: 16,
                   ),
                 ),
-                subtitle: const Text(
-                  'L\'IA commence ♚',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                subtitle: Text(
+                  AppTranslations.get('ai_starts', lang),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 trailing:
                     const Icon(Icons.chevron_right, color: Color(0xFFFFD700)),
@@ -811,8 +856,10 @@ class _LobbyScreenState extends State<LobbyScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler',
-                style: TextStyle(color: Color(0xFF00CED1))),
+            child: Text(
+              AppTranslations.get('cancel', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
+            ),
           ),
         ],
       ),
@@ -821,50 +868,28 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Ouvrir le manuel PDF
   Future<void> _openManual() async {
-    final pdfUrl =
-        'https://chessmeta-ossinyb.web.app/assets/assets/documents/Guides_des_Echecs.pdf';
+    const pdfUrl =
+        'https://drive.google.com/file/d/1SwB6mWoFRD0FoH_y6kozCW5SSxovQx2o/view?usp=sharing';
 
     if (kIsWeb) {
-      try {
-        html.window.open(pdfUrl, '_blank');
-        print('✅ PDF ouvert dans un nouvel onglet');
+      html.window.open(pdfUrl, '_blank');
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('📖 Guide ouvert dans un nouvel onglet'),
-              backgroundColor: Colors.green,
-              duration: Duration(seconds: 2),
-            ),
-          );
-        }
-      } catch (e) {
-        print('❌ Erreur ouverture PDF Web: $e');
-        if (mounted) {
-          _showErrorDialog('Erreur lors de l\'ouverture du PDF: $e');
-        }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('📖 Guide des échecs ouvert !'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
       }
     } else {
       final uri = Uri.parse(pdfUrl);
-
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(
-            uri,
-            mode: LaunchMode.externalApplication,
-          );
-          print('✅ PDF ouvert avec url_launcher');
-        } else {
-          print('❌ Impossible d\'ouvrir le PDF');
-          if (mounted) {
-            _showErrorDialog(
-                'Impossible d\'ouvrir le PDF. Vérifiez que vous avez un lecteur PDF installé.');
-          }
-        }
-      } catch (e) {
-        print('❌ Erreur ouverture PDF Mobile: $e');
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
         if (mounted) {
-          _showErrorDialog('Erreur lors de l\'ouverture du PDF: $e');
+          _showErrorDialog('Impossible d\'ouvrir le guide.');
         }
       }
     }
@@ -872,6 +897,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Dialog d'affichage de l'ID de partie créée
   Future<void> _showGameIdDialog(int gameId) async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -882,18 +910,18 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.celebration, color: Color(0xFF00CED1)),
             const SizedBox(width: 10),
-            const Text(
-              'Partie créée !',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('game_created', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Votre partie a été créée avec succès !',
-              style: TextStyle(fontSize: 16, color: Colors.white70),
+            Text(
+              AppTranslations.get('game_created_success', lang),
+              style: const TextStyle(fontSize: 16, color: Colors.white70),
             ),
             const SizedBox(height: 20),
             Container(
@@ -905,11 +933,11 @@ class _LobbyScreenState extends State<LobbyScreen>
               ),
               child: Column(
                 children: [
-                  const Text(
-                    'ID de la partie :',
-                    style: TextStyle(
+                  Text(
+                    AppTranslations.get('game_id', lang),
+                    style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.bold,
                       color: Color(0xFF00CED1),
                     ),
                   ),
@@ -931,11 +959,11 @@ class _LobbyScreenState extends State<LobbyScreen>
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: '$gameId'));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content:
-                                  Text('✅ ID copié dans le presse-papier !'),
+                                  Text(AppTranslations.get('id_copied', lang)),
                               backgroundColor: Colors.green,
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                             ),
                           );
                         },
@@ -958,10 +986,11 @@ class _LobbyScreenState extends State<LobbyScreen>
                   const Icon(Icons.info_outline,
                       color: Color(0xFF00CED1), size: 20),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Partagez cet ID avec votre adversaire pour qu\'il puisse rejoindre la partie.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF00CED1)),
+                      AppTranslations.get('share_id', lang),
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF00CED1)),
                     ),
                   ),
                 ],
@@ -973,7 +1002,7 @@ class _LobbyScreenState extends State<LobbyScreen>
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.check),
-            label: const Text('Compris !'),
+            label: Text(AppTranslations.get('understood', lang)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFFFD700),
               foregroundColor: Colors.black,
@@ -990,6 +1019,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Dialog d'erreur serveur
   Future<void> _showServerErrorDialog() async {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -999,35 +1031,35 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.warning, color: Color(0xFFFFD700)),
             const SizedBox(width: 10),
-            const Text(
-              'Serveur hors ligne',
-              style: TextStyle(color: Colors.white),
+            Text(
+              AppTranslations.get('server_offline', lang),
+              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
-        content: Column(
+        content: const Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Le serveur Django n\'est pas démarré.',
               style: TextStyle(color: Colors.white70),
             ),
-            const SizedBox(height: 10),
-            const Text(
+            SizedBox(height: 10),
+            Text(
               'Pour démarrer le serveur :',
               style:
                   TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 5),
-            const Text('1. Ouvrez un terminal',
+            SizedBox(height: 5),
+            Text('1. Ouvrez un terminal',
                 style: TextStyle(color: Color(0xFF00CED1))),
-            const Text('2. cd chess_backend',
+            Text('2. cd chess_backend',
                 style: TextStyle(color: Color(0xFF00CED1))),
-            const Text('3. python manage.py runserver',
+            Text('3. python manage.py runserver',
                 style: TextStyle(color: Color(0xFF00CED1))),
-            const SizedBox(height: 10),
-            const Text(
+            SizedBox(height: 10),
+            Text(
               'Le mode hors ligne et contre IA restent disponibles.',
               style: TextStyle(color: Colors.white70, fontSize: 12),
             ),
@@ -1036,7 +1068,10 @@ class _LobbyScreenState extends State<LobbyScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('OK', style: TextStyle(color: Color(0xFF00CED1))),
+            child: Text(
+              AppTranslations.get('ok', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -1056,6 +1091,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Dialog d'erreur générique
   void _showErrorDialog(String message) {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -1065,7 +1103,10 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Icon(Icons.error, color: Colors.red),
             const SizedBox(width: 10),
-            const Text('Erreur', style: TextStyle(color: Colors.white)),
+            Text(
+              AppTranslations.get('error', lang),
+              style: const TextStyle(color: Colors.white),
+            ),
           ],
         ),
         content: Text(
@@ -1075,7 +1116,10 @@ class _LobbyScreenState extends State<LobbyScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('OK', style: TextStyle(color: Color(0xFF00CED1))),
+            child: Text(
+              AppTranslations.get('ok', lang),
+              style: const TextStyle(color: Color(0xFF00CED1)),
+            ),
           ),
         ],
       ),
@@ -1084,6 +1128,9 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   /// Widget de statut Premium dans l'AppBar
   Widget _buildPremiumStatusWidget() {
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+
     if (_isLoadingStatus) {
       return const SizedBox(
         width: 20,
@@ -1137,10 +1184,38 @@ class _LobbyScreenState extends State<LobbyScreen>
     );
   }
 
-  /// Widget pour un nom de dédicace
-  Widget _buildDedicationName(String name) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+  // ─────────────────────────────────────────────────────────────────────────
+  // Ellipse complète 360° avec décalage de rotation.
+  //
+  // - radiusX > radiusY : ellipse horizontale → les noms ont plus de place
+  //   sur les côtés et ne se chevauchent pas en bas.
+  // - startAngle = π/total : décale d'un demi-pas pour qu'aucun nom ne
+  //   tombe exactement tout en bas (évite deux noms côte à côte au centre).
+  //
+  // Pour ajouter un prénom : l'ajouter dans la liste `names` du build,
+  // l'ellipse se recalcule automatiquement.
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Positionne un nom sur une ellipse complète (360°) avec offset.
+  Widget _buildNameOnCircle(
+    String name,
+    int index,
+    int total,
+    bool isLandscape,
+  ) {
+    // Ellipse : plus large que haute pour éviter l'entassement horizontal
+    final radiusX = isLandscape ? 78.0 : 90.0;
+    final radiusY = isLandscape ? 42.0 : 52.0;
+
+    // Décalage d'un demi-pas : aucun nom au sommet exact ni tout en bas
+    final startAngle = math.pi / total;
+    final angle = startAngle + 2 * math.pi * index / total;
+
+    final x = radiusX * math.sin(angle);
+    final y = -radiusY * math.cos(angle);
+
+    return Transform.translate(
+      offset: Offset(x, y),
       child: Text(
         name,
         style: const TextStyle(
@@ -1318,25 +1393,24 @@ class _LobbyScreenState extends State<LobbyScreen>
 
   @override
   Widget build(BuildContext context) {
+    final lang = Provider.of<LanguageProvider>(context).currentLanguage;
+
     return Scaffold(
       backgroundColor: const Color(0xFF1a1a2e),
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: const Color(0xFF1a1a2e), // ✅ FIX ZONE GRISE
+        color: const Color(0xFF1a1a2e),
         child: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             image: DecorationImage(
               image: AssetImage('assets/images/backgroundyl.png'),
               fit: BoxFit.cover,
-              onError: (exception, stackTrace) {
-                print('Erreur chargement background: $exception');
-              },
+              onError: null,
             ),
           ),
           child: Stack(
             children: [
-              // Gradient Overlay
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -1350,8 +1424,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                   ),
                 ),
               ),
-
-              // AppBar avec logo cliquable
               Positioned(
                 top: 0,
                 left: 0,
@@ -1403,8 +1475,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                   ],
                 ),
               ),
-
-              // Content
               Positioned.fill(
                 top: kToolbarHeight + MediaQuery.of(context).padding.top,
                 child: SafeArea(
@@ -1428,10 +1498,8 @@ class _LobbyScreenState extends State<LobbyScreen>
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // Top Content
                                 Column(
                                   children: [
-                                    // Header utilisateur
                                     Container(
                                       padding:
                                           EdgeInsets.all(isLandscape ? 12 : 16),
@@ -1485,7 +1553,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      'Bienvenue, $_username',
+                                                      '${AppTranslations.get('welcome_user', lang)}$_username',
                                                       style: TextStyle(
                                                         color: Colors.white,
                                                         fontSize: isLandscape
@@ -1503,8 +1571,12 @@ class _LobbyScreenState extends State<LobbyScreen>
                                                       Text(
                                                         _subscriptionStatus!
                                                                 .isPremium
-                                                            ? '💎 Accès Premium'
-                                                            : '⭐ Version Gratuite',
+                                                            ? AppTranslations.get(
+                                                                'premium_access',
+                                                                lang)
+                                                            : AppTranslations.get(
+                                                                'free_version',
+                                                                lang),
                                                         style: TextStyle(
                                                           color: _subscriptionStatus!
                                                                   .isPremium
@@ -1526,8 +1598,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                                       ),
                                     ),
                                     SizedBox(height: isLandscape ? 10 : 16),
-
-                                    // Créateur
                                     Container(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: isLandscape ? 10 : 12,
@@ -1558,7 +1628,8 @@ class _LobbyScreenState extends State<LobbyScreen>
                                           ),
                                           SizedBox(width: isLandscape ? 6 : 8),
                                           Text(
-                                            'Créé par Ossiny Bernard',
+                                            AppTranslations.get(
+                                                'created_by_ossiny', lang),
                                             style: TextStyle(
                                               color: const Color(0xFF00CED1),
                                               fontSize: isLandscape ? 10 : 12,
@@ -1570,8 +1641,6 @@ class _LobbyScreenState extends State<LobbyScreen>
                                       ),
                                     ),
                                     SizedBox(height: isLandscape ? 12 : 20),
-
-                                    // Grille de boutons hexagonaux
                                     Wrap(
                                       spacing: isLandscape ? 12 : 20,
                                       runSpacing: isLandscape ? 12 : 20,
@@ -1580,8 +1649,10 @@ class _LobbyScreenState extends State<LobbyScreen>
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
                                           child: _buildHexagonButton(
-                                            title: 'Jouer vs IA',
-                                            subtitle: 'Entraînez-vous',
+                                            title: AppTranslations.get(
+                                                'play_vs_ai', lang),
+                                            subtitle: AppTranslations.get(
+                                                'train_yourself', lang),
                                             icon: Icons.psychology,
                                             color: const Color(0xFF00CED1),
                                             onTap: _createAIGame,
@@ -1593,8 +1664,10 @@ class _LobbyScreenState extends State<LobbyScreen>
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
                                           child: _buildHexagonButton(
-                                            title: 'Créer partie',
-                                            subtitle: 'En ligne',
+                                            title: AppTranslations.get(
+                                                'create_game', lang),
+                                            subtitle: AppTranslations.get(
+                                                'online', lang),
                                             icon: Icons.add_circle,
                                             color: const Color(0xFFFFD700),
                                             onTap: _createOnlineGame,
@@ -1609,8 +1682,10 @@ class _LobbyScreenState extends State<LobbyScreen>
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
                                           child: _buildHexagonButton(
-                                            title: 'Rejoindre',
-                                            subtitle: 'Avec ID',
+                                            title: AppTranslations.get(
+                                                'join_game', lang),
+                                            subtitle: AppTranslations.get(
+                                                'with_id', lang),
                                             icon: Icons.login,
                                             color: const Color(0xFF9c88ff),
                                             onTap: _joinGameDialog,
@@ -1625,8 +1700,10 @@ class _LobbyScreenState extends State<LobbyScreen>
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
                                           child: _buildHexagonButton(
-                                            title: 'Guide PDF',
-                                            subtitle: 'Règles & stratégies',
+                                            title: AppTranslations.get(
+                                                'pdf_guide', lang),
+                                            subtitle: AppTranslations.get(
+                                                'rules_strategies', lang),
                                             icon: Icons.book,
                                             color: const Color(0xFF32cd32),
                                             onTap: _openManual,
@@ -1635,37 +1712,39 @@ class _LobbyScreenState extends State<LobbyScreen>
                                                 () => _hoverManual = hover),
                                           ),
                                         ),
-                                        SizedBox(
-                                          width: isLandscape ? 140 : 160,
-                                          child: _buildHexagonButton(
-                                            title: 'Premium',
-                                            subtitle: 'Débloquer tout',
-                                            icon: Icons.lock_open,
-                                            color: Colors.orange,
-                                            onTap: () {
-                                              showPremiumRequestDialog(
-                                                context,
-                                                username: _username,
-                                                featureName: 'Premium',
-                                                accessType: 'PREMIUM',
-                                              ).then((requested) {
-                                                if (requested) {
+                                        if (_subscriptionStatus?.isFree ?? true)
+                                          SizedBox(
+                                            width: isLandscape ? 140 : 160,
+                                            child: _buildHexagonButton(
+                                              title: AppTranslations.get(
+                                                  'premium', lang),
+                                              subtitle: AppTranslations.get(
+                                                  'unlock_all', lang),
+                                              icon: Icons.lock_open,
+                                              color: Colors.orange,
+                                              onTap: () {
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        PaymentScreen(
+                                                            username:
+                                                                _username),
+                                                  ),
+                                                ).then((_) {
                                                   _loadSubscriptionStatus();
-                                                }
-                                              });
-                                            },
-                                            isHovered: _hoverPremium,
-                                            onHover: (hover) => setState(
-                                                () => _hoverPremium = hover),
-                                            isPremiumFeature: false,
+                                                });
+                                              },
+                                              isHovered: _hoverPremium,
+                                              onHover: (hover) => setState(
+                                                  () => _hoverPremium = hover),
+                                              isPremiumFeature: false,
+                                            ),
                                           ),
-                                        ),
                                       ],
                                     ),
                                   ],
                                 ),
-
-                                // Bottom Content (Footer)
                                 if (_isLoading)
                                   Container(
                                     padding: const EdgeInsets.all(16),
@@ -1713,72 +1792,112 @@ class _LobbyScreenState extends State<LobbyScreen>
                                               .withOpacity(0.2),
                                         ),
                                       ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              _buildDedicationName('Claude'),
-                                              _buildDedicationName('Oliver'),
-                                              _buildDedicationName('Lily'),
-                                              _buildDedicationName('Yami'),
-                                              _buildDedicationName('Sylvie'),
-                                              _buildDedicationName('Lori-Ann'),
-                                            ],
+                                          Text(
+                                            AppTranslations.get(
+                                                'dedicated_to',
+                                                Provider.of<LanguageProvider>(
+                                                        context)
+                                                    .currentLanguage),
+                                            style: TextStyle(
+                                              color: const Color(0xFFFFD700),
+                                              fontSize: isLandscape ? 12 : 14,
+                                              fontWeight: FontWeight.bold,
+                                              letterSpacing: 1.2,
+                                            ),
                                           ),
                                           SizedBox(
-                                              width: isLandscape ? 16 : 20),
-                                          Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white
-                                                  .withOpacity(0.05),
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Image.asset(
-                                              'assets/images/logo.png',
-                                              height: isLandscape ? 28 : 32,
-                                              errorBuilder:
-                                                  (context, error, stackTrace) {
-                                                return Icon(
-                                                  Icons.emoji_events,
-                                                  color:
-                                                      const Color(0xFFFFD700),
-                                                  size: isLandscape ? 28 : 32,
-                                                );
-                                              },
+                                              height: isLandscape ? 16 : 20),
+                                          SizedBox(
+                                            height: isLandscape ? 104 : 124,
+                                            child: Stack(
+                                              alignment: Alignment.center,
+                                              children: [
+                                                // ── Cercle complet 360° ──────────────────────
+                                                // Pour ajouter un prénom : ajoutez-le à la
+                                                // liste, le cercle se recalcule tout seul.
+                                                // ─────────────────────────────────────────────
+                                                ...() {
+                                                  const names = [
+                                                    'Oliver',
+                                                    'Lori-Ann',
+                                                    'Kevin',
+                                                    'Amaëlla',
+                                                    'Marvens',
+                                                    'Lily',
+                                                    'Sylvie',
+                                                    'Yami',
+                                                    'Claude',
+                                                  ];
+                                                  return List.generate(
+                                                    names.length,
+                                                    (i) => _buildNameOnCircle(
+                                                      names[i],
+                                                      i,
+                                                      names.length,
+                                                      isLandscape,
+                                                    ),
+                                                  );
+                                                }(),
+                                              ],
                                             ),
                                           ),
-                                          SizedBox(width: isLandscape ? 8 : 12),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            mainAxisSize: MainAxisSize.min,
+                                          SizedBox(
+                                              height: isLandscape ? 16 : 20),
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                'QueenChessMeta',
-                                                style: TextStyle(
-                                                  color:
-                                                      const Color(0xFFFFD700),
-                                                  fontSize:
-                                                      isLandscape ? 11 : 13,
-                                                  fontWeight: FontWeight.bold,
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.all(6),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white
+                                                      .withOpacity(0.05),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: Image.asset(
+                                                  'assets/images/logo.png',
+                                                  height: isLandscape ? 24 : 28,
+                                                  errorBuilder: (context, error,
+                                                      stackTrace) {
+                                                    return Icon(
+                                                      Icons.emoji_events,
+                                                      color: const Color(
+                                                          0xFFFFD700),
+                                                      size:
+                                                          isLandscape ? 24 : 28,
+                                                    );
+                                                  },
                                                 ),
                                               ),
-                                              Text(
-                                                '© ${DateTime.now().year}',
-                                                style: TextStyle(
-                                                  color: Colors.white
-                                                      .withOpacity(0.5),
-                                                  fontSize:
-                                                      isLandscape ? 9 : 11,
-                                                ),
+                                              SizedBox(
+                                                  width: isLandscape ? 8 : 12),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Text(
+                                                    'QueenChessMeta',
+                                                    style: TextStyle(
+                                                      color: Color(0xFFFFD700),
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '© ${DateTime.now().year}',
+                                                    style: TextStyle(
+                                                      color: Colors.white
+                                                          .withOpacity(0.5),
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ],
                                           ),
@@ -1823,4 +1942,248 @@ class HexagonClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(CustomClipper<Path> oldClipper) => false;
+}
+
+class EngineSelectionDialog extends StatefulWidget {
+  final int skillLevel;
+  final Function(String engineType) onEngineSelected;
+
+  const EngineSelectionDialog({
+    Key? key,
+    required this.skillLevel,
+    required this.onEngineSelected,
+  }) : super(key: key);
+
+  @override
+  State<EngineSelectionDialog> createState() => _EngineSelectionDialogState();
+}
+
+class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
+  String _selectedEngine = 'stockfish';
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 400),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF1a1a2e),
+              Color(0xFF16213e),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+              color: const Color(0xFFFFD700).withOpacity(0.3), width: 2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.psychology,
+                      color: Color(0xFFFFD700), size: 28),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Choisir le moteur IA',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white70),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _buildEngineOption(
+                engineType: 'stockfish',
+                title: '🐟 Stockfish',
+                subtitle: 'Moteur professionnel (2200+ ELO)',
+                description:
+                    'Le moteur d\'échecs le plus puissant au monde. Utilisé par les champions.',
+                icon: Icons.star,
+                gradient: const [Color(0xFF0055A4), Color(0xFF00CED1)],
+              ),
+              const SizedBox(height: 16),
+              _buildEngineOption(
+                engineType: 'alpha-beta',
+                title: '🧠 Alpha-Beta',
+                subtitle: 'Algorithme Python personnalisé',
+                description:
+                    'Notre propre moteur développé avec l\'algorithme Alpha-Beta. Plus rapide.',
+                icon: Icons.code,
+                gradient: const [Color(0xFFFF6347), Color(0xFFFFD700)],
+              ),
+              const SizedBox(height: 24),
+              Container(
+                width: double.infinity,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFFD700), Color(0xFF00CED1)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFD700).withOpacity(0.4),
+                      blurRadius: 15,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                      widget.onEngineSelected(_selectedEngine);
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: const Center(
+                      child: Text(
+                        'DÉMARRER LA PARTIE',
+                        style: TextStyle(
+                          color: Color(0xFF1a1a2e),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEngineOption({
+    required String engineType,
+    required String title,
+    required String subtitle,
+    required String description,
+    required IconData icon,
+    required List<Color> gradient,
+  }) {
+    final isSelected = _selectedEngine == engineType;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedEngine = engineType;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? LinearGradient(colors: gradient)
+              : LinearGradient(
+                  colors: [
+                    Colors.white.withOpacity(0.1),
+                    Colors.white.withOpacity(0.05),
+                  ],
+                ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected
+                ? gradient[0].withOpacity(0.8)
+                : Colors.white.withOpacity(0.2),
+            width: isSelected ? 3 : 1.5,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: gradient[0].withOpacity(0.4),
+                    blurRadius: 20,
+                    spreadRadius: 2,
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? Colors.white.withOpacity(0.2)
+                    : Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: isSelected ? Colors.white : Colors.white70,
+                size: 32,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isSelected ? Colors.white : Colors.white70,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isSelected ? Colors.white : Colors.white54,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isSelected ? Colors.white70 : Colors.white38,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check,
+                  color: gradient[0],
+                  size: 20,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

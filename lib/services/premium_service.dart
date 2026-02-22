@@ -8,54 +8,79 @@ class PremiumService {
 
   static String get _baseUrl {
     if (_isProduction) {
-      return 'https://queen-chess-backend.onrender.com';
+      return 'https://chessmeta.pythonanywhere.com';
     } else {
-      return 'https://queen-chess-backend.onrender.com';
+      return 'https://chessmeta.pythonanywhere.com';
     }
   }
 
-  /// Vérifier le statut d'abonnement d'un utilisateur
-  /// 🔥 CORRECTION: Utilise get-or-create au lieu de get
+  /// ✅ CORRIGÉ: Vérifier le statut d'abonnement en appelant l'endpoint du profil utilisateur
   static Future<SubscriptionStatus> checkSubscriptionStatus(
       String username) async {
     try {
       print('🔐 Vérification statut premium pour: $username');
 
-      // ✅ CORRIGÉ: Utilise get-or-create pour NE JAMAIS recréer le profil
-      final url = Uri.parse('$_baseUrl/api/game/profiles/get-or-create/');
+      // ✅ CORRECTION: Appelle l'endpoint qui retourne le VRAI statut
+      final url = Uri.parse('$_baseUrl/api/game/profiles/$username/');
 
-      final response = await http
-          .post(
-            url,
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode({'username': username}),
-          )
-          .timeout(
-            const Duration(seconds: 10),
-          );
+      print('📡 [PREMIUM] URL: $url');
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ).timeout(
+        const Duration(seconds: 10),
+      );
+
+      print('📡 [PREMIUM] Status: ${response.statusCode}');
+      print('📡 [PREMIUM] Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
+        // ✅ Le backend retourne subscription_type directement
         final subscriptionType = data['subscription_type'] ?? 'FREE';
-        final isActive = data['subscription_active'] ?? false;
-        final canMultiplayer = data['can_multiplayer'] ?? false;
-        final canLessons = data['can_lessons'] ?? false;
 
-        print('✅ Statut récupéré: $subscriptionType (Actif: $isActive)');
+        print('✅ [PREMIUM] Subscription reçue du backend: $subscriptionType');
+
+        // Déterminer les permissions en fonction du type
+        bool isActive = true;
+        bool canMultiplayer = false;
+        bool canLessons = false;
+
+        if (subscriptionType == 'PREMIUM') {
+          canMultiplayer = true;
+          canLessons = true;
+        } else if (subscriptionType == 'STUDENT') {
+          canMultiplayer = false;
+          canLessons = true;
+        } else {
+          // FREE
+          canMultiplayer = false;
+          canLessons = false;
+        }
+
+        print('✅ Statut déterminé: $subscriptionType');
+        print('   - Multiplayer: $canMultiplayer');
+        print('   - Lessons: $canLessons');
 
         return SubscriptionStatus(
           type: subscriptionType,
           isActive: isActive,
           canAccessMultiplayer: canMultiplayer,
           canAccessLessons: canLessons,
-          expiresAt: data['subscription_expires'],
+          expiresAt: data['premium_expires_at'],
         );
       } else if (response.statusCode == 404) {
-        print('⚠️ Profil non trouvé - Création automatique en FREE');
+        print('⚠️ Profil non trouvé pour: $username');
+        print('⚠️ Création automatique en FREE');
+
+        // Créer le profil s'il n'existe pas
+        await _createProfile(username);
+
         return SubscriptionStatus(
           type: 'FREE',
           isActive: true,
@@ -64,6 +89,7 @@ class PremiumService {
         );
       } else {
         print('❌ Erreur HTTP ${response.statusCode}');
+        print('❌ Body: ${response.body}');
         return SubscriptionStatus(
           type: 'FREE',
           isActive: true,
@@ -79,6 +105,38 @@ class PremiumService {
         canAccessMultiplayer: false,
         canAccessLessons: false,
       );
+    }
+  }
+
+  /// Créer un profil s'il n'existe pas
+  static Future<void> _createProfile(String username) async {
+    try {
+      print('🆕 Création profil pour: $username');
+
+      final url = Uri.parse('$_baseUrl/api/game/profiles/create/');
+
+      final response = await http
+          .post(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({
+              'username': username,
+              'bio': 'Nouveau joueur d\'échecs',
+              'avatar_color': '#FF6B6B',
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        print('✅ Profil créé');
+      } else {
+        print('⚠️ Erreur création profil: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('❌ Exception création profil: $e');
     }
   }
 

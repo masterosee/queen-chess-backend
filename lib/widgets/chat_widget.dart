@@ -24,7 +24,7 @@ class ChatMessage {
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
-      id: json['id'] ?? 0, // ✅ FIX : Valeur par défaut si manquant
+      id: json['id'] ?? 0,
       playerId: json['player_id'] ?? 0,
       username: json['username'] ?? 'Anonyme',
       avatarColor: json['avatar_color'] ?? '#6A11CB',
@@ -32,11 +32,20 @@ class ChatMessage {
       message: json['message'] ?? '',
       timestamp: json['timestamp'] != null
           ? DateTime.parse(json['timestamp'])
-          : DateTime.now(), // ✅ FIX : DateTime.now() si manquant
+          : DateTime.now(),
       isSystem: json['is_system'] ?? false,
     );
   }
 }
+
+// ── Couleurs du thème chat ────────────────────────────────────────────
+const _kNeonGreen = Color(0xFF39FF14); // vert fluo principal
+const _kNeonDim = Color(0xFF28CC0F); // vert fluo atténué
+const _kBgDark = Color(0xFF0D0D1A); // fond principal très sombre
+const _kBgCard = Color(0xFF161628); // fond des bulles adversaire
+const _kBgMe = Color(0xFF1B1040); // fond des bulles « moi »
+const _kBorder = Color(0xFF39FF1440); // bordure verte semi-transparente
+// ─────────────────────────────────────────────────────────────────────
 
 class ChatWidget extends StatefulWidget {
   final int currentPlayerId;
@@ -87,7 +96,6 @@ class _ChatWidgetState extends State<ChatWidget> {
   void _sendMessage() {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
-
     widget.onSendMessage(text);
     _messageController.clear();
   }
@@ -104,36 +112,44 @@ class _ChatWidgetState extends State<ChatWidget> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _kBgDark,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border.all(color: _kNeonGreen.withOpacity(0.3), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+            color: _kNeonGreen.withOpacity(0.15),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
       child: Column(
         children: [
-          // En-tête
+          // ── En-tête ────────────────────────────────────────────────
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.deepPurple.withOpacity(0.1),
+              color: _kNeonGreen.withOpacity(0.08),
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(20)),
+              border: Border(
+                bottom: BorderSide(
+                  color: _kNeonGreen.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.chat_bubble, color: Colors.deepPurple),
+                const Icon(Icons.chat_bubble, color: _kNeonGreen, size: 20),
                 const SizedBox(width: 8),
                 const Text(
                   'Chat',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.deepPurple,
+                    color: _kNeonGreen,
+                    shadows: [Shadow(color: _kNeonGreen, blurRadius: 8)],
                   ),
                 ),
                 const Spacer(),
@@ -141,14 +157,14 @@ class _ChatWidgetState extends State<ChatWidget> {
                   '${widget.messages.length} messages',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey[600],
+                    color: _kNeonGreen.withOpacity(0.6),
                   ),
                 ),
               ],
             ),
           ),
 
-          // Liste des messages
+          // ── Liste des messages ──────────────────────────────────────
           Expanded(
             child: widget.messages.isEmpty
                 ? Center(
@@ -156,12 +172,12 @@ class _ChatWidgetState extends State<ChatWidget> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.chat_outlined,
-                            size: 64, color: Colors.grey[300]),
+                            size: 64, color: _kNeonGreen.withOpacity(0.25)),
                         const SizedBox(height: 16),
                         Text(
                           'Aucun message',
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: _kNeonGreen.withOpacity(0.6),
                             fontSize: 16,
                           ),
                         ),
@@ -169,7 +185,7 @@ class _ChatWidgetState extends State<ChatWidget> {
                         Text(
                           'Commencez la conversation !',
                           style: TextStyle(
-                            color: Colors.grey[400],
+                            color: _kNeonGreen.withOpacity(0.4),
                             fontSize: 14,
                           ),
                         ),
@@ -183,59 +199,82 @@ class _ChatWidgetState extends State<ChatWidget> {
                     itemBuilder: (context, index) {
                       final msg = widget.messages[index];
                       final isMe = msg.playerId == widget.currentPlayerId;
-
                       return _buildMessageBubble(msg, isMe);
                     },
                   ),
           ),
 
-          // Indicateur de frappe
+          // ── Indicateur de frappe ────────────────────────────────────
           if (widget.typingUsername != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Row(
                 children: [
                   Text(
                     '${widget.typingUsername} est en train d\'écrire',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: _kNeonGreen.withOpacity(0.7),
                       fontStyle: FontStyle.italic,
                     ),
                   ),
                   const SizedBox(width: 8),
                   SizedBox(
-                    width: 16,
-                    height: 16,
+                    width: 14,
+                    height: 14,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor:
-                          AlwaysStoppedAnimation<Color>(Colors.grey[400]!),
+                          const AlwaysStoppedAnimation<Color>(_kNeonGreen),
                     ),
                   ),
                 ],
               ),
             ),
 
-          // Zone de saisie
+          // ── Zone de saisie ──────────────────────────────────────────
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
-              border: Border(top: BorderSide(color: Colors.grey[300]!)),
+              color: _kBgCard,
+              border: Border(
+                top: BorderSide(
+                  color: _kNeonGreen.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _messageController,
+                    style: const TextStyle(
+                      color: _kNeonGreen,
+                      fontSize: 14,
+                    ),
+                    cursorColor: _kNeonGreen,
                     decoration: InputDecoration(
                       hintText: 'Tapez votre message...',
+                      hintStyle: TextStyle(
+                        color: _kNeonGreen.withOpacity(0.35),
+                        fontSize: 14,
+                      ),
                       filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
+                      fillColor: _kBgDark,
+                      enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(25),
-                        borderSide: BorderSide.none,
+                        borderSide: BorderSide(
+                          color: _kNeonGreen.withOpacity(0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(25),
+                        borderSide: const BorderSide(
+                          color: _kNeonGreen,
+                          width: 2,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -253,12 +292,19 @@ class _ChatWidgetState extends State<ChatWidget> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.deepPurple,
+                  decoration: BoxDecoration(
+                    color: _kNeonGreen.withOpacity(0.15),
                     shape: BoxShape.circle,
+                    border: Border.all(color: _kNeonGreen, width: 1.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kNeonGreen.withOpacity(0.4),
+                        blurRadius: 10,
+                      ),
+                    ],
                   ),
                   child: IconButton(
-                    icon: const Icon(Icons.send, color: Colors.white),
+                    icon: const Icon(Icons.send, color: _kNeonGreen),
                     onPressed: _sendMessage,
                   ),
                 ),
@@ -271,20 +317,25 @@ class _ChatWidgetState extends State<ChatWidget> {
   }
 
   Widget _buildMessageBubble(ChatMessage msg, bool isMe) {
+    // ── Message système ─────────────────────────────────────────────
     if (msg.isSystem) {
       return Center(
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.grey[300],
+            color: _kNeonGreen.withOpacity(0.08),
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: _kNeonGreen.withOpacity(0.3),
+              width: 1,
+            ),
           ),
           child: Text(
             msg.message,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey[700],
+              color: _kNeonGreen.withOpacity(0.8),
               fontStyle: FontStyle.italic,
             ),
           ),
@@ -292,6 +343,7 @@ class _ChatWidgetState extends State<ChatWidget> {
       );
     }
 
+    // ── Bulle normale ───────────────────────────────────────────────
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -299,8 +351,8 @@ class _ChatWidgetState extends State<ChatWidget> {
             isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Avatar adversaire
           if (!isMe) ...[
-            // Avatar
             CircleAvatar(
               radius: 16,
               backgroundColor: _parseColor(msg.avatarColor),
@@ -316,53 +368,80 @@ class _ChatWidgetState extends State<ChatWidget> {
             const SizedBox(width: 8),
           ],
 
-          // Bulle de message
+          // Contenu
           Flexible(
             child: Column(
               crossAxisAlignment:
                   isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
+                // Nom de l'adversaire
                 if (!isMe)
                   Padding(
                     padding: const EdgeInsets.only(left: 8, bottom: 4),
                     child: Text(
                       msg.username,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.grey[700],
+                        color: _kNeonGreen,
+                        shadows: [Shadow(color: _kNeonGreen, blurRadius: 6)],
                       ),
                     ),
                   ),
+
+                // Bulle
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: isMe ? Colors.deepPurple : Colors.grey[200],
+                    color: isMe ? _kBgMe : _kBgCard,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(16),
                       topRight: const Radius.circular(16),
                       bottomLeft: Radius.circular(isMe ? 16 : 4),
                       bottomRight: Radius.circular(isMe ? 4 : 16),
                     ),
+                    border: Border.all(
+                      color: isMe
+                          ? _kNeonGreen.withOpacity(0.5)
+                          : _kNeonGreen.withOpacity(0.25),
+                      width: 1.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kNeonGreen.withOpacity(isMe ? 0.15 : 0.08),
+                        blurRadius: 8,
+                      ),
+                    ],
                   ),
                   child: Text(
                     msg.message,
                     style: TextStyle(
-                      color: isMe ? Colors.white : Colors.black87,
+                      color: isMe ? _kNeonGreen : _kNeonDim,
                       fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      shadows: [
+                        Shadow(
+                          color: isMe
+                              ? _kNeonGreen.withOpacity(0.6)
+                              : _kNeonGreen.withOpacity(0.3),
+                          blurRadius: 6,
+                        ),
+                      ],
                     ),
                   ),
                 ),
+
+                // Horodatage
                 Padding(
                   padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
                   child: Text(
                     DateFormat('HH:mm').format(msg.timestamp),
                     style: TextStyle(
                       fontSize: 10,
-                      color: Colors.grey[600],
+                      color: _kNeonGreen.withOpacity(0.4),
                     ),
                   ),
                 ),
@@ -370,9 +449,9 @@ class _ChatWidgetState extends State<ChatWidget> {
             ),
           ),
 
+          // Avatar « moi »
           if (isMe) ...[
             const SizedBox(width: 8),
-            // Avatar
             CircleAvatar(
               radius: 16,
               backgroundColor: _parseColor(msg.avatarColor),
