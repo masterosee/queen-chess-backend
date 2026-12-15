@@ -74,6 +74,7 @@ def create_game(request):
             'color': player.color,
             'status': game.status,
             'fen': game.fen,
+            'time_per_player': game.time_per_player,
             'message': f'Partie créée avec succès - Vous êtes {player.color}',
             'all_players': all_players,
             'opponent': None
@@ -143,6 +144,7 @@ def join_game(request, game_id):
             'color': player.color,
             'status': game.status,
             'fen': game.fen,
+            'time_per_player': game.time_per_player,
             'message': f'Partie rejointe avec succès - Vous êtes {player.color}',
             'all_players': all_players,
             'opponent': opponent
