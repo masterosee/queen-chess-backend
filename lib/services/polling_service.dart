@@ -217,13 +217,14 @@ class PollingService {
   Future<void> sendMove({
     required int playerId,
     required String from,
-    required String to,
+    required String to, String? promotion,
   }) async {
     if (_gameId == null) return;
     final m = <String, dynamic>{
       'player_id': playerId,
       'from': from,
       'to': to,
+      if (promotion != null) 'promotion': promotion,
     };
     if (await _postMove(m)) {
       _pendingMove = null;

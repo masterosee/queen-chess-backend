@@ -1093,6 +1093,16 @@ class _LobbyScreenState extends State<LobbyScreen>
   }
 
   /// Dialog d'erreur serveur
+  String _offlineMessage(dynamic lang) {
+    const msgs = {
+      'fr': 'Impossible de se connecter. V\u00e9rifie ta connexion Internet puis r\u00e9essaie.',
+      'en': 'Unable to connect. Check your Internet connection and try again.',
+      'es': 'No se pudo conectar. Verifica tu conexi\u00f3n a Internet e int\u00e9ntalo de nuevo.',
+      'ht': 'Pa kapab konekte. Verifye koneksyon Ent\u00e8n\u00e8t ou epi eseye ank\u00f2.',
+    };
+    return msgs[lang.toString()] ?? msgs['en']!;
+  }
+
   Future<void> _showServerErrorDialog() async {
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
@@ -1112,34 +1122,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             ),
           ],
         ),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Le serveur Django n\'est pas démarré.',
-              style: TextStyle(color: Colors.white70),
-            ),
-            SizedBox(height: 10),
-            Text(
-              'Pour démarrer le serveur :',
-              style:
-                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 5),
-            Text('1. Ouvrez un terminal',
-                style: TextStyle(color: Color(0xFF00CED1))),
-            Text('2. cd chess_backend',
-                style: TextStyle(color: Color(0xFF00CED1))),
-            Text('3. python manage.py runserver',
-                style: TextStyle(color: Color(0xFF00CED1))),
-            SizedBox(height: 10),
-            Text(
-              'Le mode hors ligne et contre IA restent disponibles.',
-              style: TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-          ],
-        ),
+        content: Text(_offlineMessage(lang), style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

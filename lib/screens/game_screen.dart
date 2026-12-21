@@ -1,4 +1,4 @@
-﻿import '../widgets/haiti_theme_button.dart';
+import '../widgets/haiti_theme_button.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -693,6 +693,73 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _onMove(String from, String to) {
+    if (_isPromotionMove(from, to)) {
+      _askPromotion(_game.turn == chess_lib.Color.WHITE).then((p) {
+        if (p != null && mounted) _applyMove(from, to, p);
+      });
+      return;
+    }
+    _applyMove(from, to);
+  }
+
+  /// Vrai quand un pion atteint la derniere rangee par un coup legal.
+  bool _isPromotionMove(String from, String to) {
+    try {
+      final piece = _game.get(from);
+      if (piece == null || piece.type != chess_lib.PieceType.PAWN) return false;
+      final rank = to.substring(1);
+      final last = (piece.color == chess_lib.Color.WHITE && rank == '8') ||
+          (piece.color == chess_lib.Color.BLACK && rank == '1');
+      if (!last) return false;
+      final dynamic res = _game.moves({'square': from, 'verbose': true});
+      if (res is Iterable) {
+        for (final m in res) {
+          if (m is Map && m['to'] == to) return true;
+        }
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Boite de choix : Dame, Tour, Fou ou Cavalier. Null = coup annule.
+  Future<String?> _askPromotion(bool white) {
+    final c = white ? 'w' : 'b';
+    const pieces = [['q', 'Q'], ['r', 'R'], ['b', 'B'], ['n', 'N']];
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.black.withOpacity(0.85),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        content: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final p in pieces)
+              InkWell(
+                onTap: () => Navigator.pop(ctx, p[0]),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB58863),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFFD700), width: 1.5),
+                  ),
+                  child: Image.asset('assets/pieces/$c${p[1]}.png', fit: BoxFit.contain),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _applyMove(String from, String to, [String promotion = 'q']) {
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     if (widget.isOnline && !widget.vsAI) {
@@ -708,7 +775,7 @@ class _GameScreenState extends State<GameScreen> {
         return;
       }
     }
-    final result = _game.move({'from': from, 'to': to, 'promotion': 'q'});
+    final result = _game.move({'from': from, 'to': to, 'promotion': promotion});
     if (result == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('❌ ${AppTranslations.get('illegal_move', lang)} !'),
@@ -727,9 +794,9 @@ class _GameScreenState extends State<GameScreen> {
     });
     if (widget.isOnline) {
       if (ApiConfig.isProduction)
-        _pollingService.sendMove(playerId: widget.playerId, from: from, to: to);
+        _pollingService.sendMove(playerId: widget.playerId, from: from, to: to, promotion: promotion);
       else
-        _wsService.sendMove(playerId: widget.playerId, from: from, to: to);
+        _wsService.sendMove(playerId: widget.playerId, from: from, to: to, promotion: promotion);
     }
     if (widget.vsAI && !_game.game_over) {
       Future.delayed(const Duration(milliseconds: 300), () {
@@ -788,7 +855,7 @@ class _GameScreenState extends State<GameScreen> {
             final from = moveUci.substring(0, 2);
             final to = moveUci.substring(2, 4);
             final result =
-                _game.move({'from': from, 'to': to, 'promotion': 'q'});
+                _game.move({'from': from, 'to': to, 'promotion': (moveUci.length >= 5 ? moveUci.substring(4, 5) : 'q')});
             if (result != null) {
               _moveHistory.add({
                 'move': '$from-$to',
