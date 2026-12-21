@@ -44,13 +44,17 @@ class GameService {
 
   /// Crée une nouvelle partie
   /// Retourne: {game_id, player_id, color, status, fen, message}
-  static Future<Map<String, dynamic>> createGame(String username) async {
+  static Future<Map<String, dynamic>> createGame(String username,
+      {int? timePerPlayer}) async {
     try {
       final response = await http
           .post(
             Uri.parse('$baseUrl/create/'),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'username': username}),
+            body: jsonEncode({
+              'username': username,
+              if (timePerPlayer != null) 'time_per_player': timePerPlayer,
+            }),
           )
           .timeout(timeout);
 

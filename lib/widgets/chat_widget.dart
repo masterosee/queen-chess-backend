@@ -41,9 +41,9 @@ class ChatMessage {
 // ── Couleurs du thème chat ────────────────────────────────────────────
 const _kNeonGreen = Color(0xFF39FF14); // vert fluo principal
 const _kNeonDim = Color(0xFF28CC0F); // vert fluo atténué
-const _kBgDark = Color(0xFF0D0D1A); // fond principal très sombre
-const _kBgCard = Color(0xFF161628); // fond des bulles adversaire
-const _kBgMe = Color(0xFF1B1040); // fond des bulles « moi »
+const _kBgDark = Color(0x590D0D1A); // fond principal très sombre
+const _kBgCard = Color(0x66161628); // fond des bulles adversaire
+const _kBgMe = Color(0x731B1040); // fond des bulles « moi »
 const _kBorder = Color(0xFF39FF1440); // bordure verte semi-transparente
 // ─────────────────────────────────────────────────────────────────────
 

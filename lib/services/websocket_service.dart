@@ -13,7 +13,7 @@ class WebSocketService {
   bool _isConnecting = false;
   bool _isDisposed = false;
   int _reconnectAttempts = 0;
-  static const int _maxReconnectAttempts = 5;
+  static const int _maxReconnectAttempts = 1000000;
   Timer? _reconnectTimer;
   StreamSubscription? _streamSubscription;
 
@@ -68,6 +68,7 @@ class WebSocketService {
       _streamSubscription = _channel!.stream.listen(
         (message) {
           if (_isDisposed) return;
+          _reconnectAttempts = 0;
 
           try {
             final data = json.decode(message);
@@ -97,7 +98,7 @@ class WebSocketService {
       );
 
       _isConnecting = false;
-      _reconnectAttempts = 0; // 🔥 Reset après succès
+      // (compteur remis a zero a la reception du premier message)
       print('✅ WebSocket connecté avec succès');
     } catch (e) {
       print('❌ Erreur connexion WebSocket: $e');
@@ -129,9 +130,11 @@ class WebSocketService {
     }
 
     // Délai exponentiel: 1s, 2s, 4s, 8s, 10s (max)
+    final n = _reconnectAttempts < 1 ? 1 : _reconnectAttempts;
     final delay = Duration(
-        milliseconds:
-            (1000 * (1 << (_reconnectAttempts - 1))).clamp(1000, 10000));
+        milliseconds: n >= 5
+            ? 10000
+            : (1000 * (1 << (n - 1))).clamp(1000, 10000).toInt());
 
     print('⏳ Reconnexion dans ${delay.inSeconds}s...');
 

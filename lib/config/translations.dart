@@ -759,6 +759,32 @@ class AppTranslations {
       'ko': 'PDF 가이드',
       'ht': 'Gid PDF',
     },
+
+    'learn_chess_3d': {
+      'fr': 'Apprendre les échecs en 3D',
+      'en': 'Learn chess in 3D',
+      'es': 'Aprender ajedrez en 3D',
+      'de': 'Schach in 3D lernen',
+      'zh': '3D学习国际象棋',
+      'ar': 'تعلّم الشطرنج بالأبعاد الثلاثية',
+      'vi': 'Học cờ vua 3D',
+      'ja': '3Dでチェスを学ぶ',
+      'ko': '3D로 체스 배우기',
+      'ht': 'Aprann echèk an 3D',
+    },
+    'learn_3d_sub': {
+      'fr': 'Cours interactifs',
+      'en': 'Interactive lessons',
+      'es': 'Lecciones interactivas',
+      'de': 'Interaktive Lektionen',
+      'zh': '互动课程',
+      'ar': 'دروس تفاعلية',
+      'vi': 'Bài học tương tác',
+      'ja': 'インタラクティブなレッスン',
+      'ko': '인터랙티브 수업',
+      'ht': 'Leson entèaktif',
+    },
+
     'rules_strategies': {
       'fr': 'Règles & stratégies',
       'en': 'Rules & strategies',

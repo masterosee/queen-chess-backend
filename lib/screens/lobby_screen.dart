@@ -11,6 +11,9 @@ import 'package:permission_handler/permission_handler.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:url_launcher/url_launcher.dart';
+import '../widgets/learn3d_button.dart';
+import '../widgets/variant_button.dart';
+import '../widgets/hex_icon_button.dart';
 import 'package:flutter/services.dart';
 import '../services/game_service.dart';
 import '../services/premium_service.dart';
@@ -49,6 +52,7 @@ class _LobbyScreenState extends State<LobbyScreen>
   bool _hoverCreate = false;
   bool _hoverJoin = false;
   bool _hoverManual = false;
+  bool _hoverVariant = false;
   bool _hoverPremium = false;
 
   // Controllers d'animation
@@ -175,7 +179,7 @@ class _LobbyScreenState extends State<LobbyScreen>
   }
 
   /// Dialog de sélection du temps de jeu
-  Future<int?> _showTimerSelectionDialog() async {
+    Future<int?> _showTimerSelectionDialog({bool allowUnlimited = true}) async {
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
 
@@ -213,14 +217,22 @@ class _LobbyScreenState extends State<LobbyScreen>
                   AppTranslations.get('classic', lang)),
               _buildTimeOption(context, 30, '30 minutes',
                   AppTranslations.get('long_game', lang)),
-              const Divider(height: 30, color: Colors.white24),
-              _buildTimeOption(
-                context,
-                null,
-                AppTranslations.get('unlimited', lang),
-                AppTranslations.get('free_game', lang),
-                isUnlimited: true,
-              ),
+              _buildTimeOption(context, 45, '45 minutes',
+                  AppTranslations.get('long_game', lang)),
+              _buildTimeOption(context, 60, '60 minutes',
+                  AppTranslations.get('long_game', lang)),
+              _buildTimeOption(context, 90, '90 minutes',
+                  AppTranslations.get('long_game', lang)),
+                         if (allowUnlimited) ...[
+                const Divider(height: 30, color: Colors.white24),
+                _buildTimeOption(
+                  context,
+                  null,
+                  AppTranslations.get('unlimited', lang),
+                  AppTranslations.get('free_game', lang),
+                  isUnlimited: true,
+                ),
+              ],
             ],
           ),
         ),
@@ -312,12 +324,12 @@ class _LobbyScreenState extends State<LobbyScreen>
       return;
     }
 
-    final timeMinutes = await _showTimerSelectionDialog();
+      final timeMinutes = await _showTimerSelectionDialog(allowUnlimited: false);
     if (timeMinutes == null || !mounted) return;
 
     setState(() => _isLoading = true);
     try {
-      final gameData = await GameService.createGame(_username);
+      final gameData = await GameService.createGame(_username, timePerPlayer: timeMinutes);
       if (!mounted) return;
 
       final gameId = gameData['game_id'];
@@ -467,8 +479,8 @@ class _LobbyScreenState extends State<LobbyScreen>
       return;
     }
 
-    final selectedTime = await _showTimerSelectionDialog();
-    if (selectedTime == null || !mounted) return;
+    // Le temps est impose par le createur (enregistre sur le serveur)
+    if (!mounted) return;
 
     final parsedId = int.tryParse(gameId);
     if (parsedId == null) {
@@ -491,7 +503,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             color: 'black',
             isOnline: true,
             opponentName: gameData['host_name'] ?? 'Hôte',
-            timePerPlayerMinutes: selectedTime,
+            timePerPlayerMinutes: (gameData['time_per_player'] as num?)?.toInt(),
           ),
         ),
       );
@@ -867,6 +879,69 @@ class _LobbyScreenState extends State<LobbyScreen>
   }
 
   /// Ouvrir le manuel PDF
+  Future<void> _openVariant() async {
+    // Lien desactive temporairement (site encore en construction).
+    // Pour le reactiver, remplacer _showComingSoon(); par :
+    // await launchUrl(Uri.parse('https://chessqueenmeta-ossinyb.web.app/'),
+    //     mode: LaunchMode.externalApplication);
+    _showComingSoon();
+  }
+
+  /// Petit message elegant "Bientot disponible" (transparent, halo vert)
+  void _showComingSoon() {
+    if (!mounted) return;
+    final screenW = MediaQuery.of(context).size.width;
+    final w = screenW < 392 ? screenW - 32 : 360.0;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      width: w,
+      padding: EdgeInsets.zero,
+      duration: const Duration(milliseconds: 2400),
+      content: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0A1622).withOpacity(0.85),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: const Color(0xFF00E676).withOpacity(0.6), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00E676).withOpacity(0.25),
+              blurRadius: 14,
+            ),
+          ],
+        ),
+        child: const Text(
+          'Bient\u00f4t disponible  \u00b7  Available soon  \u00b7  Pr\u00f3ximamente',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.3,
+          ),
+        ),
+      ),
+    ));
+  }
+  static const String _learn3dUrl = 'https://chess-classroom-ml3m.onrender.com/accounts/login/';
+
+  Future<void> _openLearn3D() async {
+    if (_learn3dUrl.contains('REMPLACE')) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Bient\u00f4t disponible  |  Coming soon  |  Pr\u00f3ximamente')));
+      }
+      return;
+    }
+    await launchUrl(Uri.parse(_learn3dUrl),
+        mode: LaunchMode.externalApplication);
+  }
+
   Future<void> _openManual() async {
     const pdfUrl =
         'https://drive.google.com/file/d/1SwB6mWoFRD0FoH_y6kozCW5SSxovQx2o/view?usp=sharing';
@@ -1623,7 +1698,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                                         children: [
                                           Icon(
                                             Icons.code,
-                                            color: const Color(0xFF00CED1),
+                                            color: const Color(0xFF00FF88),
                                             size: isLandscape ? 14 : 16,
                                           ),
                                           SizedBox(width: isLandscape ? 6 : 8),
@@ -1631,11 +1706,11 @@ class _LobbyScreenState extends State<LobbyScreen>
                                             AppTranslations.get(
                                                 'created_by_ossiny', lang),
                                             style: TextStyle(
-                                              color: const Color(0xFF00CED1),
+                                              color: const Color(0xFF00FF88),
                                               fontSize: isLandscape ? 10 : 12,
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: 0.5,
-                                            ),
+                                             shadows: [Shadow(color: Color(0xFF00FF88), blurRadius: 8)],),
                                           ),
                                         ],
                                       ),
@@ -1648,70 +1723,21 @@ class _LobbyScreenState extends State<LobbyScreen>
                                       children: [
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
-                                          child: _buildHexagonButton(
-                                            title: AppTranslations.get(
-                                                'play_vs_ai', lang),
-                                            subtitle: AppTranslations.get(
-                                                'train_yourself', lang),
-                                            icon: Icons.psychology,
-                                            color: const Color(0xFF00CED1),
-                                            onTap: _createAIGame,
-                                            isHovered: _hoverIA,
-                                            onHover: (hover) => setState(
-                                                () => _hoverIA = hover),
-                                          ),
+                                          child: HexIconButton(title: AppTranslations.get('play_vs_ai', lang), subtitle: AppTranslations.get('train_yourself', lang), icon: Icons.psychology, color: const Color(0xFF00CED1), onTap: _createAIGame),
                                         ),
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
-                                          child: _buildHexagonButton(
-                                            title: AppTranslations.get(
-                                                'create_game', lang),
-                                            subtitle: AppTranslations.get(
-                                                'online', lang),
-                                            icon: Icons.add_circle,
-                                            color: const Color(0xFFFFD700),
-                                            onTap: _createOnlineGame,
-                                            isHovered: _hoverCreate,
-                                            onHover: (hover) => setState(
-                                                () => _hoverCreate = hover),
-                                            isPremiumFeature:
-                                                _subscriptionStatus?.isFree ??
-                                                    true,
-                                          ),
+                                          child: HexIconButton(title: AppTranslations.get('create_game', lang), subtitle: AppTranslations.get('online', lang), icon: Icons.add_circle, color: const Color(0xFFFFD700), locked: _subscriptionStatus?.isFree ?? true, onTap: _createOnlineGame),
                                         ),
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
-                                          child: _buildHexagonButton(
-                                            title: AppTranslations.get(
-                                                'join_game', lang),
-                                            subtitle: AppTranslations.get(
-                                                'with_id', lang),
-                                            icon: Icons.login,
-                                            color: const Color(0xFF9c88ff),
-                                            onTap: _joinGameDialog,
-                                            isHovered: _hoverJoin,
-                                            onHover: (hover) => setState(
-                                                () => _hoverJoin = hover),
-                                            isPremiumFeature:
-                                                _subscriptionStatus?.isFree ??
-                                                    true,
-                                          ),
+                                          child: HexIconButton(title: AppTranslations.get('join_game', lang), subtitle: AppTranslations.get('with_id', lang), icon: Icons.login, color: const Color(0xFF9c88ff), locked: _subscriptionStatus?.isFree ?? true, onTap: _joinGameDialog),
                                         ),
                                         SizedBox(
                                           width: isLandscape ? 140 : 160,
-                                          child: _buildHexagonButton(
-                                            title: AppTranslations.get(
-                                                'pdf_guide', lang),
-                                            subtitle: AppTranslations.get(
-                                                'rules_strategies', lang),
-                                            icon: Icons.book,
-                                            color: const Color(0xFF32cd32),
-                                            onTap: _openManual,
-                                            isHovered: _hoverManual,
-                                            onHover: (hover) => setState(
-                                                () => _hoverManual = hover),
-                                          ),
+                                          child: HexIconButton(title: AppTranslations.get('learn_chess_3d', lang), subtitle: AppTranslations.get('learn_3d_sub', lang), color: const Color(0xFF00E676), shadowColor: const Color(0xFF008744), onTap: _openLearn3D),
                                         ),
+                                        SizedBox(width: isLandscape ? 140 : 160, child: HexIconButton(title: VariantTexts.title(lang), subtitle: VariantTexts.sub(lang), color: const Color(0xFFFFD54F), shadowColor: const Color(0xFF9A6B00), onTap: _openVariant)),
                                         if (_subscriptionStatus?.isFree ?? true)
                                           SizedBox(
                                             width: isLandscape ? 140 : 160,

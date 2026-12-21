@@ -34,3 +34,14 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+*.bak*
+*.version_actuelle
+*.avec_gameFinished
+board3d_dump.txt
+chat_dump.txt
+chat_extraits.txt
+contexte_3d.txt
+extraits.txt
+fin_partie.txt
+polling.txt

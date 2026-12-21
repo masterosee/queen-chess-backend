@@ -1,19 +1,39 @@
+﻿import '../widgets/haiti_theme_button.dart';
+import 'dart:ui' as ui;
 import 'dart:async';
+import 'dart:ui' as ui;
 import '../config/api_config.dart';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 import 'package:chess/chess.dart' as chess_lib;
+import 'dart:ui' as ui;
 import 'package:http/http.dart' as http;
+import 'dart:ui' as ui;
 import 'dart:convert';
+import 'dart:ui' as ui;
 import '../widgets/custom_chess_board.dart';
+import 'dart:ui' as ui;
+import '../widgets/game_board.dart';
+import 'dart:ui' as ui;
 import '../widgets/chat_widget.dart';
+import 'dart:ui' as ui;
 import '../services/ai_service.dart';
+import 'dart:ui' as ui;
 import '../services/websocket_service.dart';
+import 'dart:ui' as ui;
 import '../services/profile_service.dart';
+import 'dart:ui' as ui;
 import '../screens/profile_screen.dart';
+import 'dart:ui' as ui;
 import '../screens/lobby_screen.dart';
+import 'dart:ui' as ui;
 import 'package:provider/provider.dart';
+import 'dart:ui' as ui;
 import '../config/language_provider.dart';
+import 'dart:ui' as ui;
 import '../config/translations.dart';
+import 'dart:ui' as ui;
 import '../services/polling_service.dart';
 
 class GameScreen extends StatefulWidget {
@@ -75,6 +95,10 @@ class _GameScreenState extends State<GameScreen> {
   // Statut premium
   bool _isPremium = false;
   bool _isLoadingPremiumStatus = true;
+  bool _gameFinished = false;
+  bool _premiumKnown = false;
+  bool _aiRetryPending = false;
+  int _aiRetryCount = 0;
 
   // Profil adversaire
   String? _opponentAvatarColor;
@@ -145,29 +169,44 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
+  /// Reseau coupe : on reessaie le coup de l'IA tout seul, sans changer le niveau
+  void _scheduleAIRetry() {
+    if (_aiRetryPending || !mounted) return;
+    _aiRetryPending = true;
+    _aiRetryCount++;
+    final delay = Duration(seconds: _aiRetryCount < 3 ? 3 : 8);
+    Future.delayed(delay, () {
+      _aiRetryPending = false;
+      if (!mounted || _game.game_over || _isAITurn) return;
+      final whiteToMove = _game.turn == chess_lib.Color.WHITE;
+      final aiToMove = (widget.color == 'white' && !whiteToMove) ||
+          (widget.color == 'black' && whiteToMove);
+      if (!aiToMove) return;
+      _loadPremiumStatus();
+      _makeAIMove();
+    });
+  }
+
   Future<void> _loadPremiumStatus() async {
     try {
       final usernameToCheck = _currentUsername ?? widget.username;
       final profile = await _loadCompleteProfile(usernameToCheck);
-      if (profile != null && mounted) {
+      if (!mounted) return;
+      if (profile != null) {
         final subscriptionType = profile['subscription_type'] ?? 'FREE';
-        final isPremium =
-            subscriptionType == 'PREMIUM' || subscriptionType == 'STUDENT';
         setState(() {
-          _isPremium = isPremium;
+          _isPremium =
+              subscriptionType == 'PREMIUM' || subscriptionType == 'STUDENT';
+          _premiumKnown = true;
           _isLoadingPremiumStatus = false;
         });
       } else {
-        setState(() {
-          _isPremium = false;
-          _isLoadingPremiumStatus = false;
-        });
+        // Pas de reponse (reseau coupe ?) : on garde le dernier statut connu
+        setState(() => _isLoadingPremiumStatus = false);
       }
     } catch (e) {
-      setState(() {
-        _isPremium = false;
-        _isLoadingPremiumStatus = false;
-      });
+      if (!mounted) return;
+      setState(() => _isLoadingPremiumStatus = false);
     }
   }
 
@@ -451,6 +490,7 @@ class _GameScreenState extends State<GameScreen> {
     final type = message['type'];
     switch (type) {
       case 'state':
+        if (!_isConnected && mounted) setState(() => _isConnected = true);
         _handleGameState(message);
         break;
       case 'move':
@@ -488,8 +528,9 @@ class _GameScreenState extends State<GameScreen> {
         _reconnectWebSocket();
         break;
       case 'connection_failed':
-        setState(() => _isConnected = false);
-        _showError('Connexion perdue');
+      case 'disconnected':
+      case 'connection_error':
+        if (mounted) setState(() => _isConnected = false);
         break;
     }
   }
@@ -614,6 +655,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _handleTimeOut({required bool isWhite}) {
+    if (_gameFinished) return;
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     _timer?.cancel();
@@ -714,21 +756,31 @@ class _GameScreenState extends State<GameScreen> {
       );
       if (!mounted) return;
       if (aiResponse == null) {
-        final levelName = _getLevelName(_aiLevel);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
-              '🔒 ${AppTranslations.get('level_premium_only', lang)} "$levelName"'),
-          backgroundColor: Colors.orange,
-          duration: Duration(seconds: 4),
-          action: SnackBarAction(
-              label: 'OK', textColor: Colors.white, onPressed: () {}),
-        ));
+        final restricted = _premiumKnown && !_isPremium && _aiLevel > 2;
+        if (restricted) {
+          final levelName = _getLevelName(_aiLevel);
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                '\u{1F512} ${AppTranslations.get('level_premium_only', lang)} "$levelName"'),
+            backgroundColor: Colors.orange,
+            duration: Duration(seconds: 4),
+            action: SnackBarAction(
+                label: 'OK', textColor: Colors.white, onPressed: () {}),
+          ));
+          setState(() {
+            _aiLevel = 1;
+            _isAITurn = false;
+          });
+          return;
+        }
+        // Probleme reseau : on garde le niveau et on reessaie tout seul
         setState(() {
-          _aiLevel = 1;
-          _isAITurn = false;
+          _status = 'Reconnexion\u2026  |  Reconnecting\u2026';
         });
+        _scheduleAIRetry();
         return;
       }
+      _aiRetryCount = 0;
       if (aiResponse.moves.isNotEmpty) {
         for (String moveUci in aiResponse.moves) {
           if (!mounted || _game.game_over) break;
@@ -754,6 +806,7 @@ class _GameScreenState extends State<GameScreen> {
       }
     } catch (e) {
       print('❌ Erreur IA: $e');
+      _scheduleAIRetry();
     } finally {
       if (mounted) setState(() => _isAITurn = false);
     }
@@ -847,6 +900,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showGameOverDialog(String title, String message) {
+    if (_gameFinished) return;
+    _gameFinished = true;
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     showDialog(
@@ -877,7 +932,15 @@ class _GameScreenState extends State<GameScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              _resetGame();
+              if (widget.isOnline && !widget.vsAI) {
+                Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            LobbyScreen(username: widget.username)));
+              } else {
+                _resetGame();
+              }
             },
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.deepPurple,
@@ -896,6 +959,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     if (_game.history.isNotEmpty) {
       _game.undo();
+      _gameFinished = false;
       if (_moveHistory.isNotEmpty) _moveHistory.removeLast();
       setState(() {
         _updateGameStatus();
@@ -932,6 +996,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _surrenderGame() {
+    if (_gameFinished) return;
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     if (widget.isOnline) {
@@ -958,9 +1023,17 @@ class _GameScreenState extends State<GameScreen> {
 
   void _resetGame() {
     if (widget.isOnline && !widget.vsAI) {
-      _showNewGameWarningDialog();
+      if (_gameFinished) {
+        Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+                builder: (context) => LobbyScreen(username: widget.username)));
+      } else {
+        _showNewGameWarningDialog();
+      }
       return;
     }
+    _gameFinished = false;
     _timer?.cancel();
     _game.reset();
     setState(() {
@@ -1378,32 +1451,49 @@ class _GameScreenState extends State<GameScreen> {
 
   /// Mention "Créé par OSSINY BERNARD" stylisée
   Widget _buildCredit() {
+    return Column(mainAxisSize: MainAxisSize.min, children: [_buildCreditText(), const SizedBox(height: 6), const HaitiThemeButton()]);
+  }
+
+  Widget _buildCreditText() {
+    const Color phosphoGreen = Color(0xFF40C4FF); // vert foncé phosphorescent
+    const Color glowGreen = Color(0xFF2979FF);    // halo lumineux
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.white.withOpacity(0.08),
-            Colors.white.withOpacity(0.03)
+            phosphoGreen.withOpacity(0.10),
+            phosphoGreen.withOpacity(0.03),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.15), width: 1),
+        border: Border.all(color: phosphoGreen.withOpacity(0.45), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: glowGreen.withOpacity(0.25),
+            blurRadius: 8,
+            spreadRadius: 0.5,
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.code_rounded,
-              color: Colors.purpleAccent.withOpacity(0.8), size: 11),
+          const Icon(Icons.code_rounded, color: phosphoGreen, size: 11),
           const SizedBox(width: 4),
-          Text(
+          const Text(
             'Créé par OSSINY BERNARD',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.65),
+              color: phosphoGreen,
               fontSize: 9,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
               fontStyle: FontStyle.italic,
+              shadows: [
+                Shadow(color: glowGreen, blurRadius: 6),
+                Shadow(color: glowGreen, blurRadius: 12),
+              ],
             ),
           ),
         ],
@@ -1712,7 +1802,7 @@ class _GameScreenState extends State<GameScreen> {
                                         innerConstraints.maxHeight
                                     ? innerConstraints.maxHeight * 0.98
                                     : innerConstraints.maxWidth * 0.98;
-                                return CustomChessBoard(
+                                return GameBoard(
                                     game: _game,
                                     onMove: _onMove,
                                     disabled: isBoardDisabled,
@@ -1727,11 +1817,17 @@ class _GameScreenState extends State<GameScreen> {
                               top: 0,
                               bottom: 0,
                               width: 280,
-                              child: ChatWidget(
-                                  currentPlayerId: widget.playerId,
-                                  messages: _chatMessages,
-                                  onSendMessage: _sendChatMessage,
-                                  typingUsername: _typingUsername),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: BackdropFilter(
+                                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                  child: ChatWidget(
+                                      currentPlayerId: widget.playerId,
+                                      messages: _chatMessages,
+                                      onSendMessage: _sendChatMessage,
+                                      typingUsername: _typingUsername),
+                                ),
+                              ),
                             ),
                         ],
                       ),
@@ -1773,7 +1869,7 @@ class _GameScreenState extends State<GameScreen> {
                                           ? constraints.maxWidth
                                           : constraints.maxHeight) *
                                       0.95;
-                                  return CustomChessBoard(
+                                  return GameBoard(
                                       game: _game,
                                       onMove: _onMove,
                                       disabled: isBoardDisabled,
@@ -1789,11 +1885,17 @@ class _GameScreenState extends State<GameScreen> {
                               top: 0,
                               bottom: MediaQuery.of(context).viewInsets.bottom,
                               width: MediaQuery.of(context).size.width * 0.8,
-                              child: ChatWidget(
-                                  currentPlayerId: widget.playerId,
-                                  messages: _chatMessages,
-                                  onSendMessage: _sendChatMessage,
-                                  typingUsername: _typingUsername),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: BackdropFilter(
+                                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                  child: ChatWidget(
+                                      currentPlayerId: widget.playerId,
+                                      messages: _chatMessages,
+                                      onSendMessage: _sendChatMessage,
+                                      typingUsername: _typingUsername),
+                                ),
+                              ),
                             ),
                         ],
                       ),

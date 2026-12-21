@@ -1,3 +1,4 @@
+import 'board_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:chess/chess.dart' as chess_lib;
 
@@ -22,9 +23,80 @@ class CustomChessBoard extends StatefulWidget {
 }
 
 class _CustomChessBoardState extends State<CustomChessBoard> {
+  // Taille d'une pièce par rapport à sa case (1.0 = toute la case).
+  // Lichess ≈ 0.9. Monte vers 1.0 pour agrandir, descends vers 0.8 pour réduire.
+  static const double _pieceScale = 0.9;
+
+  bool get _haiti => boardTheme.value == 'haiti';
+
+  @override
+  void initState() {
+    super.initState();
+    boardTheme.addListener(_onThemeChanged);
+  }
+
+  @override
+  void dispose() {
+    boardTheme.removeListener(_onThemeChanged);
+    super.dispose();
+  }
+
+  void _onThemeChanged() {
+    if (mounted) setState(() {});
+  }
+
   String? _selectedSquare;
   List<String> _possibleMoves = [];
   Map<String, String> _lastMove = {'from': '', 'to': ''};
+  // --- Dernier coup (joueur, IA ou adversaire en ligne) ---
+  Set<String> _lastFromSet = {};
+  Set<String> _lastToSet = {};
+  Map<String, String> _prevBoard = {};
+
+  /// Compare le plateau avec l'affichage precedent : les cases qui ont change
+  /// donnent le dernier coup, quelle que soit la facon dont la partie a ete mise a jour.
+  void _syncLastMove() {
+    try {
+      final Map<String, String> now = {};
+      for (var f = 0; f < 8; f++) {
+        for (var r = 1; r <= 8; r++) {
+          final sq = '${String.fromCharCode(97 + f)}$r';
+          final chess_lib.Piece? p = widget.game.get(sq);
+          if (p != null) {
+            now[sq] = (p.color == chess_lib.Color.WHITE ? 'w' : 'b') + p.type.toString();
+          }
+        }
+      }
+      if (_prevBoard.isEmpty) {
+        // Premier affichage (ex. passage de la 3D a la 2D) : on relit l'historique.
+        try {
+          final dynamic h = (widget.game as dynamic).getHistory({'verbose': true});
+          if (h is List && h.isNotEmpty) {
+            final dynamic last = h.last;
+            _lastFromSet = {last['from'].toString()};
+            _lastToSet = {last['to'].toString()};
+          }
+        } catch (_) {}
+      } else {
+        final changed = <String>[];
+        for (final sq in {..._prevBoard.keys, ...now.keys}) {
+          if (_prevBoard[sq] != now[sq]) changed.add(sq);
+        }
+        if (changed.length >= 2 && changed.length <= 4) {
+          _lastFromSet = changed.where((s) => now[s] == null).toSet();
+          _lastToSet = changed.where((s) => now[s] != null).toSet();
+          _lastMove = {'from': '', 'to': ''};
+        } else if (changed.length > 4) {
+          _lastFromSet = {};
+          _lastToSet = {};
+          _lastMove = {'from': '', 'to': ''};
+        }
+      }
+      _prevBoard = now;
+    } catch (e) {
+      print('Dernier coup illisible: $e');
+    }
+  }
 
   void _handleSquareTap(String square) {
     if (widget.disabled) return;
@@ -93,6 +165,7 @@ class _CustomChessBoardState extends State<CustomChessBoard> {
 
   @override
   Widget build(BuildContext context) {
+    _syncLastMove();
     const labelSize = 20.0;
     final boardSize = widget.size - (labelSize * 2);
 
@@ -197,8 +270,8 @@ class _CustomChessBoardState extends State<CustomChessBoard> {
                       final square =
                           '${String.fromCharCode(97 + col)}${row + 1}';
                       final piece = widget.game.get(square);
-                      final isLastMoveFrom = _lastMove['from'] == square;
-                      final isLastMoveTo = _lastMove['to'] == square;
+                      final isLastMoveFrom = _lastMove['from'] == square || _lastFromSet.contains(square);
+                      final isLastMoveTo = _lastMove['to'] == square || _lastToSet.contains(square);
 
                       return _buildSquare(
                         row,
@@ -281,14 +354,14 @@ class _CustomChessBoardState extends State<CustomChessBoard> {
     Color backgroundColor;
 
     if (_selectedSquare == square) {
-      backgroundColor = Colors.blue.withOpacity(0.6);
+      backgroundColor = _haiti ? const Color(0xFFFFD60A).withOpacity(0.85) : Colors.blue.withOpacity(0.6);
     } else if (isLastMoveFrom || isLastMoveTo) {
-      backgroundColor = Colors.amber.withOpacity(0.4);
+      backgroundColor = _haiti ? const Color(0xFF8FC3E8).withOpacity(0.85) : Colors.amber.withOpacity(0.4);
     } else if (_possibleMoves.contains(square)) {
-      backgroundColor = Colors.green.withOpacity(0.5);
+      backgroundColor = _haiti ? const Color(0xFF27AE60).withOpacity(0.85) : Colors.green.withOpacity(0.5);
     } else {
       backgroundColor =
-          isLight ? const Color(0xFFF0D9B5) : const Color(0xFFB58863);
+          _haiti ? (isLight ? const Color(0xFF0B2A9C) : const Color(0xFFD21034)) : (isLight ? const Color(0xFFF0D9B5) : const Color(0xFFB58863));
     }
 
     return GestureDetector(
@@ -327,37 +400,94 @@ class _CustomChessBoardState extends State<CustomChessBoard> {
     );
   }
 
-  // 🔥 CORRECTION : Fonction simplifiée pour afficher les pièces
-  Widget _buildPieceWidget(chess_lib.Piece piece) {
-    // Version SIMPLE avec symboles Unicode uniquement
+  // Pièces : symboles pleins pour les deux couleurs, taille proportionnelle à la case.
+  // Blanches = remplissage blanc + contour noir. Noires = noir pur.
+  Widget _buildPieceImage(chess_lib.Piece piece) {
+    final squareSize = (widget.size - 40.0) / 8;
+    final letters = {
+      chess_lib.PieceType.PAWN: 'P',
+      chess_lib.PieceType.KNIGHT: 'N',
+      chess_lib.PieceType.BISHOP: 'B',
+      chess_lib.PieceType.ROOK: 'R',
+      chess_lib.PieceType.QUEEN: 'Q',
+      chess_lib.PieceType.KING: 'K',
+    };
+    final color = piece.color == chess_lib.Color.WHITE ? 'w' : 'b';
     return Center(
-      child: Text(
-        _getPieceSymbol(piece),
-        style: TextStyle(
-          fontSize: 32,
-          color: piece.color == chess_lib.Color.WHITE
-              ? Colors.white
-              : Colors.black,
-          fontWeight: FontWeight.bold,
-        ),
+      child: Image.asset(
+        'assets/pieces/$color${letters[piece.type]}.png',
+        width: squareSize,
+        height: squareSize,
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+  Widget _buildPieceWidget(chess_lib.Piece piece) {
+    return _buildPieceImage(piece);
+    final squareSize = (widget.size - 40.0) / 8; // 40 = 2 x labelSize
+    final fontSize = squareSize * _pieceScale;
+    final isWhite = piece.color == chess_lib.Color.WHITE;
+    final glyph = _getPieceSymbol(piece);
+
+    const fallback = [
+      'Noto Sans Symbols 2',
+      'Segoe UI Symbol',
+      'DejaVu Sans',
+      'Arial Unicode MS',
+    ];
+
+    final fill = Text(
+      glyph,
+      style: TextStyle(
+        fontSize: fontSize,
+        height: 1.0,
+        color: isWhite ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+        fontFamilyFallback: fallback,
+      ),
+    );
+
+    // Les pièces noires n'ont pas besoin de contour.
+    if (!isWhite) return Center(child: fill);
+
+    final outline = Text(
+      glyph,
+      style: TextStyle(
+        fontSize: fontSize,
+        height: 1.0,
+        fontFamilyFallback: fallback,
+        foreground: Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fontSize * 0.07
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xFF000000),
+      ),
+    );
+
+    return Center(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [outline, fill],
       ),
     );
   }
 
+  // Symboles PLEINS pour les deux couleurs (la couleur vient du style, pas du symbole).
+  // \uFE0E force l'affichage en texte noir/blanc et empêche le pion noir de s'afficher
+  // comme un emoji gris.
   String _getPieceSymbol(chess_lib.Piece piece) {
     switch (piece.type) {
       case chess_lib.PieceType.PAWN:
-        return piece.color == chess_lib.Color.WHITE ? '♙' : '♟';
+        return '♟\uFE0E';
       case chess_lib.PieceType.KNIGHT:
-        return piece.color == chess_lib.Color.WHITE ? '♘' : '♞';
+        return '♞\uFE0E';
       case chess_lib.PieceType.BISHOP:
-        return piece.color == chess_lib.Color.WHITE ? '♗' : '♝';
+        return '♝\uFE0E';
       case chess_lib.PieceType.ROOK:
-        return piece.color == chess_lib.Color.WHITE ? '♖' : '♜';
+        return '♜\uFE0E';
       case chess_lib.PieceType.QUEEN:
-        return piece.color == chess_lib.Color.WHITE ? '♕' : '♛';
+        return '♛\uFE0E';
       case chess_lib.PieceType.KING:
-        return piece.color == chess_lib.Color.WHITE ? '♔' : '♚';
+        return '♚\uFE0E';
       default:
         return '';
     }

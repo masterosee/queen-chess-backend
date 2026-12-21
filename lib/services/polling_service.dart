@@ -11,6 +11,8 @@ class PollingService {
   String? _lastFen;
   String? _lastStatus;
   String? _lastWinner;
+  bool _offline = false;
+  Map<String, dynamic>? _pendingMove;
 
   // ✅ FIX: Tracker par ID du dernier message au lieu du count
   int _lastMessageId = -1;
@@ -47,6 +49,16 @@ class PollingService {
           .timeout(Duration(seconds: 5));
 
       if (res.statusCode == 200) {
+        if (_offline || _pendingMove != null) {
+          _offline = false;
+          _lastFen = null; // forcer l'envoi de l'etat complet
+          final hadPending = _pendingMove != null;
+          await _flushPendingMove();
+          if (hadPending) {
+            _pollGameState();
+            return;
+          }
+        }
         final data = json.decode(res.body);
 
         final newFen = data['fen'] as String?;
@@ -106,6 +118,7 @@ class PollingService {
       }
     } catch (e) {
       print('❌ [POLLING] Erreur game state: $e');
+      _markOffline();
     }
   }
 
@@ -158,32 +171,66 @@ class PollingService {
     }
   }
 
+  void _markOffline() {
+    if (_offline || _disposed) return;
+    _offline = true;
+    print('📴 [POLLING] Connexion perdue, reessai automatique');
+    if (!_controller.isClosed) {
+      _controller
+          .add({'type': 'connection_error', 'message': 'Reconnexion...'});
+    }
+  }
+
+  /// true = traite (envoye ou refuse par le serveur), false = reseau coupe
+  Future<bool> _postMove(Map<String, dynamic> m) async {
+    try {
+      final res = await http
+          .post(
+            Uri.parse('${ApiConfig.gameApiUrl}/$_gameId/move/'),
+            headers: {'Content-Type': 'application/json'},
+            body: json.encode(m),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        print('✅ [POLLING] Coup envoyé: ${m['from']}→${m['to']}');
+      } else {
+        print('❌ [POLLING] Coup refusé (${res.statusCode}), resynchronisation');
+        _lastFen = null; // on reprend l'etat du serveur
+      }
+      return true;
+    } catch (e) {
+      print('❌ [POLLING] Erreur envoi coup: $e');
+      return false;
+    }
+  }
+
+  Future<void> _flushPendingMove() async {
+    final m = _pendingMove;
+    if (m == null) return;
+    if (await _postMove(m)) {
+      _pendingMove = null;
+    } else {
+      _markOffline();
+    }
+  }
+
   Future<void> sendMove({
     required int playerId,
     required String from,
     required String to,
   }) async {
     if (_gameId == null) return;
-
-    try {
-      final res = await http.post(
-        Uri.parse('${ApiConfig.gameApiUrl}/$_gameId/move/'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'player_id': playerId,
-          'from': from,
-          'to': to,
-        }),
-      );
-
-      if (res.statusCode == 200) {
-        print('✅ [POLLING] Coup envoyé: $from→$to');
-        _pollGameState();
-      } else {
-        print('❌ [POLLING] Erreur envoi coup: ${res.statusCode}');
-      }
-    } catch (e) {
-      print('❌ [POLLING] Erreur sendMove: $e');
+    final m = <String, dynamic>{
+      'player_id': playerId,
+      'from': from,
+      'to': to,
+    };
+    if (await _postMove(m)) {
+      _pendingMove = null;
+      _pollGameState();
+    } else {
+      _pendingMove = m; // renvoye automatiquement au retour du reseau
+      _markOffline();
     }
   }
 
