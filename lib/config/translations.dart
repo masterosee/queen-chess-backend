@@ -14,6 +14,8 @@ class AppTranslations {
       'ja': 'チェス',
       'ko': '체스 게임',
       'ht': 'Jwèt Echèk',
+      'it': 'Gioco degli Scacchi',
+      'pt': 'Jogo de Xadrez',
     },
     'created_by': {
       'fr': '✨ Créé par Ossiny Bernard ✨',
@@ -26,6 +28,8 @@ class AppTranslations {
       'ja': '✨ Ossiny Bernard 作 ✨',
       'ko': '✨ Ossiny Bernard 제작 ✨',
       'ht': '✨ Kreye pa Ossiny Bernard ✨',
+      'it': '✨ Creato da Ossiny Bernard ✨',
+      'pt': '✨ Criado por Ossiny Bernard ✨',
     },
     'welcome': {
       'fr': 'Bienvenue',
@@ -38,6 +42,8 @@ class AppTranslations {
       'ja': 'ようこそ',
       'ko': '환영합니다',
       'ht': 'Byenveni',
+      'it': 'Benvenuto',
+      'pt': 'Bem-vindo',
     },
     'enter_name_to_start': {
       'fr': 'Entrez votre nom pour commencer',
@@ -50,6 +56,8 @@ class AppTranslations {
       'ja': '名前を入力して開始する',
       'ko': '이름을 입력하여 시작하세요',
       'ht': 'Antre non ou pou kòmanse',
+      'it': 'Inserisci il tuo nome per iniziare',
+      'pt': 'Digite seu nome para começar',
     },
     'your_name': {
       'fr': 'Votre nom',
@@ -62,6 +70,8 @@ class AppTranslations {
       'ja': 'お名前',
       'ko': '이름',
       'ht': 'Non ou',
+      'it': 'Il tuo nome',
+      'pt': 'Seu nome',
     },
     'start': {
       'fr': 'Commencer',
@@ -74,6 +84,8 @@ class AppTranslations {
       'ja': 'スタート',
       'ko': '시작',
       'ht': 'Kòmanse',
+      'it': 'Inizia',
+      'pt': 'Começar',
     },
     'about': {
       'fr': 'À propos',
@@ -86,6 +98,8 @@ class AppTranslations {
       'ja': '概要',
       'ko': '소개',
       'ht': 'Sou',
+      'it': 'Informazioni',
+      'pt': 'Sobre',
     },
     'copyright': {
       'fr': '© 2025 Ossiny Bernard - Tous droits réservés',
@@ -98,6 +112,8 @@ class AppTranslations {
       'ja': '© 2025 Ossiny Bernard - 無断転載禁止',
       'ko': '© 2025 Ossiny Bernard - 모든 권리 보유',
       'ht': '© 2025 Ossiny Bernard - Tout dwa rezève',
+      'it': '© 2025 Ossiny Bernard - Tutti i diritti riservati',
+      'pt': '© 2025 Ossiny Bernard - Todos os direitos reservados',
     },
     'enter_username_warning': {
       'fr': '⚠️ Veuillez entrer un nom d\'utilisateur',
@@ -110,6 +126,8 @@ class AppTranslations {
       'ja': '⚠️ ユーザー名を入力してください',
       'ko': '⚠️ 사용자 이름을 입력하세요',
       'ht': '⚠️ Tanpri antre yon non itilizatè',
+      'it': '⚠️ Inserisci un nome utente',
+      'pt': '⚠️ Digite um nome de usuário',
     },
     'connection_error': {
       'fr': 'Erreur de connexion au serveur',
@@ -122,6 +140,8 @@ class AppTranslations {
       'ja': 'サーバー接続エラー',
       'ko': '서버 연결 오류',
       'ht': 'Erè koneksyon sèvè',
+      'it': 'Errore di connessione al server',
+      'pt': 'Erro de conexão com o servidor',
     },
     'cannot_connect': {
       'fr': 'Impossible de se connecter au serveur',
@@ -134,6 +154,8 @@ class AppTranslations {
       'ja': 'サーバーに接続できません',
       'ko': '서버에 연결할 수 없습니다',
       'ht': 'Enposib pou konekte ak sèvè a',
+      'it': 'Impossibile connettersi al server',
+      'pt': 'Não foi possível conectar ao servidor',
     },
     'enter_credentials': {
       'fr': 'Entrez vos identifiants pour continuer',
@@ -146,6 +168,8 @@ class AppTranslations {
       'ja': '続行するには認証情報を入力してください',
       'ko': '계속하려면 자격 증명을 입력하세요',
       'ht': 'Antre enfòmasyon ou pou kontinye',
+      'it': 'Inserisci le tue credenziali per continuare',
+      'pt': 'Digite suas credenciais para continuar',
     },
     'password': {
       'fr': 'Mot de passe',
@@ -158,6 +182,8 @@ class AppTranslations {
       'ja': 'パスワード',
       'ko': '비밀번호',
       'ht': 'Modpas',
+      'it': 'Password',
+      'pt': 'Senha',
     },
     'enter_password': {
       'fr': 'Veuillez entrer un mot de passe',
@@ -170,6 +196,8 @@ class AppTranslations {
       'ja': 'パスワードを入力してください',
       'ko': '비밀번호를 입력하세요',
       'ht': 'Tanpri antre yon modpas',
+      'it': 'Inserisci una password',
+      'pt': 'Digite uma senha',
     },
     'enter_password_label': {
       'fr': 'Veuillez entrer votre mot de passe',
@@ -182,6 +210,8 @@ class AppTranslations {
       'ja': 'パスワードを入力してください',
       'ko': '비밀번호를 입력해 주세요',
       'ht': 'Tanpri antre modpas ou',
+      'it': 'Inserisci la tua password',
+      'pt': 'Digite sua senha',
     },
     'login': {
       'fr': 'CONNEXION',
@@ -194,6 +224,8 @@ class AppTranslations {
       'ja': 'ログイン',
       'ko': '로그인',
       'ht': 'KONEKSYON',
+      'it': 'ACCEDI',
+      'pt': 'ENTRAR',
     },
     'no_account': {
       'fr': 'Vous n\'avez pas de compte ? ',
@@ -206,6 +238,8 @@ class AppTranslations {
       'ja': 'アカウントをお持ちでないですか？ ',
       'ko': '계정이 없으신가요? ',
       'ht': 'Ou pa gen kont? ',
+      'it': 'Non hai un account? ',
+      'pt': 'Não tem uma conta? ',
     },
     'signup_link': {
       'fr': 'S\'inscrire',
@@ -218,6 +252,8 @@ class AppTranslations {
       'ja': '登録する',
       'ko': '회원가입',
       'ht': 'Enskri',
+      'it': 'Registrati',
+      'pt': 'Cadastre-se',
     },
 
     // ==================== REGISTER SCREEN ====================
@@ -232,6 +268,8 @@ class AppTranslations {
       'ja': 'コミュニティに参加する',
       'ko': '커뮤니티에 참여하세요',
       'ht': 'Rantre nan kominote a',
+      'it': 'Unisciti alla comunità',
+      'pt': 'Junte-se à comunidade',
     },
     'create_account': {
       'fr': 'Créer un compte',
@@ -244,6 +282,8 @@ class AppTranslations {
       'ja': 'アカウント作成',
       'ko': '계정 만들기',
       'ht': 'Kreye yon kont',
+      'it': 'Crea un account',
+      'pt': 'Criar uma conta',
     },
     'signup_tagline': {
       'fr': 'Inscrivez-vous pour commencer votre aventure échecs',
@@ -256,6 +296,8 @@ class AppTranslations {
       'ja': '登録してチェスの旅を始めましょう',
       'ko': '가입하여 체스 여정을 시작하세요',
       'ht': 'Enskri pou kòmanse avanti echèk ou',
+      'it': 'Registrati per iniziare la tua avventura negli scacchi',
+      'pt': 'Cadastre-se para começar sua aventura no xadrez',
     },
     'username': {
       'fr': 'Nom d\'utilisateur',
@@ -268,6 +310,8 @@ class AppTranslations {
       'ja': 'ユーザー名',
       'ko': '사용자 이름',
       'ht': 'Non itilizatè',
+      'it': 'Nome utente',
+      'pt': 'Nome de usuário',
     },
     'email': {
       'fr': 'Email',
@@ -280,6 +324,8 @@ class AppTranslations {
       'ja': 'メールアドレス',
       'ko': '이메일',
       'ht': 'Imèl',
+      'it': 'Email',
+      'pt': 'E-mail',
     },
     'confirm_password': {
       'fr': 'Confirmer le mot de passe',
@@ -292,6 +338,8 @@ class AppTranslations {
       'ja': 'パスワード確認',
       'ko': '비밀번호 확인',
       'ht': 'Konfime modpas',
+      'it': 'Conferma password',
+      'pt': 'Confirmar senha',
     },
     'sign_up': {
       'fr': 'S\'INSCRIRE',
@@ -304,6 +352,8 @@ class AppTranslations {
       'ja': '登録',
       'ko': '회원가입',
       'ht': 'ENSKRI',
+      'it': 'REGISTRATI',
+      'pt': 'CADASTRAR',
     },
     'already_have_account': {
       'fr': 'Vous avez déjà un compte ? ',
@@ -316,6 +366,8 @@ class AppTranslations {
       'ja': 'すでにアカウントをお持ちですか？ ',
       'ko': '이미 계정이 있으신가요? ',
       'ht': 'Ou deja gen yon kont? ',
+      'it': 'Hai già un account? ',
+      'pt': 'Já tem uma conta? ',
     },
     'login_link': {
       'fr': 'Se connecter',
@@ -328,6 +380,8 @@ class AppTranslations {
       'ja': 'ログイン',
       'ko': '로그인',
       'ht': 'Konekte',
+      'it': 'Accedi',
+      'pt': 'Entrar',
     },
     'enter_username': {
       'fr': 'Veuillez entrer un nom d\'utilisateur',
@@ -340,6 +394,8 @@ class AppTranslations {
       'ja': 'ユーザー名を入力してください',
       'ko': '사용자 이름을 입력하세요',
       'ht': 'Tanpri antre yon non itilizatè',
+      'it': 'Inserisci un nome utente',
+      'pt': 'Digite um nome de usuário',
     },
     'enter_email': {
       'fr': 'Veuillez entrer votre email',
@@ -352,6 +408,8 @@ class AppTranslations {
       'ja': 'メールアドレスを入力してください',
       'ko': '이메일을 입력하세요',
       'ht': 'Tanpri antre imèl ou',
+      'it': 'Inserisci la tua email',
+      'pt': 'Digite seu e-mail',
     },
     'enter_valid_email': {
       'fr': 'Veuillez entrer un email valide',
@@ -364,6 +422,8 @@ class AppTranslations {
       'ja': '有効なメールアドレスを入力してください',
       'ko': '유효한 이메일을 입력하세요',
       'ht': 'Tanpri antre yon imèl valid',
+      'it': 'Inserisci un\'email valida',
+      'pt': 'Digite um e-mail válido',
     },
     'password_min_length': {
       'fr': 'Le mot de passe doit contenir au moins 6 caractères',
@@ -376,6 +436,8 @@ class AppTranslations {
       'ja': 'パスワードは6文字以上必要です',
       'ko': '비밀번호는 최소 6자 이상이어야 합니다',
       'ht': 'Modpas dwe gen omwen 6 karaktè',
+      'it': 'La password deve contenere almeno 6 caratteri',
+      'pt': 'A senha deve ter pelo menos 6 caracteres',
     },
     'passwords_not_match': {
       'fr': 'Les mots de passe ne correspondent pas',
@@ -388,6 +450,8 @@ class AppTranslations {
       'ja': 'パスワードが一致しません',
       'ko': '비밀번호가 일치하지 않습니다',
       'ht': 'Modpas yo pa menm',
+      'it': 'Le password non corrispondono',
+      'pt': 'As senhas não coincidem',
     },
     'account_created': {
       'fr': 'Compte créé avec succès !',
@@ -400,6 +464,8 @@ class AppTranslations {
       'ja': 'アカウントが正常に作成されました！',
       'ko': '계정이 성공적으로 생성되었습니다!',
       'ht': 'Kont kreye avèk siksè!',
+      'it': 'Account creato con successo!',
+      'pt': 'Conta criada com sucesso!',
     },
     'registration_failed': {
       'fr': 'Échec de l\'inscription',
@@ -412,6 +478,8 @@ class AppTranslations {
       'ja': '登録に失敗しました',
       'ko': '회원가입 실패',
       'ht': 'Enskripsyon echwe',
+      'it': 'Registrazione non riuscita',
+      'pt': 'Falha no cadastro',
     },
     'login_success': {
       'fr': 'Connexion réussie',
@@ -424,6 +492,8 @@ class AppTranslations {
       'ja': 'ログインに成功しました',
       'ko': '로그인 성공',
       'ht': 'Koneksyon reyisi',
+      'it': 'Accesso riuscito',
+      'pt': 'Login realizado com sucesso',
     },
 
     // ==================== ABOUT PAGE ====================
@@ -438,6 +508,8 @@ class AppTranslations {
       'ja': 'チェスゲームについて',
       'ko': '체스 게임 소개',
       'ht': 'Sou Jwèt Echèk la',
+      'it': 'Informazioni sul Gioco degli Scacchi',
+      'pt': 'Sobre o Jogo de Xadrez',
     },
     'about_project_title': {
       'fr': '🚀 À propos du projet',
@@ -450,6 +522,8 @@ class AppTranslations {
       'ja': '🚀 プロジェクトについて',
       'ko': '🚀 프로젝트 소개',
       'ht': '🚀 Sou pwojè a',
+      'it': '🚀 Il progetto',
+      'pt': '🚀 Sobre o projeto',
     },
     'about_project_content': {
       'fr':
@@ -472,6 +546,8 @@ class AppTranslations {
           '모든 것은 몬트리올에서 시작되었습니다. 모든 사람이 접근할 수 있는 온라인 체스 게임을 프로그래밍한다는, 불가능해 보이는 아이디어로부터. Python으로 코딩을 배우면서 발명가는 이 비전을 현실로 바꿀 수 있다는 것을 발견했습니다. Flutter와 Django 등의 기술을 숙달하여 완전하고 직관적이며 교육적인 플랫폼을 개발했습니다.',
       'ht':
           'Tout te kòmanse nan Montreal, avèk yon lide ki te sanble enposib: pwograme yon jwèt echèk anliy ki aksesib pou tout moun. Pandan li te aprann kode ak Python, envantè a te dekouvri ke li te posib pou transfòme vizyon sa a an reyalite. Gras ak konpetans nan teknoloji tankou Flutter ak Django, li te devlope yon platfòm konplè, entwitif, egonom ak pedagojik.',
+      'it': 'Tutto è iniziato a Montréal, con un\'idea che sembrava irrealizzabile: programmare un gioco di scacchi online accessibile a tutti. Imparando a programmare in Python, l\'inventore (presto ci sarà un\'originalità) ha scoperto che era possibile trasformare questa visione in realtà. Padroneggiando tecnologie come Flutter e Django, tra le altre, ha sviluppato una piattaforma completa, intuitiva, ergonomica ed educativa.',
+      'pt': 'Tudo começou em Montreal, com uma ideia que parecia impossível: programar um jogo de xadrez online acessível a todos. Ao aprender a programar em Python, o inventor (em breve haverá uma novidade original) descobriu que era possível transformar essa visão em realidade. Dominando tecnologias como Flutter e Django, entre outras, ele desenvolveu uma plataforma completa, intuitiva, ergonômica e educativa.',
     },
     'educational_adventure_title': {
       'fr': '📚 Une aventure éducative',
@@ -484,28 +560,84 @@ class AppTranslations {
       'ja': '📚 教育的な冒険',
       'ko': '📚 교육적 모험',
       'ht': '📚 Yon avanti edikatif',
+      'it': '📚 Un\'avventura educativa',
+      'pt': '📚 Uma aventura educativa',
     },
     'educational_adventure_content': {
       'fr':
-          'Ce jeu d\'échecs n\'est pas seulement un divertissement. Il a été conçu comme un véritable outil pédagogique. Il propose :\n\n• Un guide PDF pour apprendre les bases des échecs\n• Des cours interactifs pour progresser étape par étape (c\'est pour bientôt)\n• Affrontez deux moteurs d\'IA avec 5 niveaux de difficulté : Alpha-Beta en Python et Stockfish\n• Un mode multijoueur pour jouer avec des amis ou des adversaires du monde entier',
+          'Ce jeu d\'\u00e9checs n\'est pas seulement un divertissement. Il a \u00e9t\u00e9 con\u00e7u comme un v\u00e9ritable outil p\u00e9dagogique. Il propose :\n\n\u2022 Des cours d\'\u00e9checs en 3D, interactifs, pour apprendre \u00e9tape par \u00e9tape\n\u2022 Affrontez deux moteurs d\'IA avec 5 niveaux de difficult\u00e9 : Alpha-Beta en Python et Stockfish\n\u2022 Un mode multijoueur pour jouer avec des amis ou des adversaires du monde entier',
       'en':
-          'This chess game is not just entertainment. It was designed as a real educational tool. It offers:\n\n• A PDF guide to learn the basics of chess\n• Interactive courses to progress step by step (coming soon)\n• Face two AI engines with 5 difficulty levels: Alpha-Beta in Python and Stockfish\n• A multiplayer mode to play with friends or opponents from around the world',
+          'This chess game is not just entertainment. It was designed as a real educational tool. It offers:\n\n\u2022 Interactive 3D chess courses to learn step by step\n\u2022 Face two AI engines with 5 difficulty levels: Alpha-Beta in Python and Stockfish\n\u2022 A multiplayer mode to play with friends or opponents from around the world',
       'es':
-          'Este juego de ajedrez no es solo entretenimiento. Fue diseñado como una verdadera herramienta educativa. Ofrece:\n\n• Una guía PDF para aprender los conceptos básicos del ajedrez\n• Cursos interactivos para progresar paso a paso (próximamente)\n• Enfrenta dos motores de IA con 5 niveles de dificultad: Alpha-Beta en Python y Stockfish\n• Un modo multijugador para jugar con amigos u oponentes de todo el mundo',
+          'Este juego de ajedrez no es solo entretenimiento. Fue dise\u00f1ado como una verdadera herramienta educativa. Ofrece:\n\n\u2022 Cursos interactivos de ajedrez en 3D para aprender paso a paso\n\u2022 Enfrenta dos motores de IA con 5 niveles de dificultad: Alpha-Beta en Python y Stockfish\n\u2022 Un modo multijugador para jugar con amigos u oponentes de todo el mundo',
       'de':
-          'Dieses Schachspiel ist nicht nur Unterhaltung. Es wurde als echtes Bildungswerkzeug entwickelt. Es bietet:\n\n• Ein PDF-Leitfaden zum Erlernen der Grundlagen des Schachs\n• Interaktive Kurse für schrittweise Fortschritte (demnächst)\n• Zwei KI-Engines mit 5 Schwierigkeitsstufen: Alpha-Beta in Python und Stockfish\n• Ein Mehrspielermodus zum Spielen mit Freunden oder Gegnern aus aller Welt',
+          'Dieses Schachspiel ist nicht nur Unterhaltung. Es wurde als echtes Bildungswerkzeug entwickelt. Es bietet:\n\n\u2022 Interaktive 3D-Schachkurse zum schrittweisen Lernen\n\u2022 Zwei KI-Engines mit 5 Schwierigkeitsstufen: Alpha-Beta in Python und Stockfish\n\u2022 Ein Mehrspielermodus zum Spielen mit Freunden oder Gegnern aus aller Welt',
       'zh':
-          '这款象棋游戏不仅仅是娱乐，更是一个真正的教育工具。它提供：\n\n• 学习国际象棋基础的PDF指南\n• 循序渐进的互动课程（即将推出）\n• 挑战两款AI引擎，5个难度级别：Python版Alpha-Beta与Stockfish\n• 多人在线模式，与全球好友或对手对弈',
+          '\u8fd9\u6b3e\u8c61\u68cb\u6e38\u620f\u4e0d\u4ec5\u4ec5\u662f\u5a31\u4e50\uff0c\u66f4\u662f\u4e00\u4e2a\u771f\u6b63\u7684\u6559\u80b2\u5de5\u5177\u3002\u5b83\u63d0\u4f9b\uff1a\n\n\u2022 \u5faa\u5e8f\u6e10\u8fdb\u5b66\u4e60\u76843D\u4e92\u52a8\u56fd\u9645\u8c61\u68cb\u8bfe\u7a0b\n\u2022 \u6311\u6218\u4e24\u6b3eAI\u5f15\u64ce\uff0c5\u4e2a\u96be\u5ea6\u7ea7\u522b\uff1aPython\u7248Alpha-Beta\u4e0eStockfish\n\u2022 \u591a\u4eba\u5728\u7ebf\u6a21\u5f0f\uff0c\u4e0e\u5168\u7403\u597d\u53cb\u6216\u5bf9\u624b\u5bf9\u5f08',
       'ar':
-          'هذه اللعبة ليست مجرد ترفيه، بل صُممت كأداة تعليمية حقيقية. تقدم:\n\n• دليل PDF لتعلم أساسيات الشطرنج\n• دروس تفاعلية للتقدم خطوة بخطوة (قريباً)\n• مواجهة محركَي ذكاء اصطناعي بـ5 مستويات صعوبة: Alpha-Beta وStockfish\n• وضع متعدد اللاعبين للعب مع الأصدقاء أو المنافسين حول العالم',
+          '\u0647\u0630\u0647 \u0627\u0644\u0644\u0639\u0628\u0629 \u0644\u064a\u0633\u062a \u0645\u062c\u0631\u062f \u062a\u0631\u0641\u064a\u0647\u060c \u0628\u0644 \u0635\u064f\u0645\u0645\u062a \u0643\u0623\u062f\u0627\u0629 \u062a\u0639\u0644\u064a\u0645\u064a\u0629 \u062d\u0642\u064a\u0642\u064a\u0629. \u062a\u0642\u062f\u0645:\n\n\u2022 \u062f\u0631\u0648\u0633 \u0634\u0637\u0631\u0646\u062c \u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u062b\u0644\u0627\u062b\u064a\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062f \u0644\u0644\u062a\u0639\u0644\u0645 \u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629\n\u2022 \u0645\u0648\u0627\u062c\u0647\u0629 \u0645\u062d\u0631\u0643\u064e\u064a \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064a \u0628\u06405 \u0645\u0633\u062a\u0648\u064a\u0627\u062a \u0635\u0639\u0648\u0628\u0629: Alpha-Beta \u0648Stockfish\n\u2022 \u0648\u0636\u0639 \u0645\u062a\u0639\u062f\u062f \u0627\u0644\u0644\u0627\u0639\u0628\u064a\u0646 \u0644\u0644\u0639\u0628 \u0645\u0639 \u0627\u0644\u0623\u0635\u062f\u0642\u0627\u0621 \u0623\u0648 \u0627\u0644\u0645\u0646\u0627\u0641\u0633\u064a\u0646 \u062d\u0648\u0644 \u0627\u0644\u0639\u0627\u0644\u0645',
       'vi':
-          'Trò chơi cờ vua này không chỉ là giải trí. Nó được thiết kế như một công cụ giáo dục thực sự. Nó cung cấp:\n\n• Hướng dẫn PDF để học cơ bản cờ vua\n• Các khóa học tương tác để tiến bộ từng bước (sắp ra mắt)\n• Đối đầu với hai động cơ AI với 5 cấp độ: Alpha-Beta bằng Python và Stockfish\n• Chế độ nhiều người chơi để chơi với bạn bè hoặc đối thủ từ khắp nơi trên thế giới',
+          'Tr\u00f2 ch\u01a1i c\u1edd vua n\u00e0y kh\u00f4ng ch\u1ec9 l\u00e0 gi\u1ea3i tr\u00ed. N\u00f3 \u0111\u01b0\u1ee3c thi\u1ebft k\u1ebf nh\u01b0 m\u1ed9t c\u00f4ng c\u1ee5 gi\u00e1o d\u1ee5c th\u1ef1c s\u1ef1. N\u00f3 cung c\u1ea5p:\n\n\u2022 C\u00e1c kh\u00f3a h\u1ecdc c\u1edd vua 3D t\u01b0\u01a1ng t\u00e1c \u0111\u1ec3 h\u1ecdc t\u1eebng b\u01b0\u1edbc\n\u2022 \u0110\u1ed1i \u0111\u1ea7u v\u1edbi hai \u0111\u1ed9ng c\u01a1 AI v\u1edbi 5 c\u1ea5p \u0111\u1ed9: Alpha-Beta b\u1eb1ng Python v\u00e0 Stockfish\n\u2022 Ch\u1ebf \u0111\u1ed9 nhi\u1ec1u ng\u01b0\u1eddi ch\u01a1i \u0111\u1ec3 ch\u01a1i v\u1edbi b\u1ea1n b\u00e8 ho\u1eb7c \u0111\u1ed1i th\u1ee7 t\u1eeb kh\u1eafp n\u01a1i tr\u00ean th\u1ebf gi\u1edbi',
       'ja':
-          'このチェスゲームは単なる娯楽ではありません。本格的な教育ツールとして設計されています。提供内容：\n\n• チェスの基礎を学ぶPDFガイド\n• ステップバイステップで上達するインタラクティブコース（近日公開）\n• 5段階の難易度を持つ2つのAIエンジン：PythonのAlpha-BetaとStockfish\n• 世界中の友人や対戦相手と遊べるマルチプレイヤーモード',
+          '\u3053\u306e\u30c1\u30a7\u30b9\u30b2\u30fc\u30e0\u306f\u5358\u306a\u308b\u5a2f\u697d\u3067\u306f\u3042\u308a\u307e\u305b\u3093\u3002\u672c\u683c\u7684\u306a\u6559\u80b2\u30c4\u30fc\u30eb\u3068\u3057\u3066\u8a2d\u8a08\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u63d0\u4f9b\u5185\u5bb9\uff1a\n\n\u2022 \u30b9\u30c6\u30c3\u30d7\u30d0\u30a4\u30b9\u30c6\u30c3\u30d7\u3067\u5b66\u3079\u308b3D\u306e\u30a4\u30f3\u30bf\u30e9\u30af\u30c6\u30a3\u30d6\u306a\u30c1\u30a7\u30b9\u8b1b\u5ea7\n\u2022 5\u6bb5\u968e\u306e\u96e3\u6613\u5ea6\u3092\u6301\u30642\u3064\u306eAI\u30a8\u30f3\u30b8\u30f3\uff1aPython\u306eAlpha-Beta\u3068Stockfish\n\u2022 \u4e16\u754c\u4e2d\u306e\u53cb\u4eba\u3084\u5bfe\u6226\u76f8\u624b\u3068\u904a\u3079\u308b\u30de\u30eb\u30c1\u30d7\u30ec\u30a4\u30e4\u30fc\u30e2\u30fc\u30c9',
       'ko':
-          '이 체스 게임은 단순한 오락이 아닙니다. 진정한 교육 도구로 설계되었습니다. 제공 내용:\n\n• 체스 기초를 배우는 PDF 가이드\n• 단계적으로 실력을 쌓는 인터랙티브 강좌 (출시 예정)\n• 5단계 난이도의 두 AI 엔진: Python의 Alpha-Beta와 Stockfish\n• 전 세계 친구 또는 상대방과 플레이하는 멀티플레이어 모드',
+          '\uc774 \uccb4\uc2a4 \uac8c\uc784\uc740 \ub2e8\uc21c\ud55c \uc624\ub77d\uc774 \uc544\ub2d9\ub2c8\ub2e4. \uc9c4\uc815\ud55c \uad50\uc721 \ub3c4\uad6c\ub85c \uc124\uacc4\ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uc81c\uacf5 \ub0b4\uc6a9:\n\n\u2022 \ub2e8\uacc4\uc801\uc73c\ub85c \ubc30\uc6b8 \uc218 \uc788\ub294 3D \uc778\ud130\ub799\ud2f0\ube0c \uccb4\uc2a4 \uac15\uc88c\n\u2022 5\ub2e8\uacc4 \ub09c\uc774\ub3c4\uc758 \ub450 AI \uc5d4\uc9c4: Python\uc758 Alpha-Beta\uc640 Stockfish\n\u2022 \uc804 \uc138\uacc4 \uce5c\uad6c \ub610\ub294 \uc0c1\ub300\ubc29\uacfc \ud50c\ub808\uc774\ud558\ub294 \uba40\ud2f0\ud50c\ub808\uc774\uc5b4 \ubaa8\ub4dc',
       'ht':
-          'Jwèt echèk sa a pa sèlman yon distraction. Li te konsepe kòm yon vrè zouti pedagojik. Li ofri:\n\n• Yon gid PDF pou aprann baz echèk\n• Kou entèraktif pou pwogrese pa etap (byento)\n• Afwonte de motè IA avèk 5 nivo difikilte: Alpha-Beta an Python ak Stockfish\n• Yon mòd miltijwè pou jwe ak zanmi oswa adversè nan lemonn antye',
+          'Jw\u00e8t ech\u00e8k sa a pa s\u00e8lman yon distraction. Li te konsepe k\u00f2m yon vr\u00e8 zouti pedagojik. Li ofri:\n\n\u2022 Kou ech\u00e8k 3D ent\u00e8raktif pou aprann pa etap\n\u2022 Afwonte de mot\u00e8 IA av\u00e8k 5 nivo difikilte: Alpha-Beta an Python ak Stockfish\n\u2022 Yon m\u00f2d miltijw\u00e8 pou jwe ak zanmi oswa advers\u00e8 nan lemonn antye',
+      'it': 'Questo gioco di scacchi non è solo un passatempo. È stato pensato come un vero strumento educativo. Offre:\n\n• Lezioni di scacchi in 3D, interattive, per imparare passo dopo passo\n• Sfida due motori di IA con 5 livelli di difficoltà: Alpha-Beta in Python e Stockfish\n• Una modalità multigiocatore per giocare con amici o avversari di tutto il mondo',
+      'pt': 'Este jogo de xadrez não é apenas diversão. Ele foi criado como uma verdadeira ferramenta educativa. Oferece:\n\n• Aulas de xadrez em 3D, interativas, para aprender passo a passo\n• Enfrente dois motores de IA com 5 níveis de dificuldade: Alpha-Beta em Python e Stockfish\n• Um modo multijogador para jogar com amigos ou adversários do mundo inteiro',
+    },
+    'courses3d_title': {
+      'fr': '\u{1f393} Les cours d\'\u00e9checs en 3D',
+      'en': '\u{1f393} 3D chess courses',
+      'es': '\u{1f393} Cursos de ajedrez en 3D',
+      'de': '\u{1f393} 3D-Schachkurse',
+      'zh': '\u{1f393} 3D\u56fd\u9645\u8c61\u68cb\u8bfe\u7a0b',
+      'ar': '\u{1f393} \u062f\u0631\u0648\u0633 \u0627\u0644\u0634\u0637\u0631\u0646\u062c \u062b\u0644\u0627\u062b\u064a\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062f',
+      'vi': '\u{1f393} Kh\u00f3a h\u1ecdc c\u1edd vua 3D',
+      'ja': '\u{1f393} 3D\u30c1\u30a7\u30b9\u8b1b\u5ea7',
+      'ko': '\u{1f393} 3D \uccb4\uc2a4 \uac15\uc88c',
+      'ht': '\u{1f393} Kou ech\u00e8k 3D yo',
+      'it': '🎓 Le lezioni di scacchi in 3D',
+      'pt': '🎓 As aulas de xadrez em 3D',
+    },
+    'courses3d_content': {
+      'fr':
+          'Les cours d\'\u00e9checs en 3D sont disponibles \u00e0 cette adresse :\nhttps://chess-classroom-ml3m.onrender.com/\n\nL\'h\u00e9bergement est gratuit pour l\'instant : \u00e0 l\'ouverture, la page peut mettre quelques secondes, parfois jusqu\'\u00e0 une minute, \u00e0 se r\u00e9veiller. Merci de patienter un instant pour \u00eatre en ligne.',
+      'en':
+          '3D chess courses are available at this address:\nhttps://chess-classroom-ml3m.onrender.com/\n\nHosting is free for now: when you open it, the page may take a few seconds, sometimes up to a minute, to wake up. Please wait a moment to get online.',
+      'es':
+          'Los cursos de ajedrez en 3D est\u00e1n disponibles en esta direcci\u00f3n:\nhttps://chess-classroom-ml3m.onrender.com/\n\nPor ahora el alojamiento es gratuito: al abrirla, la p\u00e1gina puede tardar unos segundos, a veces hasta un minuto, en activarse. Gracias por esperar un momento para conectarte.',
+      'de':
+          'Die 3D-Schachkurse sind unter dieser Adresse verf\u00fcgbar:\nhttps://chess-classroom-ml3m.onrender.com/\n\nDas Hosting ist vorerst kostenlos: Beim \u00d6ffnen kann die Seite einige Sekunden, manchmal bis zu einer Minute, zum Starten brauchen. Bitte hab einen Moment Geduld, bis du online bist.',
+      'zh':
+          '3D\u56fd\u9645\u8c61\u68cb\u8bfe\u7a0b\u8bf7\u8bbf\u95ee\u4ee5\u4e0b\u5730\u5740\uff1a\nhttps://chess-classroom-ml3m.onrender.com/\n\n\u76ee\u524d\u4f7f\u7528\u7684\u662f\u514d\u8d39\u6258\u7ba1\uff1a\u6253\u5f00\u9875\u9762\u65f6\u53ef\u80fd\u9700\u8981\u7b49\u5f85\u51e0\u79d2\u949f\uff0c\u6709\u65f6\u6700\u957f\u4e00\u5206\u949f\u624d\u80fd\u542f\u52a8\u3002\u8bf7\u8010\u5fc3\u7a0d\u5019\uff0c\u5373\u53ef\u4e0a\u7ebf\u3002',
+      'ar':
+          '\u062f\u0631\u0648\u0633 \u0627\u0644\u0634\u0637\u0631\u0646\u062c \u062b\u0644\u0627\u062b\u064a\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062f \u0645\u062a\u0627\u062d\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0639\u0646\u0648\u0627\u0646:\nhttps://chess-classroom-ml3m.onrender.com/\n\n\u0627\u0644\u0627\u0633\u062a\u0636\u0627\u0641\u0629 \u0645\u062c\u0627\u0646\u064a\u0629 \u062d\u0627\u0644\u064a\u0627\u064b: \u0639\u0646\u062f \u0641\u062a\u062d \u0627\u0644\u0635\u0641\u062d\u0629 \u0642\u062f \u062a\u0633\u062a\u063a\u0631\u0642 \u0628\u0636\u0639 \u062b\u0648\u0627\u0646\u064d\u060c \u0648\u0623\u062d\u064a\u0627\u0646\u0627\u064b \u062d\u062a\u0649 \u062f\u0642\u064a\u0642\u0629\u060c \u0644\u062a\u0628\u062f\u0623 \u0627\u0644\u0639\u0645\u0644. \u064a\u064f\u0631\u062c\u0649 \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0642\u0644\u064a\u0644\u0627\u064b \u0644\u0644\u0627\u062a\u0635\u0627\u0644.',
+      'vi':
+          'C\u00e1c kh\u00f3a h\u1ecdc c\u1edd vua 3D c\u00f3 t\u1ea1i \u0111\u1ecba ch\u1ec9 n\u00e0y:\nhttps://chess-classroom-ml3m.onrender.com/\n\nHi\u1ec7n t\u1ea1i d\u1ecbch v\u1ee5 l\u01b0u tr\u1eef l\u00e0 mi\u1ec5n ph\u00ed: khi m\u1edf, trang c\u00f3 th\u1ec3 m\u1ea5t v\u00e0i gi\u00e2y, \u0111\u00f4i khi t\u1edbi m\u1ed9t ph\u00fat, \u0111\u1ec3 kh\u1edfi \u0111\u1ed9ng. Vui l\u00f2ng ch\u1edd m\u1ed9t ch\u00fat \u0111\u1ec3 v\u00e0o \u0111\u01b0\u1ee3c.',
+      'ja':
+          '3D\u30c1\u30a7\u30b9\u8b1b\u5ea7\u306f\u6b21\u306e\u30a2\u30c9\u30ec\u30b9\u3067\u5229\u7528\u3067\u304d\u307e\u3059\uff1a\nhttps://chess-classroom-ml3m.onrender.com/\n\n\u73fe\u5728\u306f\u7121\u6599\u306e\u30db\u30b9\u30c6\u30a3\u30f3\u30b0\u3092\u4f7f\u7528\u3057\u3066\u3044\u308b\u305f\u3081\u3001\u958b\u304f\u3068\u30da\u30fc\u30b8\u306e\u8d77\u52d5\u306b\u6570\u79d2\u3001\u5834\u5408\u306b\u3088\u3063\u3066\u306f1\u5206\u307b\u3069\u304b\u304b\u308b\u3053\u3068\u304c\u3042\u308a\u307e\u3059\u3002\u30aa\u30f3\u30e9\u30a4\u30f3\u306b\u306a\u308b\u307e\u3067\u5c11\u3005\u304a\u5f85\u3061\u304f\u3060\u3055\u3044\u3002',
+      'ko':
+          '3D \uccb4\uc2a4 \uac15\uc88c\ub294 \ub2e4\uc74c \uc8fc\uc18c\uc5d0\uc11c \uc774\uc6a9\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4:\nhttps://chess-classroom-ml3m.onrender.com/\n\n\ud604\uc7ac\ub294 \ubb34\ub8cc \ud638\uc2a4\ud305\uc744 \uc0ac\uc6a9 \uc911\uc774\ub77c \ud398\uc774\uc9c0\ub97c \uc5f4\uba74 \uc2dc\uc791\ub418\ub294 \ub370 \uba87 \ucd08, \ub54c\ub85c\ub294 \ucd5c\ub300 1\ubd84\uc774 \uac78\ub9b4 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc811\uc18d\ub420 \ub54c\uae4c\uc9c0 \uc7a0\uc2dc\ub9cc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694.',
+      'ht':
+          'Kou ech\u00e8k 3D yo disponib nan adr\u00e8s sa a:\nhttps://chess-classroom-ml3m.onrender.com/\n\nEb\u00e8jman an gratis pou kounye a: l\u00e8 w louvri paj la, li ka pran k\u00e8k segonn, pafwa jiska yon minit, pou li reveye. Tanpri pran pasyans yon ti moman pou w konekte.',
+      'it': 'Le lezioni di scacchi in 3D sono disponibili a questo indirizzo:\nhttps://chess-classroom-ml3m.onrender.com/\n\nPer ora l\'hosting è gratuito: all\'apertura, la pagina può impiegare qualche secondo, a volte fino a un minuto, per risvegliarsi. Attendi un momento per andare online.',
+      'pt': 'As aulas de xadrez em 3D estão disponíveis neste endereço:\nhttps://chess-classroom-ml3m.onrender.com/\n\nPor enquanto a hospedagem é gratuita: ao abrir, a página pode levar alguns segundos, às vezes até um minuto, para despertar. Aguarde um instante até ficar online.',
+    },
+    'open_3d_courses': {
+      'fr': 'Ouvrir les cours d\'\u00e9checs en 3D',
+      'en': 'Open the 3D chess courses',
+      'es': 'Abrir los cursos de ajedrez en 3D',
+      'de': '3D-Schachkurse \u00f6ffnen',
+      'zh': '\u6253\u5f003D\u56fd\u9645\u8c61\u68cb\u8bfe\u7a0b',
+      'ar': '\u0627\u0641\u062a\u062d \u062f\u0631\u0648\u0633 \u0627\u0644\u0634\u0637\u0631\u0646\u062c \u062b\u0644\u0627\u062b\u064a\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062f',
+      'vi': 'M\u1edf c\u00e1c kh\u00f3a h\u1ecdc c\u1edd vua 3D',
+      'ja': '3D\u30c1\u30a7\u30b9\u306e\u30ec\u30c3\u30b9\u30f3\u3092\u958b\u304f',
+      'ko': '3D \uccb4\uc2a4 \uac15\uc88c \uc5f4\uae30',
+      'ht': 'Louvri kou ech\u00e8k 3D yo',
+      'it': 'Apri le lezioni di scacchi in 3D',
+      'pt': 'Abrir as aulas de xadrez em 3D',
     },
     'community_title': {
       'fr': '👥 Une communauté en mouvement',
@@ -518,28 +650,32 @@ class AppTranslations {
       'ja': '👥 動き続けるコミュニティ',
       'ko': '👥 성장하는 커뮤니티',
       'ht': '👥 Yon kominote an mouvman',
+      'it': '👥 Una comunità in movimento',
+      'pt': '👥 Uma comunidade em movimento',
     },
     'community_content': {
       'fr':
-          'Le projet a déjà conquis des enfants en Haïti, au Canada, aux États-Unis et en Italie. Le fils de l\'auteur, Claude, a terminé deuxième lors d\'une compétition dans son école au Canada, preuve de l\'impact éducatif du jeu.',
+          'Le projet a d\u00e9j\u00e0 conquis des enfants en Ha\u00efti, au Canada, aux \u00c9tats-Unis et en Italie. Les deux fils de l\'auteur en sont la preuve : Oliver, aux \u00c9tats-Unis, a \u00e9t\u00e9 champion de son \u00e9cole dans ce jeu, et Claude, \u00e0 Montr\u00e9al, a termin\u00e9 deuxi\u00e8me dans la sienne. Cela montre l\'impact \u00e9ducatif du jeu.',
       'en':
-          'The project has already won over children in Haiti, Canada, the United States and Italy. The author\'s son, Claude, finished second in a competition at his school in Canada, proof of the game\'s educational impact.',
+          'The project has already won over children in Haiti, Canada, the United States and Italy. The author\'s two sons are proof of it: Oliver, in the United States, was champion of his school in this game, and Claude, in Montreal, finished second in his. It shows the game\'s educational impact.',
       'es':
-          'El proyecto ya ha conquistado a niños en Haití, Canadá, Estados Unidos e Italia. El hijo del autor, Claude, terminó segundo en una competencia en su escuela en Canadá, prueba del impacto educativo del juego.',
+          'El proyecto ya ha conquistado a ni\u00f1os en Hait\u00ed, Canad\u00e1, Estados Unidos e Italia. Los dos hijos del autor son la prueba: Oliver, en Estados Unidos, fue campe\u00f3n de su escuela en este juego, y Claude, en Montreal, termin\u00f3 segundo en la suya. Es una muestra del impacto educativo del juego.',
       'de':
-          'Das Projekt hat bereits Kinder in Haiti, Kanada, den USA und Italien begeistert. Der Sohn des Autors, Claude, belegte den zweiten Platz bei einem Wettbewerb in seiner Schule in Kanada – ein Beweis für die Bildungswirkung des Spiels.',
+          'Das Projekt hat bereits Kinder in Haiti, Kanada, den USA und Italien begeistert. Die beiden S\u00f6hne des Autors sind der Beweis: Oliver wurde in den USA Schulmeister in diesem Spiel, und Claude belegte in Montreal an seiner Schule den zweiten Platz. Das zeigt die Bildungswirkung des Spiels.',
       'zh':
-          '该项目已经赢得了海地、加拿大、美国和意大利儿童的喜爱。作者的儿子Claude在加拿大学校的比赛中获得第二名，充分证明了这款游戏的教育价值。',
+          '\u8be5\u9879\u76ee\u5df2\u7ecf\u8d62\u5f97\u4e86\u6d77\u5730\u3001\u52a0\u62ff\u5927\u3001\u7f8e\u56fd\u548c\u610f\u5927\u5229\u513f\u7ae5\u7684\u559c\u7231\u3002\u4f5c\u8005\u7684\u4e24\u4e2a\u513f\u5b50\u4fbf\u662f\u4f8b\u8bc1\uff1aOliver\u5728\u7f8e\u56fd\u7684\u5b66\u6821\u91cc\u6210\u4e3a\u8fd9\u6b3e\u6e38\u620f\u7684\u51a0\u519b\uff0cClaude\u5728\u8499\u7279\u5229\u5c14\u7684\u5b66\u6821\u91cc\u83b7\u5f97\u7b2c\u4e8c\u540d\u3002\u8fd9\u5145\u5206\u8bf4\u660e\u4e86\u8fd9\u6b3e\u6e38\u620f\u7684\u6559\u80b2\u4ef7\u503c\u3002',
       'ar':
-          'استقطب المشروع اهتمام الأطفال في هايتي وكندا والولايات المتحدة وإيطاليا. وقد حصل نجل المؤلف، كلود، على المركز الثاني في مسابقة بمدرسته في كندا، مما يدل على الأثر التعليمي للعبة.',
+          '\u0627\u0633\u062a\u0642\u0637\u0628 \u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u0627\u0647\u062a\u0645\u0627\u0645 \u0627\u0644\u0623\u0637\u0641\u0627\u0644 \u0641\u064a \u0647\u0627\u064a\u062a\u064a \u0648\u0643\u0646\u062f\u0627 \u0648\u0627\u0644\u0648\u0644\u0627\u064a\u0627\u062a \u0627\u0644\u0645\u062a\u062d\u062f\u0629 \u0648\u0625\u064a\u0637\u0627\u0644\u064a\u0627. \u0648\u0627\u0628\u0646\u0627 \u0627\u0644\u0645\u0624\u0644\u0641 \u062e\u064a\u0631 \u062f\u0644\u064a\u0644 \u0639\u0644\u0649 \u0630\u0644\u0643: \u0641\u0642\u062f \u0623\u0635\u0628\u062d \u0623\u0648\u0644\u064a\u0641\u0631 \u0628\u0637\u0644 \u0645\u062f\u0631\u0633\u062a\u0647 \u0641\u064a \u0627\u0644\u0648\u0644\u0627\u064a\u0627\u062a \u0627\u0644\u0645\u062a\u062d\u062f\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0644\u0639\u0628\u0629\u060c \u0648\u062d\u0635\u0644 \u0643\u0644\u0648\u062f \u0639\u0644\u0649 \u0627\u0644\u0645\u0631\u0643\u0632 \u0627\u0644\u062b\u0627\u0646\u064a \u0641\u064a \u0645\u062f\u0631\u0633\u062a\u0647 \u0641\u064a \u0645\u0648\u0646\u062a\u0631\u064a\u0627\u0644\u060c \u0645\u0645\u0627 \u064a\u062f\u0644 \u0639\u0644\u0649 \u0627\u0644\u0623\u062b\u0631 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a \u0644\u0644\u0639\u0628\u0629.',
       'vi':
-          'Dự án đã thu hút trẻ em ở Haiti, Canada, Hoa Kỳ và Ý. Con trai của tác giả, Claude, đã về thứ hai trong một cuộc thi tại trường ở Canada, bằng chứng về tác động giáo dục của trò chơi.',
+          'D\u1ef1 \u00e1n \u0111\u00e3 thu h\u00fat tr\u1ebb em \u1edf Haiti, Canada, Hoa K\u1ef3 v\u00e0 \u00dd. Hai ng\u01b0\u1eddi con trai c\u1ee7a t\u00e1c gi\u1ea3 l\u00e0 minh ch\u1ee9ng: Oliver \u0111\u00e3 tr\u1edf th\u00e0nh nh\u00e0 v\u00f4 \u0111\u1ecbch c\u1ee7a tr\u01b0\u1eddng m\u00ecnh \u1edf Hoa K\u1ef3 trong tr\u00f2 ch\u01a1i n\u00e0y, c\u00f2n Claude v\u1ec1 th\u1ee9 hai t\u1ea1i tr\u01b0\u1eddng c\u1ee7a m\u00ecnh \u1edf Montr\u00e9al. \u0110i\u1ec1u \u0111\u00f3 cho th\u1ea5y t\u00e1c \u0111\u1ed9ng gi\u00e1o d\u1ee5c c\u1ee7a tr\u00f2 ch\u01a1i.',
       'ja':
-          'このプロジェクトはすでにハイチ、カナダ、アメリカ、イタリアの子どもたちを魅了しています。作者の息子クロードはカナダの学校の大会で2位を獲得し、ゲームの教育的効果を証明しました。',
+          '\u3053\u306e\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306f\u3059\u3067\u306b\u30cf\u30a4\u30c1\u3001\u30ab\u30ca\u30c0\u3001\u30a2\u30e1\u30ea\u30ab\u3001\u30a4\u30bf\u30ea\u30a2\u306e\u5b50\u3069\u3082\u305f\u3061\u3092\u9b45\u4e86\u3057\u3066\u3044\u307e\u3059\u3002\u4f5c\u8005\u306e\u4e8c\u4eba\u306e\u606f\u5b50\u304c\u305d\u306e\u8a3c\u3067\u3059\u3002\u30aa\u30ea\u30d0\u30fc\u306f\u30a2\u30e1\u30ea\u30ab\u306e\u5b66\u6821\u3067\u3053\u306e\u30b2\u30fc\u30e0\u306e\u30c1\u30e3\u30f3\u30d4\u30aa\u30f3\u3068\u306a\u308a\u3001\u30af\u30ed\u30fc\u30c9\u306f\u30e2\u30f3\u30c8\u30ea\u30aa\u30fc\u30eb\u306e\u5b66\u6821\u30672\u4f4d\u3092\u7372\u5f97\u3057\u307e\u3057\u305f\u3002\u30b2\u30fc\u30e0\u306e\u6559\u80b2\u7684\u52b9\u679c\u3092\u793a\u3057\u3066\u3044\u307e\u3059\u3002',
       'ko':
-          '이 프로젝트는 아이티, 캐나다, 미국, 이탈리아의 어린이들을 이미 사로잡았습니다. 작가의 아들 Claude는 캐나다 학교 대회에서 2위를 차지하며 게임의 교육적 효과를 입증했습니다.',
+          '\uc774 \ud504\ub85c\uc81d\ud2b8\ub294 \uc544\uc774\ud2f0, \uce90\ub098\ub2e4, \ubbf8\uad6d, \uc774\ud0c8\ub9ac\uc544\uc758 \uc5b4\ub9b0\uc774\ub4e4\uc744 \uc774\ubbf8 \uc0ac\ub85c\uc7a1\uc558\uc2b5\ub2c8\ub2e4. \uc791\uac00\uc758 \ub450 \uc544\ub4e4\uc774 \uadf8 \uc99d\uac70\uc785\ub2c8\ub2e4. Oliver\ub294 \ubbf8\uad6d\uc758 \ud559\uad50\uc5d0\uc11c \uc774 \uac8c\uc784\uc758 \ucc54\ud53c\uc5b8\uc774 \ub418\uc5c8\uace0, Claude\ub294 \ubaac\ud2b8\ub9ac\uc62c\uc758 \ud559\uad50\uc5d0\uc11c 2\uc704\ub97c \ucc28\uc9c0\ud588\uc2b5\ub2c8\ub2e4. \uc774\ub294 \uac8c\uc784\uc758 \uad50\uc721\uc801 \ud6a8\uacfc\ub97c \ubcf4\uc5ec\uc90d\ub2c8\ub2e4.',
       'ht':
-          'Pwojè a deja konvenk timoun nan Ayiti, Kanada, Etazini ak Itali. Pitit gason otè a, Claude, te fini dezyèm nan yon konpetisyon nan lekòl li nan Kanada, prèv enpak edikatif jwèt la.',
+          'Pwoj\u00e8 a deja konvenk timoun nan Ayiti, Kanada, Etazini ak Itali. De pitit gason ot\u00e8 a se pr\u00e8v sa: Oliver, nan Etazini, te chanpyon lek\u00f2l li nan jw\u00e8t sa a, epi Claude, nan Monreyal, te fini dezy\u00e8m nan lek\u00f2l pa li. Sa montre enpak edikatif jw\u00e8t la.',
+      'it': 'Il progetto ha già conquistato bambini ad Haiti, in Canada, negli Stati Uniti e in Italia. I due figli dell\'autore ne sono la prova: Oliver, negli Stati Uniti, è stato campione della sua scuola in questo gioco, e Claude, a Montréal, è arrivato secondo nella sua. Questo dimostra l\'impatto educativo del gioco.',
+      'pt': 'O projeto já conquistou crianças no Haiti, no Canadá, nos Estados Unidos e na Itália. Os dois filhos do autor são a prova: Oliver, nos Estados Unidos, foi campeão da escola neste jogo, e Claude, em Montreal, ficou em segundo lugar na dele. Isso mostra o impacto educativo do jogo.',
     },
     'vision_title': {
       'fr': '⭐ Une vision pour l\'avenir',
@@ -552,6 +688,8 @@ class AppTranslations {
       'ja': '⭐ 未来へのビジョン',
       'ko': '⭐ 미래를 위한 비전',
       'ht': '⭐ Yon vizyon pou lavni',
+      'it': '⭐ Una visione per il futuro',
+      'pt': '⭐ Uma visão para o futuro',
     },
     'vision_content': {
       'fr':
@@ -573,6 +711,46 @@ class AppTranslations {
           '이 게임은 아이티와 전 세계에서 교육적 참고자료가 되는 것을 목표로 합니다. 목표는 학교에 체스를 도입하고, 교내 토너먼트를 개최하고, 챔피언들이 주요 국제 체스 클럽에 참가할 수 있도록 지원하는 것입니다.',
       'ht':
           'Jwèt sa a vize pou vin yon referans edikatif nan Ayiti ak nan lemonn. Objektif la se entrodui echèk nan lekòl yo, òganize touwa ant lekòl ak akonpaye chanpyon yo pou yo entegre gran klib echèk entènasyonal.',
+      'it': 'Questo gioco mira a diventare un punto di riferimento educativo ad Haiti e nel mondo. L\'obiettivo è introdurre gli scacchi nelle scuole, organizzare tornei tra scuole e accompagnare i campioni affinché entrino nei grandi club di scacchi internazionali.',
+      'pt': 'Este jogo pretende se tornar uma referência educativa no Haiti e no mundo. O objetivo é levar o xadrez às escolas, organizar torneios entre escolas e acompanhar os campeões para que entrem nos grandes clubes internacionais de xadrez.',
+    },
+    'new_variant_title': {
+      'fr': '\u{1f195} Une nouvelle variante, bient\u00f4t disponible',
+      'en': '\u{1f195} A new variant, coming soon',
+      'es': '\u{1f195} Una nueva variante, pr\u00f3ximamente',
+      'de': '\u{1f195} Eine neue Variante, bald verf\u00fcgbar',
+      'zh': '\u{1f195} \u5168\u65b0\u53d8\u4f53\uff0c\u5373\u5c06\u4e0a\u7ebf',
+      'ar': '\u{1f195} \u0646\u0633\u062e\u0629 \u062c\u062f\u064a\u062f\u0629 \u0645\u0646 \u0627\u0644\u0644\u0639\u0628\u0629\u060c \u0642\u0631\u064a\u0628\u0627\u064b',
+      'vi': '\u{1f195} Bi\u1ebfn th\u1ec3 m\u1edbi, s\u1eafp ra m\u1eaft',
+      'ja': '\u{1f195} \u65b0\u30d0\u30ea\u30a2\u30f3\u30c8\u3001\u8fd1\u65e5\u516c\u958b',
+      'ko': '\u{1f195} \uc0c8\ub85c\uc6b4 \ubcc0\ud615, \uace7 \ucd9c\uc2dc',
+      'ht': '\u{1f195} Yon nouvo varyant, byento disponib',
+      'it': '🆕 Una nuova variante, presto disponibile',
+      'pt': '🆕 Uma nova variante, em breve',
+    },
+    'new_variant_content': {
+      'fr':
+          'Une nouvelle variante du jeu sera bient\u00f4t disponible. Elle marque l\'originalit\u00e9 du projet et sera au premier plan de notre aventure dans le m\u00e9taverse.',
+      'en':
+          'A new variant of the game will be available soon. It sets the project apart and will take center stage in our metaverse adventure.',
+      'es':
+          'Pronto estar\u00e1 disponible una nueva variante del juego. Marca la originalidad del proyecto y estar\u00e1 en primer plano de nuestra aventura en el metaverso.',
+      'de':
+          'Bald ist eine neue Variante des Spiels verf\u00fcgbar. Sie unterstreicht die Originalit\u00e4t des Projekts und steht im Mittelpunkt unseres Abenteuers im Metaverse.',
+      'zh':
+          '\u6e38\u620f\u7684\u5168\u65b0\u53d8\u4f53\u5373\u5c06\u4e0a\u7ebf\u3002\u5b83\u4f53\u73b0\u4e86\u672c\u9879\u76ee\u7684\u72ec\u521b\u6027\uff0c\u5e76\u5c06\u6210\u4e3a\u6211\u4eec\u5143\u5b87\u5b99\u4e4b\u65c5\u7684\u6838\u5fc3\u3002',
+      'ar':
+          '\u0633\u062a\u062a\u0648\u0641\u0631 \u0642\u0631\u064a\u0628\u0627\u064b \u0646\u0633\u062e\u0629 \u062c\u062f\u064a\u062f\u0629 \u0645\u0646 \u0627\u0644\u0644\u0639\u0628\u0629. \u0648\u0647\u064a \u062a\u0639\u0628\u0651\u0631 \u0639\u0646 \u0623\u0635\u0627\u0644\u0629 \u0627\u0644\u0645\u0634\u0631\u0648\u0639\u060c \u0648\u0633\u062a\u0643\u0648\u0646 \u0641\u064a \u0627\u0644\u0648\u0627\u062c\u0647\u0629 \u0641\u064a \u0645\u063a\u0627\u0645\u0631\u062a\u0646\u0627 \u0646\u062d\u0648 \u0627\u0644\u0645\u064a\u062a\u0627\u0641\u064a\u0631\u0633.',
+      'vi':
+          'M\u1ed9t bi\u1ebfn th\u1ec3 m\u1edbi c\u1ee7a tr\u00f2 ch\u01a1i s\u1ebd s\u1edbm ra m\u1eaft. Bi\u1ebfn th\u1ec3 n\u00e0y th\u1ec3 hi\u1ec7n s\u1ef1 \u0111\u1ed9c \u0111\u00e1o c\u1ee7a d\u1ef1 \u00e1n v\u00e0 s\u1ebd \u0111\u01b0\u1ee3c \u0111\u1eb7t l\u00ean h\u00e0ng \u0111\u1ea7u trong h\u00e0nh tr\u00ecnh metaverse c\u1ee7a ch\u00fang t\u00f4i.',
+      'ja':
+          '\u30b2\u30fc\u30e0\u306e\u65b0\u3057\u3044\u30d0\u30ea\u30a2\u30f3\u30c8\u304c\u8fd1\u65e5\u516c\u958b\u3055\u308c\u307e\u3059\u3002\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u72ec\u5275\u6027\u3092\u793a\u3059\u3082\u306e\u3067\u3001\u79c1\u305f\u3061\u306e\u30e1\u30bf\u30d0\u30fc\u30b9\u3078\u306e\u6311\u6226\u306e\u4e2d\u5fc3\u3068\u306a\u308a\u307e\u3059\u3002',
+      'ko':
+          '\uac8c\uc784\uc758 \uc0c8\ub85c\uc6b4 \ubcc0\ud615\uc774 \uace7 \uacf5\uac1c\ub429\ub2c8\ub2e4. \uc774 \ubcc0\ud615\uc740 \ud504\ub85c\uc81d\ud2b8\uc758 \ub3c5\ucc3d\uc131\uc744 \ubcf4\uc5ec \uc8fc\uba70, \uc6b0\ub9ac\uc758 \uba54\ud0c0\ubc84\uc2a4 \uc5ec\uc815\uc5d0\uc11c \uc911\uc2ec \uc5ed\ud560\uc744 \ud558\uac8c \ub429\ub2c8\ub2e4.',
+      'ht':
+          'Yon nouvo varyant jw\u00e8t la ap disponib byento. Li make orijinalite pwoj\u00e8 a e l ap nan premye plan nan avanti nou an nan metav\u00e8 a.',
+      'it': 'Presto sarà disponibile una nuova variante del gioco. Segna l\'originalità del progetto e sarà in primo piano nella nostra avventura nel metaverso.',
+      'pt': 'Em breve estará disponível uma nova variante do jogo. Ela marca a originalidade do projeto e estará em destaque na nossa aventura no metaverso.',
     },
     'metaverse_title': {
       'fr': '💎 Vers une révolution métaverse',
@@ -585,6 +763,8 @@ class AppTranslations {
       'ja': '💎 メタバース革命へ向けて',
       'ko': '💎 메타버스 혁명을 향해',
       'ht': '💎 Vè yon revolisyon metavè',
+      'it': '💎 Verso una rivoluzione nel metaverso',
+      'pt': '💎 Rumo a uma revolução no metaverso',
     },
     'metaverse_content': {
       'fr':
@@ -607,6 +787,8 @@ class AppTranslations {
           '「Sa a se chay la, troket la dèyè.」이 게임은 아무도 상상할 수 없는 방식으로 변모하여 전례 없는 독창성으로 메타버스에 적응할 것입니다.',
       'ht':
           '« Sa a se chay la, troket la dèyè. » Jwèt sa a ap transfòme yon fason ke pèsonn pa ka imajine pou adapte ak metavè a avèk yon orijinalite san preseden.',
+      'it': '« Sa a se chay la, troket la dèyè. » Questo gioco sarà trasformato in un modo che nessuno può ancora immaginare, per adattarsi al metaverso con un\'originalità senza precedenti.',
+      'pt': '« Sa a se chay la, troket la dèyè. » Este jogo será transformado de uma maneira que ninguém ainda pode imaginar, para se adaptar ao metaverso com uma originalidade sem precedentes.',
     },
     'closing_message': {
       'fr':
@@ -624,6 +806,8 @@ class AppTranslations {
       'ja': '✨ これは人間的、技術的、教育的な冒険の始まりに過ぎません。 ✨',
       'ko': '✨ 이것은 이제 막 시작된 인간적, 기술적, 교육적 모험입니다. ✨',
       'ht': '✨ Se yon avanti imèn, teknolojik ak edikatif ki fèk kòmanse. ✨',
+      'it': '✨ È un\'avventura umana, tecnologica ed educativa che è solo all\'inizio. ✨',
+      'pt': '✨ É uma aventura humana, tecnológica e educativa que está apenas começando. ✨',
     },
 
     // ==================== LOBBY SCREEN ====================
@@ -638,6 +822,8 @@ class AppTranslations {
       'ja': 'ようこそ、',
       'ko': '환영합니다, ',
       'ht': 'Byenveni, ',
+      'it': 'Benvenuto, ',
+      'pt': 'Bem-vindo, ',
     },
     'premium_access': {
       'fr': '💎 Accès Premium',
@@ -650,6 +836,8 @@ class AppTranslations {
       'ja': '💎 プレミアムアクセス',
       'ko': '💎 프리미엄 이용',
       'ht': '💎 Aksè Premyòm',
+      'it': '💎 Accesso Premium',
+      'pt': '💎 Acesso Premium',
     },
     'free_version': {
       'fr': '⭐ Version Gratuite',
@@ -662,6 +850,8 @@ class AppTranslations {
       'ja': '⭐ 無料版',
       'ko': '⭐ 무료 버전',
       'ht': '⭐ Vèsyon Gratis',
+      'it': '⭐ Versione Gratuita',
+      'pt': '⭐ Versão Gratuita',
     },
     'created_by_ossiny': {
       'fr': 'Créé par Ossiny Bernard',
@@ -674,6 +864,8 @@ class AppTranslations {
       'ja': 'Ossiny Bernard 作',
       'ko': 'Ossiny Bernard 제작',
       'ht': 'Kreye pa Ossiny Bernard',
+      'it': 'Creato da Ossiny Bernard',
+      'pt': 'Criado por Ossiny Bernard',
     },
     'play_vs_ai': {
       'fr': 'Jouer vs IA',
@@ -686,6 +878,8 @@ class AppTranslations {
       'ja': 'AIと対戦',
       'ko': 'AI와 대결',
       'ht': 'Jwe kont IA',
+      'it': 'Gioca contro IA',
+      'pt': 'Jogar contra IA',
     },
     'train_yourself': {
       'fr': 'Entraînez-vous',
@@ -698,6 +892,8 @@ class AppTranslations {
       'ja': '練習する',
       'ko': '혼자 훈련',
       'ht': 'Antrene ou menm',
+      'it': 'Allenati',
+      'pt': 'Treine',
     },
     'create_game': {
       'fr': 'Créer partie',
@@ -710,6 +906,8 @@ class AppTranslations {
       'ja': 'ゲーム作成',
       'ko': '게임 만들기',
       'ht': 'Kreye pati',
+      'it': 'Crea partita',
+      'pt': 'Criar partida',
     },
     'online': {
       'fr': 'En ligne',
@@ -722,6 +920,8 @@ class AppTranslations {
       'ja': 'オンライン',
       'ko': '온라인',
       'ht': 'Anliy',
+      'it': 'Online',
+      'pt': 'Online',
     },
     'join_game': {
       'fr': 'Rejoindre',
@@ -734,6 +934,8 @@ class AppTranslations {
       'ja': '参加する',
       'ko': '참가',
       'ht': 'Rantre',
+      'it': 'Partecipa',
+      'pt': 'Entrar',
     },
     'with_id': {
       'fr': 'Avec ID',
@@ -746,6 +948,8 @@ class AppTranslations {
       'ja': 'IDで参加',
       'ko': 'ID로 참가',
       'ht': 'Avèk ID',
+      'it': 'Con ID',
+      'pt': 'Com ID',
     },
     'pdf_guide': {
       'fr': 'Guide PDF',
@@ -758,6 +962,8 @@ class AppTranslations {
       'ja': 'PDFガイド',
       'ko': 'PDF 가이드',
       'ht': 'Gid PDF',
+      'it': 'Guida PDF',
+      'pt': 'Guia PDF',
     },
 
     'learn_chess_3d': {
@@ -771,6 +977,8 @@ class AppTranslations {
       'ja': '3Dでチェスを学ぶ',
       'ko': '3D로 체스 배우기',
       'ht': 'Aprann echèk an 3D',
+      'it': 'Impara gli scacchi in 3D',
+      'pt': 'Aprenda xadrez em 3D',
     },
     'learn_3d_sub': {
       'fr': 'Cours interactifs',
@@ -783,6 +991,8 @@ class AppTranslations {
       'ja': 'インタラクティブなレッスン',
       'ko': '인터랙티브 수업',
       'ht': 'Leson entèaktif',
+      'it': 'Lezioni interattive',
+      'pt': 'Aulas interativas',
     },
 
     'rules_strategies': {
@@ -796,6 +1006,8 @@ class AppTranslations {
       'ja': 'ルール＆戦略',
       'ko': '규칙 & 전략',
       'ht': 'Règ & estrateji',
+      'it': 'Regole e strategie',
+      'pt': 'Regras e estratégias',
     },
     'premium': {
       'fr': 'Premium',
@@ -808,6 +1020,8 @@ class AppTranslations {
       'ja': 'プレミアム',
       'ko': '프리미엄',
       'ht': 'Premyòm',
+      'it': 'Premium',
+      'pt': 'Premium',
     },
     'unlock_all': {
       'fr': 'Débloquer tout',
@@ -820,6 +1034,8 @@ class AppTranslations {
       'ja': 'すべてのロックを解除',
       'ko': '모두 잠금 해제',
       'ht': 'Debloke tout',
+      'it': 'Sblocca tutto',
+      'pt': 'Desbloquear tudo',
     },
     'return_to_login': {
       'fr': 'Retour au login',
@@ -832,6 +1048,8 @@ class AppTranslations {
       'ja': 'ログインに戻る',
       'ko': '로그인으로 돌아가기',
       'ht': 'Retounen nan koneksyon',
+      'it': 'Torna al login',
+      'pt': 'Voltar ao login',
     },
     'confirm_return': {
       'fr': 'Voulez-vous vraiment retourner à l\'écran de connexion ?',
@@ -844,6 +1062,8 @@ class AppTranslations {
       'ja': '本当にログイン画面に戻りますか？',
       'ko': '정말 로그인 화면으로 돌아가시겠습니까?',
       'ht': 'Èske ou vle vraiment retounen nan ekran koneksyon an?',
+      'it': 'Vuoi davvero tornare alla schermata di accesso?',
+      'pt': 'Deseja mesmo voltar à tela de login?',
     },
     'confirm': {
       'fr': 'Confirmer',
@@ -856,6 +1076,8 @@ class AppTranslations {
       'ja': '確認',
       'ko': '확인',
       'ht': 'Konfime',
+      'it': 'Conferma',
+      'pt': 'Confirmar',
     },
     'cancel': {
       'fr': 'Annuler',
@@ -868,6 +1090,8 @@ class AppTranslations {
       'ja': 'キャンセル',
       'ko': '취소',
       'ht': 'Anile',
+      'it': 'Annulla',
+      'pt': 'Cancelar',
     },
     'choose_time': {
       'fr': 'Choisir le temps de jeu',
@@ -880,6 +1104,8 @@ class AppTranslations {
       'ja': 'ゲーム時間を選択',
       'ko': '게임 시간 선택',
       'ht': 'Chwazi tan jwèt la',
+      'it': 'Scegli il tempo di gioco',
+      'pt': 'Escolha o tempo de jogo',
     },
     'select_duration': {
       'fr': 'Sélectionnez la durée pour chaque joueur:',
@@ -892,6 +1118,8 @@ class AppTranslations {
       'ja': '各プレイヤーの時間を選択：',
       'ko': '각 플레이어의 시간을 선택하세요:',
       'ht': 'Chwazi dire pou chak jwè:',
+      'it': 'Seleziona la durata per ogni giocatore:',
+      'pt': 'Selecione a duração para cada jogador:',
     },
     'blitz_fast': {
       'fr': 'Blitz rapide ⚡',
@@ -904,6 +1132,8 @@ class AppTranslations {
       'ja': '超速ブリッツ ⚡',
       'ko': '빠른 블리츠 ⚡',
       'ht': 'Blitz rapid ⚡',
+      'it': 'Blitz veloce ⚡',
+      'pt': 'Blitz rápido ⚡',
     },
     'blitz_standard': {
       'fr': 'Blitz standard',
@@ -916,6 +1146,8 @@ class AppTranslations {
       'ja': '標準ブリッツ',
       'ko': '일반 블리츠',
       'ht': 'Blitz estanda',
+      'it': 'Blitz standard',
+      'pt': 'Blitz padrão',
     },
     'rapid': {
       'fr': 'Rapide 🎯',
@@ -928,6 +1160,8 @@ class AppTranslations {
       'ja': 'ラピッド 🎯',
       'ko': '래피드 🎯',
       'ht': 'Rapid 🎯',
+      'it': 'Rapido 🎯',
+      'pt': 'Rápido 🎯',
     },
     'classic': {
       'fr': 'Classique',
@@ -940,6 +1174,8 @@ class AppTranslations {
       'ja': 'クラシック',
       'ko': '클래식',
       'ht': 'Klasik',
+      'it': 'Classica',
+      'pt': 'Clássico',
     },
     'long_game': {
       'fr': 'Longue partie ♟️',
@@ -952,6 +1188,8 @@ class AppTranslations {
       'ja': '長時間対局 ♟️',
       'ko': '장기전 ♟️',
       'ht': 'Pati long ♟️',
+      'it': 'Partita lunga ♟️',
+      'pt': 'Partida longa ♟️',
     },
     'unlimited': {
       'fr': 'Sans limite',
@@ -964,6 +1202,8 @@ class AppTranslations {
       'ja': '無制限',
       'ko': '무제한',
       'ht': 'San limit',
+      'it': 'Senza limite',
+      'pt': 'Sem limite',
     },
     'free_game': {
       'fr': 'Partie libre ∞',
@@ -976,6 +1216,8 @@ class AppTranslations {
       'ja': '自由対局 ∞',
       'ko': '자유 대국 ∞',
       'ht': 'Pati lib ∞',
+      'it': 'Partita libera ∞',
+      'pt': 'Partida livre ∞',
     },
     'choose_ai_level': {
       'fr': 'Choisissez le niveau IA',
@@ -988,6 +1230,8 @@ class AppTranslations {
       'ja': 'AIレベルを選択',
       'ko': 'AI 레벨 선택',
       'ht': 'Chwazi nivo IA',
+      'it': 'Scegli il livello IA',
+      'pt': 'Escolha o nível da IA',
     },
     'beginner': {
       'fr': 'Débutant',
@@ -1000,6 +1244,8 @@ class AppTranslations {
       'ja': '初心者',
       'ko': '초보자',
       'ht': 'Debutant',
+      'it': 'Principiante',
+      'pt': 'Iniciante',
     },
     'easy': {
       'fr': 'Facile',
@@ -1012,6 +1258,8 @@ class AppTranslations {
       'ja': '簡単',
       'ko': '쉬움',
       'ht': 'Fasil',
+      'it': 'Facile',
+      'pt': 'Fácil',
     },
     'medium': {
       'fr': 'Moyen',
@@ -1024,6 +1272,8 @@ class AppTranslations {
       'ja': '普通',
       'ko': '보통',
       'ht': 'Mwayen',
+      'it': 'Medio',
+      'pt': 'Médio',
     },
     'hard': {
       'fr': 'Difficile',
@@ -1036,6 +1286,8 @@ class AppTranslations {
       'ja': '難しい',
       'ko': '어려움',
       'ht': 'Difisil',
+      'it': 'Difficile',
+      'pt': 'Difícil',
     },
     'expert': {
       'fr': 'Expert',
@@ -1048,6 +1300,8 @@ class AppTranslations {
       'ja': 'エキスパート',
       'ko': '전문가',
       'ht': 'Ekspè',
+      'it': 'Esperto',
+      'pt': 'Especialista',
     },
     'choose_color': {
       'fr': 'Choisissez votre couleur',
@@ -1060,6 +1314,8 @@ class AppTranslations {
       'ja': '色を選択してください',
       'ko': '색상 선택',
       'ht': 'Chwazi koulè ou',
+      'it': 'Scegli il tuo colore',
+      'pt': 'Escolha sua cor',
     },
     'whites': {
       'fr': 'Blancs',
@@ -1072,6 +1328,8 @@ class AppTranslations {
       'ja': '白',
       'ko': '백',
       'ht': 'Blan',
+      'it': 'Bianchi',
+      'pt': 'Brancas',
     },
     'blacks': {
       'fr': 'Noirs',
@@ -1084,6 +1342,8 @@ class AppTranslations {
       'ja': '黒',
       'ko': '흑',
       'ht': 'Nwa',
+      'it': 'Neri',
+      'pt': 'Pretas',
     },
     'you_start': {
       'fr': 'Vous commencez ♔',
@@ -1096,6 +1356,8 @@ class AppTranslations {
       'ja': 'あなたが先手 ♔',
       'ko': '당신이 먼저 ♔',
       'ht': 'Ou kòmanse ♔',
+      'it': 'Cominci tu ♔',
+      'pt': 'Você começa ♔',
     },
     'ai_starts': {
       'fr': 'L\'IA commence ♚',
@@ -1108,6 +1370,8 @@ class AppTranslations {
       'ja': 'AIが先手 ♚',
       'ko': 'AI가 먼저 ♚',
       'ht': 'IA kòmanse ♚',
+      'it': 'Comincia l\'IA ♚',
+      'pt': 'A IA começa ♚',
     },
     'game_created': {
       'fr': 'Partie créée !',
@@ -1120,6 +1384,8 @@ class AppTranslations {
       'ja': 'ゲームが作成されました！',
       'ko': '게임이 생성되었습니다!',
       'ht': 'Pati kreye!',
+      'it': 'Partita creata!',
+      'pt': 'Partida criada!',
     },
     'game_created_success': {
       'fr': 'Votre partie a été créée avec succès !',
@@ -1132,6 +1398,8 @@ class AppTranslations {
       'ja': 'ゲームが正常に作成されました！',
       'ko': '게임이 성공적으로 생성되었습니다!',
       'ht': 'Pati ou kreye avèk siksè!',
+      'it': 'La tua partita è stata creata con successo!',
+      'pt': 'Sua partida foi criada com sucesso!',
     },
     'game_id': {
       'fr': 'ID de la partie :',
@@ -1144,6 +1412,8 @@ class AppTranslations {
       'ja': 'ゲームID：',
       'ko': '게임 ID:',
       'ht': 'ID pati a:',
+      'it': 'ID della partita:',
+      'pt': 'ID da partida:',
     },
     'id_copied': {
       'fr': '✅ ID copié dans le presse-papier !',
@@ -1156,6 +1426,8 @@ class AppTranslations {
       'ja': '✅ IDをクリップボードにコピーしました！',
       'ko': '✅ ID가 클립보드에 복사되었습니다!',
       'ht': '✅ ID kopye nan presapapye!',
+      'it': '✅ ID copiato negli appunti!',
+      'pt': '✅ ID copiado para a área de transferência!',
     },
     'share_id': {
       'fr':
@@ -1171,6 +1443,8 @@ class AppTranslations {
       'ja': 'このIDを対戦相手に共有してゲームに参加してもらいましょう。',
       'ko': '이 ID를 상대방과 공유하여 게임에 참가할 수 있게 하세요.',
       'ht': 'Pataje ID sa a ak adversè ou pou li ka rantre nan pati a.',
+      'it': 'Condividi questo ID con il tuo avversario affinché possa unirsi alla partita.',
+      'pt': 'Compartilhe este ID com seu adversário para que ele possa entrar na partida.',
     },
     'understood': {
       'fr': 'Compris !',
@@ -1183,6 +1457,8 @@ class AppTranslations {
       'ja': 'わかりました！',
       'ko': '알겠습니다!',
       'ht': 'Konprann!',
+      'it': 'Capito!',
+      'pt': 'Entendi!',
     },
     'server_offline': {
       'fr': 'Serveur hors ligne',
@@ -1195,6 +1471,8 @@ class AppTranslations {
       'ja': 'サーバーオフライン',
       'ko': '서버 오프라인',
       'ht': 'Sèvè pa konekte',
+      'it': 'Server offline',
+      'pt': 'Servidor offline',
     },
     'error': {
       'fr': 'Erreur',
@@ -1207,6 +1485,8 @@ class AppTranslations {
       'ja': 'エラー',
       'ko': '오류',
       'ht': 'Erè',
+      'it': 'Errore',
+      'pt': 'Erro',
     },
     'ok': {
       'fr': 'OK',
@@ -1219,6 +1499,8 @@ class AppTranslations {
       'ja': 'OK',
       'ko': '확인',
       'ht': 'OK',
+      'it': 'OK',
+      'pt': 'OK',
     },
 
     // ==================== GAME SCREEN ====================
@@ -1233,6 +1515,8 @@ class AppTranslations {
       'ja': 'AI対戦',
       'ko': 'AI와 대결',
       'ht': 'Kont IA',
+      'it': 'Contro IA',
+      'pt': 'Contra IA',
     },
     'chessboard': {
       'fr': 'Échiquier',
@@ -1245,6 +1529,8 @@ class AppTranslations {
       'ja': 'チェスボード',
       'ko': '체스판',
       'ht': 'Echikye',
+      'it': 'Scacchiera',
+      'pt': 'Tabuleiro',
     },
     'white_turn': {
       'fr': 'Tour des Blancs',
@@ -1257,6 +1543,8 @@ class AppTranslations {
       'ja': '白の番',
       'ko': '백의 차례',
       'ht': 'Tou Blan yo',
+      'it': 'Turno dei Bianchi',
+      'pt': 'Vez das Brancas',
     },
     'black_turn': {
       'fr': 'Tour des Noirs',
@@ -1269,6 +1557,8 @@ class AppTranslations {
       'ja': '黒の番',
       'ko': '흑의 차례',
       'ht': 'Tou Nwa yo',
+      'it': 'Turno dei Neri',
+      'pt': 'Vez das Pretas',
     },
     'check': {
       'fr': 'Échec !',
@@ -1281,6 +1571,8 @@ class AppTranslations {
       'ja': 'チェック！',
       'ko': '체크!',
       'ht': 'Echèk!',
+      'it': 'Scacco!',
+      'pt': 'Xeque!',
     },
     'checkmate': {
       'fr': 'Échec et mat !',
@@ -1293,6 +1585,8 @@ class AppTranslations {
       'ja': 'チェックメイト！',
       'ko': '체크메이트!',
       'ht': 'Echèk e mat!',
+      'it': 'Scacco matto!',
+      'pt': 'Xeque-mate!',
     },
     'draw': {
       'fr': 'Partie nulle',
@@ -1305,6 +1599,8 @@ class AppTranslations {
       'ja': '引き分け',
       'ko': '무승부',
       'ht': 'Match nul',
+      'it': 'Patta',
+      'pt': 'Empate',
     },
     'ai_thinking': {
       'fr': 'IA réfléchit...',
@@ -1317,6 +1613,8 @@ class AppTranslations {
       'ja': 'AIが考えています...',
       'ko': 'AI 생각 중...',
       'ht': 'IA ap reflechi...',
+      'it': 'L\'IA sta pensando...',
+      'pt': 'A IA está pensando...',
     },
     'undo': {
       'fr': 'Annuler',
@@ -1329,6 +1627,8 @@ class AppTranslations {
       'ja': '元に戻す',
       'ko': '실행 취소',
       'ht': 'Anile',
+      'it': 'Annulla',
+      'pt': 'Desfazer',
     },
     'new_game': {
       'fr': 'Nouvelle',
@@ -1341,6 +1641,8 @@ class AppTranslations {
       'ja': '新規',
       'ko': '새 게임',
       'ht': 'Nouvo',
+      'it': 'Nuova',
+      'pt': 'Nova',
     },
     'history': {
       'fr': 'Historique',
@@ -1353,6 +1655,8 @@ class AppTranslations {
       'ja': '履歴',
       'ko': '기록',
       'ht': 'Istorik',
+      'it': 'Cronologia',
+      'pt': 'Histórico',
     },
     'my_profile': {
       'fr': 'Mon Profil',
@@ -1365,6 +1669,8 @@ class AppTranslations {
       'ja': 'マイプロフィール',
       'ko': '내 프로필',
       'ht': 'Pwofil mwen',
+      'it': 'Il mio profilo',
+      'pt': 'Meu perfil',
     },
     'chat': {
       'fr': 'Chat',
@@ -1377,6 +1683,8 @@ class AppTranslations {
       'ja': 'チャット',
       'ko': '채팅',
       'ht': 'Tchat',
+      'it': 'Chat',
+      'pt': 'Chat',
     },
     'waiting': {
       'fr': 'En attente...',
@@ -1389,6 +1697,8 @@ class AppTranslations {
       'ja': '待機中...',
       'ko': '대기 중...',
       'ht': 'Ap tann...',
+      'it': 'In attesa...',
+      'pt': 'Aguardando...',
     },
     'opponent': {
       'fr': 'Adversaire',
@@ -1401,6 +1711,8 @@ class AppTranslations {
       'ja': '対戦相手',
       'ko': '상대방',
       'ht': 'Adversè',
+      'it': 'Avversario',
+      'pt': 'Adversário',
     },
     'level': {
       'fr': 'Niv:',
@@ -1413,6 +1725,8 @@ class AppTranslations {
       'ja': 'Lv:',
       'ko': 'Lv:',
       'ht': 'Niv:',
+      'it': 'Liv:',
+      'pt': 'Nív:',
     },
     'refresh': {
       'fr': 'Rafraîchir',
@@ -1425,6 +1739,8 @@ class AppTranslations {
       'ja': '更新',
       'ko': '새로고침',
       'ht': 'Aktualize',
+      'it': 'Aggiorna',
+      'pt': 'Atualizar',
     },
 
     // ==================== GAME SCREEN - CLÉS MANQUANTES ====================
@@ -1439,6 +1755,8 @@ class AppTranslations {
       'ja': '勝利',
       'ko': '승리',
       'ht': 'genyen',
+      'it': 'vince',
+      'pt': 'vence',
     },
     'surrendered': {
       'fr': 'a abandonné',
@@ -1451,6 +1769,8 @@ class AppTranslations {
       'ja': '投了しました',
       'ko': '기권했습니다',
       'ht': 'abandone',
+      'it': 'ha abbandonato',
+      'pt': 'desistiu',
     },
     'surrendered_game': {
       'fr': 'a abandonné la partie',
@@ -1463,6 +1783,8 @@ class AppTranslations {
       'ja': '対局を投了しました',
       'ko': '게임을 포기했습니다',
       'ht': 'abandone pati a',
+      'it': 'ha abbandonato la partita',
+      'pt': 'abandonou a partida',
     },
     'win_by_surrender': {
       'fr': 'gagne par abandon',
@@ -1475,6 +1797,8 @@ class AppTranslations {
       'ja': '投了により勝利',
       'ko': '기권으로 승리',
       'ht': 'genyen pa abandòn',
+      'it': 'vince per abbandono',
+      'pt': 'vence por desistência',
     },
     'win_by_time': {
       'fr': 'gagne au temps',
@@ -1487,6 +1811,8 @@ class AppTranslations {
       'ja': '時間切れで勝利',
       'ko': '시간 초과로 승리',
       'ht': 'genyen nan tan',
+      'it': 'vince a tempo',
+      'pt': 'vence no tempo',
     },
     'time_up': {
       'fr': 'Temps écoulé',
@@ -1499,6 +1825,8 @@ class AppTranslations {
       'ja': '時間切れ',
       'ko': '시간 초과',
       'ht': 'Tan fini',
+      'it': 'Tempo scaduto',
+      'pt': 'Tempo esgotado',
     },
     'time_up_for': {
       'fr': 'Temps écoulé pour',
@@ -1511,6 +1839,8 @@ class AppTranslations {
       'ja': '時間切れ：',
       'ko': '시간 초과:',
       'ht': 'Tan fini pou',
+      'it': 'Tempo scaduto per',
+      'pt': 'Tempo esgotado para',
     },
     'warning': {
       'fr': 'Avertissement',
@@ -1523,6 +1853,8 @@ class AppTranslations {
       'ja': '警告',
       'ko': '경고',
       'ht': 'Avètisman',
+      'it': 'Attenzione',
+      'pt': 'Aviso',
     },
     'surrender_warning': {
       'fr':
@@ -1540,6 +1872,8 @@ class AppTranslations {
       'ja': '本当に投了しますか？この操作は取り消せません。',
       'ko': '정말 기권하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
       'ht': 'Èske ou sèten ou vle abandone pati a? Aksyon sa a pa ka defèt.',
+      'it': 'Sei sicuro di voler abbandonare la partita? Questa azione è irreversibile.',
+      'pt': 'Tem certeza de que deseja abandonar a partida? Essa ação é irreversível.',
     },
     'new_game_warning': {
       'fr':
@@ -1555,6 +1889,8 @@ class AppTranslations {
       'ja': '新しいゲームを始めると現在のゲームが放棄されます。よろしいですか？',
       'ko': '새 게임을 시작하면 현재 게임을 포기하게 됩니다. 계속하시겠습니까?',
       'ht': 'Kòmanse yon nouvo pati ap abandone pati aktyèl la. Èske ou sèten?',
+      'it': 'Iniziare una nuova partita farà abbandonare quella in corso. Sei sicuro?',
+      'pt': 'Começar uma nova partida abandonará a partida atual. Tem certeza?',
     },
     'no_continue': {
       'fr': 'Non, continuer',
@@ -1567,6 +1903,8 @@ class AppTranslations {
       'ja': 'いいえ、続ける',
       'ko': '아니요, 계속',
       'ht': 'Non, kontinye',
+      'it': 'No, continua',
+      'pt': 'Não, continuar',
     },
     'yes_surrender': {
       'fr': 'Oui, abandonner',
@@ -1579,6 +1917,8 @@ class AppTranslations {
       'ja': 'はい、投了する',
       'ko': '네, 기권',
       'ht': 'Wi, abandone',
+      'it': 'Sì, abbandona',
+      'pt': 'Sim, desistir',
     },
     'quit': {
       'fr': 'Quitter',
@@ -1591,6 +1931,8 @@ class AppTranslations {
       'ja': '終了',
       'ko': '나가기',
       'ht': 'Kite',
+      'it': 'Esci',
+      'pt': 'Sair',
     },
     'not_your_turn': {
       'fr': 'Ce n\'est pas votre tour',
@@ -1603,6 +1945,8 @@ class AppTranslations {
       'ja': 'あなたの番ではありません',
       'ko': '당신의 차례가 아닙니다',
       'ht': 'Se pa tou ou',
+      'it': 'Non è il tuo turno',
+      'pt': 'Não é a sua vez',
     },
     'illegal_move': {
       'fr': 'Coup illégal',
@@ -1615,6 +1959,8 @@ class AppTranslations {
       'ja': '不正な手',
       'ko': '불법 이동',
       'ht': 'Mouvman ilegal',
+      'it': 'Mossa illegale',
+      'pt': 'Lance ilegal',
     },
     'no_moves': {
       'fr': 'Aucun coup joué',
@@ -1627,6 +1973,8 @@ class AppTranslations {
       'ja': 'まだ手がありません',
       'ko': '이동 없음',
       'ht': 'Pa gen mouvman jwe',
+      'it': 'Nessuna mossa giocata',
+      'pt': 'Nenhum lance jogado',
     },
     'played': {
       'fr': 'a joué',
@@ -1639,6 +1987,8 @@ class AppTranslations {
       'ja': 'が指しました',
       'ko': '이동:',
       'ht': 'jwe',
+      'it': 'ha giocato',
+      'pt': 'jogou',
     },
     'joined_game': {
       'fr': 'a rejoint la partie',
@@ -1651,6 +2001,8 @@ class AppTranslations {
       'ja': 'がゲームに参加しました',
       'ko': '게임에 참가했습니다',
       'ht': 'rantre nan pati a',
+      'it': 'si è unito alla partita',
+      'pt': 'entrou na partida',
     },
     'data_refreshed': {
       'fr': '✅ Données actualisées',
@@ -1663,6 +2015,8 @@ class AppTranslations {
       'ja': '✅ データを更新しました',
       'ko': '✅ 데이터 새로고침 완료',
       'ht': '✅ Done aktualize',
+      'it': '✅ Dati aggiornati',
+      'pt': '✅ Dados atualizados',
     },
     'level_short': {
       'fr': 'Niv.',
@@ -1675,6 +2029,8 @@ class AppTranslations {
       'ja': 'Lv.',
       'ko': 'Lv.',
       'ht': 'Niv.',
+      'it': 'Liv.',
+      'pt': 'Nív.',
     },
     'level_premium_only': {
       'fr': '🔒 Niveau Premium uniquement :',
@@ -1687,6 +2043,8 @@ class AppTranslations {
       'ja': '🔒 プレミアムレベルのみ：',
       'ko': '🔒 프리미엄 전용 레벨:',
       'ht': '🔒 Nivo Premyòm sèlman:',
+      'it': '🔒 Solo livello Premium:',
+      'pt': '🔒 Somente nível Premium:',
     },
     'loading_premium_status': {
       'fr': 'Vérification du statut premium',
@@ -1699,6 +2057,8 @@ class AppTranslations {
       'ja': 'プレミアムステータスを確認中',
       'ko': '프리미엄 상태 확인 중',
       'ht': 'Verifikasyon estati premyòm',
+      'it': 'Verifica dello stato premium',
+      'pt': 'Verificando o status premium',
     },
     'see_premium': {
       'fr': 'Voir Premium',
@@ -1711,6 +2071,8 @@ class AppTranslations {
       'ja': 'プレミアムを見る',
       'ko': '프리미엄 보기',
       'ht': 'Wè Premyòm',
+      'it': 'Vedi Premium',
+      'pt': 'Ver Premium',
     },
     'level_changed': {
       'fr': 'Niveau changé',
@@ -1723,6 +2085,8 @@ class AppTranslations {
       'ja': 'レベルが変更されました',
       'ko': '레벨 변경됨',
       'ht': 'Nivo chanje',
+      'it': 'Livello cambiato',
+      'pt': 'Nível alterado',
     },
 
     // ==================== PREMIUM REQUEST DIALOG ====================
@@ -1737,6 +2101,8 @@ class AppTranslations {
       'ja': 'プレミアムアクセス',
       'ko': '프리미엄 이용',
       'ht': 'Aksè Premyòm',
+      'it': 'Accesso Premium',
+      'pt': 'Acesso Premium',
     },
     'premium_feature_reserved': {
       'fr': 'Fonctionnalité réservée : ',
@@ -1749,6 +2115,8 @@ class AppTranslations {
       'ja': '限定機能：',
       'ko': '전용 기능: ',
       'ht': 'Fonksyon rezève: ',
+      'it': 'Funzione riservata: ',
+      'pt': 'Recurso exclusivo: ',
     },
     'premium_form_intro': {
       'fr': 'Remplissez ce formulaire pour demander l\'accès premium :',
@@ -1761,6 +2129,8 @@ class AppTranslations {
       'ja': 'プレミアムアクセスを申請するには、このフォームに記入してください：',
       'ko': '프리미엄 이용을 신청하려면 이 양식을 작성하세요:',
       'ht': 'Ranpli fòmilè sa a pou mande aksè premyòm:',
+      'it': 'Compila questo modulo per richiedere l\'accesso premium:',
+      'pt': 'Preencha este formulário para solicitar o acesso premium:',
     },
     'full_name_label': {
       'fr': 'Nom complet *',
@@ -1773,6 +2143,8 @@ class AppTranslations {
       'ja': '氏名 *',
       'ko': '성명 *',
       'ht': 'Non konplè *',
+      'it': 'Nome completo *',
+      'pt': 'Nome completo *',
     },
     'full_name_hint': {
       'fr': 'Votre nom complet',
@@ -1785,6 +2157,8 @@ class AppTranslations {
       'ja': 'お名前（フルネーム）',
       'ko': '성명을 입력하세요',
       'ht': 'Non konplè ou',
+      'it': 'Il tuo nome completo',
+      'pt': 'Seu nome completo',
     },
     'full_name_required': {
       'fr': 'Nom complet requis',
@@ -1797,6 +2171,8 @@ class AppTranslations {
       'ja': '氏名は必須です',
       'ko': '성명을 입력해야 합니다',
       'ht': 'Non konplè obligatwa',
+      'it': 'Nome completo obbligatorio',
+      'pt': 'Nome completo obrigatório',
     },
     'full_name_too_short': {
       'fr': 'Nom trop court',
@@ -1809,6 +2185,8 @@ class AppTranslations {
       'ja': '名前が短すぎます',
       'ko': '이름이 너무 짧습니다',
       'ht': 'Non twò kout',
+      'it': 'Nome troppo corto',
+      'pt': 'Nome muito curto',
     },
     'your_email_label': {
       'fr': 'Votre email *',
@@ -1821,6 +2199,8 @@ class AppTranslations {
       'ja': 'メールアドレス *',
       'ko': '이메일 *',
       'ht': 'Imèl ou *',
+      'it': 'La tua email *',
+      'pt': 'Seu e-mail *',
     },
     'phone_label': {
       'fr': 'Numéro de téléphone *',
@@ -1833,6 +2213,8 @@ class AppTranslations {
       'ja': '電話番号 *',
       'ko': '전화번호 *',
       'ht': 'Nimewo telefòn *',
+      'it': 'Numero di telefono *',
+      'pt': 'Número de telefone *',
     },
     'phone_hint': {
       'fr': '+509 1234 5678',
@@ -1845,6 +2227,8 @@ class AppTranslations {
       'ja': '+81 90-1234-5678',
       'ko': '+82 10-1234-5678',
       'ht': '+509 1234 5678',
+      'it': '+509 1234 5678',
+      'pt': '+509 1234 5678',
     },
     'phone_required': {
       'fr': 'Téléphone requis',
@@ -1857,6 +2241,8 @@ class AppTranslations {
       'ja': '電話番号は必須です',
       'ko': '전화번호를 입력해야 합니다',
       'ht': 'Telefòn obligatwa',
+      'it': 'Telefono obbligatorio',
+      'pt': 'Telefone obrigatório',
     },
     'phone_invalid': {
       'fr': 'Numéro invalide',
@@ -1869,6 +2255,8 @@ class AppTranslations {
       'ja': '無効な番号です',
       'ko': '유효하지 않은 번호입니다',
       'ht': 'Nimewo envalid',
+      'it': 'Numero non valido',
+      'pt': 'Número inválido',
     },
     'reason_label': {
       'fr': 'Pourquoi souhaitez-vous l\'accès premium ? *',
@@ -1881,6 +2269,8 @@ class AppTranslations {
       'ja': 'プレミアムアクセスを希望する理由は？ *',
       'ko': '프리미엄 이용을 원하는 이유는? *',
       'ht': 'Poukisa ou vle aksè premyòm? *',
+      'it': 'Perché desideri l\'accesso premium? *',
+      'pt': 'Por que você deseja o acesso premium? *',
     },
     'reason_hint': {
       'fr': 'Exemple: Je suis un élève passionné d\'échecs...',
@@ -1893,6 +2283,8 @@ class AppTranslations {
       'ja': '例：私はチェスが大好きな学生です...',
       'ko': '예: 저는 체스에 열정적인 학생입니다...',
       'ht': 'Egzanp: Mwen se yon elèv ki renmen echèk...',
+      'it': 'Esempio: sono un allievo appassionato di scacchi...',
+      'pt': 'Exemplo: sou um aluno apaixonado por xadrez...',
     },
     'reason_required': {
       'fr': 'Veuillez expliquer votre motivation',
@@ -1905,6 +2297,8 @@ class AppTranslations {
       'ja': '動機をご説明ください',
       'ko': '동기를 설명해 주세요',
       'ht': 'Tanpri eksplike motivasyon ou',
+      'it': 'Spiega la tua motivazione',
+      'pt': 'Explique sua motivação',
     },
     'reason_too_short': {
       'fr': 'Veuillez donner plus de détails (min 20 caractères)',
@@ -1917,6 +2311,8 @@ class AppTranslations {
       'ja': '詳細をご記入ください（20文字以上）',
       'ko': '더 자세한 내용을 입력해 주세요 (최소 20자)',
       'ht': 'Tanpri bay plis detay (min 20 karaktè)',
+      'it': 'Fornisci più dettagli (min 20 caratteri)',
+      'pt': 'Dê mais detalhes (mín. 20 caracteres)',
     },
     'premium_review_notice': {
       'fr':
@@ -1935,6 +2331,8 @@ class AppTranslations {
       'ko': '귀하의 요청은 48시간 이내에 검토됩니다. 이메일로 답변을 받으실 것입니다.',
       'ht':
           'Demann ou ap egzamine nan 48è. Ou pral resevwa yon repons pa imèl.',
+      'it': 'La tua richiesta sarà esaminata entro 48 ore. Riceverai una risposta via email.',
+      'pt': 'Sua solicitação será analisada em até 48h. Você receberá uma resposta por e-mail.',
     },
     'send_request': {
       'fr': 'Envoyer la demande',
@@ -1947,6 +2345,8 @@ class AppTranslations {
       'ja': '申請を送信',
       'ko': '요청 보내기',
       'ht': 'Voye demann nan',
+      'it': 'Invia la richiesta',
+      'pt': 'Enviar solicitação',
     },
     'sending': {
       'fr': 'Envoi...',
@@ -1959,6 +2359,8 @@ class AppTranslations {
       'ja': '送信中...',
       'ko': '전송 중...',
       'ht': 'Ap voye...',
+      'it': 'Invio...',
+      'pt': 'Enviando...',
     },
 
     // ==================== PAYMENT SCREEN ====================
@@ -1973,6 +2375,8 @@ class AppTranslations {
       'ja': 'すべてを解放！',
       'ko': '모두 잠금 해제!',
       'ht': 'Debloke tout!',
+      'it': 'Sblocca tutto!',
+      'pt': 'Desbloqueie tudo!',
     },
     'access_all_features': {
       'fr': 'Accédez à toutes les fonctionnalités premium',
@@ -1985,6 +2389,8 @@ class AppTranslations {
       'ja': 'すべてのプレミアム機能にアクセス',
       'ko': '모든 프리미엄 기능 이용',
       'ht': 'Jwenn aksè ak tout fonksyon premyòm yo',
+      'it': 'Accedi a tutte le funzioni premium',
+      'pt': 'Acesse todos os recursos premium',
     },
     'choose_subscription': {
       'fr': 'Choisissez votre abonnement',
@@ -1997,6 +2403,8 @@ class AppTranslations {
       'ja': 'サブスクリプションを選択',
       'ko': '구독 선택',
       'ht': 'Chwazi abònman ou',
+      'it': 'Scegli il tuo abbonamento',
+      'pt': 'Escolha sua assinatura',
     },
     'student_plan_name': {
       'fr': 'Étudiant - Cours',
@@ -2009,6 +2417,8 @@ class AppTranslations {
       'ja': '学生 - コース',
       'ko': '학생 - 강좌',
       'ht': 'Etudyan - Kou',
+      'it': 'Studente - Lezioni',
+      'pt': 'Estudante - Aulas',
     },
     'premium_plan_name': {
       'fr': 'Premium Complet',
@@ -2021,6 +2431,8 @@ class AppTranslations {
       'ja': 'フルプレミアム',
       'ko': '전체 프리미엄',
       'ht': 'Premyòm Konplè',
+      'it': 'Premium Completo',
+      'pt': 'Premium Completo',
     },
     'student_feature_courses': {
       'fr': 'Accès aux cours',
@@ -2033,6 +2445,8 @@ class AppTranslations {
       'ja': 'コースへのアクセス',
       'ko': '강좌 이용',
       'ht': 'Aksè nan kou yo',
+      'it': 'Accesso alle lezioni',
+      'pt': 'Acesso às aulas',
     },
     'student_feature_ai': {
       'fr': 'Niveaux d\'IA 1-5',
@@ -2045,6 +2459,8 @@ class AppTranslations {
       'ja': 'AIレベル1-5',
       'ko': 'AI 레벨 1-5',
       'ht': 'Nivo IA 1-5',
+      'it': 'Livelli IA 1-5',
+      'pt': 'Níveis de IA 1-5',
     },
     'student_feature_multiplayer': {
       'fr': 'Mode multijoueur',
@@ -2057,6 +2473,8 @@ class AppTranslations {
       'ja': 'マルチプレイヤーモード',
       'ko': '멀티플레이어 모드',
       'ht': 'Mòd miltijwè',
+      'it': 'Modalità multigiocatore',
+      'pt': 'Modo multijogador',
     },
     'student_feature_support': {
       'fr': 'Support prioritaire',
@@ -2069,6 +2487,8 @@ class AppTranslations {
       'ja': '優先サポート',
       'ko': '우선 지원',
       'ht': 'Sipò priyoritè',
+      'it': 'Assistenza prioritaria',
+      'pt': 'Suporte prioritário',
     },
     'premium_feature_all_courses': {
       'fr': 'Tous les cours',
@@ -2081,6 +2501,8 @@ class AppTranslations {
       'ja': 'すべてのコース',
       'ko': '모든 강좌',
       'ht': 'Tout kou yo',
+      'it': 'Tutte le lezioni',
+      'pt': 'Todas as aulas',
     },
     'premium_feature_all_ai': {
       'fr': 'Tous les niveaux d\'IA (1-5)',
@@ -2093,6 +2515,8 @@ class AppTranslations {
       'ja': 'すべてのAIレベル（1-5）',
       'ko': '모든 AI 레벨 (1-5)',
       'ht': 'Tout nivo IA (1-5)',
+      'it': 'Tutti i livelli IA (1-5)',
+      'pt': 'Todos os níveis de IA (1-5)',
     },
     'premium_feature_unlimited_multiplayer': {
       'fr': 'Mode multijoueur illimité',
@@ -2105,6 +2529,8 @@ class AppTranslations {
       'ja': '無制限マルチプレイヤーモード',
       'ko': '무제한 멀티플레이어 모드',
       'ht': 'Mòd miltijwè san limit',
+      'it': 'Multigiocatore illimitato',
+      'pt': 'Multijogador ilimitado',
     },
     'premium_feature_analysis': {
       'fr': 'Analyses de parties avancées',
@@ -2117,6 +2543,8 @@ class AppTranslations {
       'ja': '高度な対局分析',
       'ko': '고급 게임 분석',
       'ht': 'Analiz pati avanse',
+      'it': 'Analisi avanzate delle partite',
+      'pt': 'Análises avançadas de partidas',
     },
     'premium_feature_tournaments': {
       'fr': 'Tournois exclusifs',
@@ -2129,6 +2557,8 @@ class AppTranslations {
       'ja': '限定トーナメント',
       'ko': '단독 토너먼트',
       'ht': 'Touwa eksklizif',
+      'it': 'Tornei esclusivi',
+      'pt': 'Torneios exclusivos',
     },
     'premium_feature_vip': {
       'fr': 'Support VIP 24/7',
@@ -2141,6 +2571,8 @@ class AppTranslations {
       'ja': 'VIPサポート24/7',
       'ko': 'VIP 지원 24/7',
       'ht': 'Sipò VIP 24/7',
+      'it': 'Assistenza VIP 24/7',
+      'pt': 'Suporte VIP 24/7',
     },
     'premium_feature_badge': {
       'fr': 'Badge premium',
@@ -2153,6 +2585,8 @@ class AppTranslations {
       'ja': 'プレミアムバッジ',
       'ko': '프리미엄 배지',
       'ht': 'Badj premyòm',
+      'it': 'Badge premium',
+      'pt': 'Selo premium',
     },
     'premium_now_active': {
       'fr': '🎉 Votre compte premium est maintenant actif !',
@@ -2165,6 +2599,8 @@ class AppTranslations {
       'ja': '🎉 プレミアムアカウントが有効になりました！',
       'ko': '🎉 프리미엄 계정이 활성화되었습니다!',
       'ht': '🎉 Kont premyòm ou aktif kounye a!',
+      'it': '🎉 Il tuo account premium è ora attivo!',
+      'pt': '🎉 Sua conta premium já está ativa!',
     },
     'payment_verifying': {
       'fr':
@@ -2180,6 +2616,8 @@ class AppTranslations {
       'ja': '⏳ 支払いを確認中です。数分後にもう一度お試しください。',
       'ko': '⏳ 결제 확인 중입니다. 몇 분 후 다시 시도하세요.',
       'ht': '⏳ Peman an ap verifye. Tanpri eseye ankò nan kèk minit.',
+      'it': '⏳ Pagamento in fase di verifica. Riprova tra qualche minuto.',
+      'pt': '⏳ Pagamento em verificação. Tente novamente em alguns minutos.',
     },
     'connection_error_retry': {
       'fr': '❌ Erreur de connexion. Réessayez.',
@@ -2192,6 +2630,8 @@ class AppTranslations {
       'ja': '❌ 接続エラー。再試行してください。',
       'ko': '❌ 연결 오류. 다시 시도하세요.',
       'ht': '❌ Erè koneksyon. Eseye ankò.',
+      'it': '❌ Errore di connessione. Riprova.',
+      'pt': '❌ Erro de conexão. Tente novamente.',
     },
     'payment_instructions_title': {
       'fr': 'Instructions de paiement',
@@ -2204,6 +2644,8 @@ class AppTranslations {
       'ja': 'お支払い手順',
       'ko': '결제 안내',
       'ht': 'Enstriksyon peman',
+      'it': 'Istruzioni di pagamento',
+      'pt': 'Instruções de pagamento',
     },
     'moncash_instructions': {
       'fr':
@@ -2223,6 +2665,8 @@ class AppTranslations {
       'ko': 'Digicel 휴대폰에서 아래 USSD 코드를 누르거나 표시된 번호로 연락하세요.',
       'ht':
           'Konpoze kòd USSD anba a depi telefòn Digicel ou oswa kontakte nimewo endike a.',
+      'it': 'Componi il codice USSD qui sotto dal tuo telefono Digicel o contatta il numero indicato.',
+      'pt': 'Digite o código USSD abaixo no seu telefone Digicel ou entre em contato com o número indicado.',
     },
     'natcash_instructions': {
       'fr':
@@ -2242,6 +2686,8 @@ class AppTranslations {
       'ko': 'Natcom 휴대폰에서 아래 USSD 코드를 누르거나 표시된 번호로 연락하세요.',
       'ht':
           'Konpoze kòd USSD anba a depi telefòn Natcom ou oswa kontakte nimewo endike a.',
+      'it': 'Componi il codice USSD qui sotto dal tuo telefono Natcom o contatta il numero indicato.',
+      'pt': 'Digite o código USSD abaixo no seu telefone Natcom ou entre em contato com o número indicado.',
     },
     'stripe_instructions': {
       'fr':
@@ -2261,6 +2707,8 @@ class AppTranslations {
       'ko': '카드 결제는 곧 제공됩니다. 현재는 Moncash 또는 Natcash를 이용하세요.',
       'ht':
           'Peman pa kat bank ap disponib byento. Itilize Moncash oswa Natcash pou kounye a.',
+      'it': 'Il pagamento con carta sarà presto disponibile. Per ora usa Moncash o Natcash.',
+      'pt': 'O pagamento com cartão estará disponível em breve. Por enquanto, use Moncash ou Natcash.',
     },
     'method_label': {
       'fr': 'Méthode',
@@ -2273,6 +2721,8 @@ class AppTranslations {
       'ja': '方法',
       'ko': '방법',
       'ht': 'Metòd',
+      'it': 'Metodo',
+      'pt': 'Método',
     },
     'phone_to_contact': {
       'fr': 'Numéro à contacter',
@@ -2285,6 +2735,8 @@ class AppTranslations {
       'ja': '連絡先番号',
       'ko': '연락할 번호',
       'ht': 'Nimewo pou kontakte',
+      'it': 'Numero da contattare',
+      'pt': 'Número para contato',
     },
     'ussd_code_label': {
       'fr': 'Code USSD',
@@ -2297,6 +2749,8 @@ class AppTranslations {
       'ja': 'USSコード',
       'ko': 'USSD 코드',
       'ht': 'Kòd USSD',
+      'it': 'Codice USSD',
+      'pt': 'Código USSD',
     },
     'amount_label': {
       'fr': 'Montant',
@@ -2309,6 +2763,8 @@ class AppTranslations {
       'ja': '金額',
       'ko': '금액',
       'ht': 'Montan',
+      'it': 'Importo',
+      'pt': 'Valor',
     },
     'reference_label': {
       'fr': 'Référence',
@@ -2321,6 +2777,8 @@ class AppTranslations {
       'ja': '参照番号',
       'ko': '참조번호',
       'ht': 'Referans',
+      'it': 'Riferimento',
+      'pt': 'Referência',
     },
     'important_label': {
       'fr': '⚠️ Important',
@@ -2333,6 +2791,8 @@ class AppTranslations {
       'ja': '⚠️ 重要',
       'ko': '⚠️ 중요',
       'ht': '⚠️ Enpòtan',
+      'it': '⚠️ Importante',
+      'pt': '⚠️ Importante',
     },
     'stripe_simulation_warning': {
       'fr':
@@ -2348,6 +2808,8 @@ class AppTranslations {
       'ja': 'これはシミュレーションです。Stripe決済は後日有効になります。',
       'ko': '이것은 시뮬레이션입니다. Stripe 결제는 나중에 활성화됩니다.',
       'ht': 'Sa a se yon similasyon. Peman Stripe ap aktive pita.',
+      'it': 'Questa è una simulazione. I pagamenti Stripe saranno attivati in seguito.',
+      'pt': 'Esta é uma simulação. Os pagamentos Stripe serão ativados futuramente.',
     },
     'payment_after_notice': {
       'fr':
@@ -2366,6 +2828,8 @@ class AppTranslations {
       'ko': '결제 후 아래 "상태 확인"을 눌러 계정을 활성화하세요.',
       'ht':
           'Apre peman an, klike sou "Verifye estati mwen" anba a pou aktive kont ou.',
+      'it': 'Dopo aver effettuato il pagamento, clicca su "Verifica il mio stato" qui sotto per attivare il tuo account.',
+      'pt': 'Depois de fazer o pagamento, clique em "Verificar meu status" abaixo para ativar sua conta.',
     },
     'secure_payment_verified': {
       'fr': 'Paiement sécurisé et vérifié par notre système',
@@ -2378,6 +2842,8 @@ class AppTranslations {
       'ja': '当システムが確認した安全な支払い',
       'ko': '당사 시스템으로 검증된 안전한 결제',
       'ht': 'Peman sekirize ak verifye pa sistèm nou an',
+      'it': 'Pagamento sicuro e verificato dal nostro sistema',
+      'pt': 'Pagamento seguro e verificado pelo nosso sistema',
     },
     'verify_status': {
       'fr': 'Vérifier',
@@ -2390,6 +2856,8 @@ class AppTranslations {
       'ja': '確認',
       'ko': '확인',
       'ht': 'Verifye',
+      'it': 'Verifica',
+      'pt': 'Verificar',
     },
     'close': {
       'fr': 'Fermer',
@@ -2402,6 +2870,8 @@ class AppTranslations {
       'ja': '閉じる',
       'ko': '닫기',
       'ht': 'Fèmen',
+      'it': 'Chiudi',
+      'pt': 'Fechar',
     },
     'copied_suffix': {
       'fr': 'copié',
@@ -2414,6 +2884,8 @@ class AppTranslations {
       'ja': 'コピーしました',
       'ko': '복사됨',
       'ht': 'kopye',
+      'it': 'copiato',
+      'pt': 'copiado',
     },
     'copy_tooltip': {
       'fr': 'Copier',
@@ -2426,6 +2898,8 @@ class AppTranslations {
       'ja': 'コピー',
       'ko': '복사',
       'ht': 'Kopye',
+      'it': 'Copia',
+      'pt': 'Copiar',
     },
     'duration_label': {
       'fr': 'Durée',
@@ -2438,6 +2912,8 @@ class AppTranslations {
       'ja': '期間',
       'ko': '기간',
       'ht': 'Dire',
+      'it': 'Durata',
+      'pt': 'Duração',
     },
     'monthly_label': {
       'fr': 'Mensuel',
@@ -2450,6 +2926,8 @@ class AppTranslations {
       'ja': '月額',
       'ko': '월간',
       'ht': 'Chak mwa',
+      'it': 'Mensile',
+      'pt': 'Mensal',
     },
     'yearly_label': {
       'fr': 'Annuel',
@@ -2462,6 +2940,8 @@ class AppTranslations {
       'ja': '年額',
       'ko': '연간',
       'ht': 'Chak ane',
+      'it': 'Annuale',
+      'pt': 'Anual',
     },
     'payment_method_section': {
       'fr': 'Méthode de paiement',
@@ -2474,6 +2954,8 @@ class AppTranslations {
       'ja': 'お支払い方法',
       'ko': '결제 방법',
       'ht': 'Metòd peman',
+      'it': 'Metodo di pagamento',
+      'pt': 'Forma de pagamento',
     },
     'mobile_money_haiti': {
       'fr': 'Mobile Money Haïti',
@@ -2486,6 +2968,8 @@ class AppTranslations {
       'ja': 'モバイルマネー（ハイチ）',
       'ko': '모바일 머니 아이티',
       'ht': 'Lajan Mobil Ayiti',
+      'it': 'Mobile Money Haiti',
+      'pt': 'Mobile Money Haiti',
     },
     'stripe_coming_soon': {
       'fr': 'Simulation (bientôt disponible)',
@@ -2498,6 +2982,8 @@ class AppTranslations {
       'ja': 'シミュレーション（近日公開）',
       'ko': '시뮬레이션 (출시 예정)',
       'ht': 'Similasyon (byento disponib)',
+      'it': 'Simulazione (presto disponibile)',
+      'pt': 'Simulação (em breve)',
     },
     'summary_label': {
       'fr': 'Résumé',
@@ -2510,6 +2996,8 @@ class AppTranslations {
       'ja': 'まとめ',
       'ko': '요약',
       'ht': 'Rezime',
+      'it': 'Riepilogo',
+      'pt': 'Resumo',
     },
     'subscription_colon': {
       'fr': 'Abonnement:',
@@ -2522,6 +3010,8 @@ class AppTranslations {
       'ja': 'サブスクリプション:',
       'ko': '구독:',
       'ht': 'Abònman:',
+      'it': 'Abbonamento:',
+      'pt': 'Assinatura:',
     },
     'duration_colon': {
       'fr': 'Durée:',
@@ -2534,6 +3024,8 @@ class AppTranslations {
       'ja': '期間:',
       'ko': '기간:',
       'ht': 'Dire:',
+      'it': 'Durata:',
+      'pt': 'Duração:',
     },
     'method_colon': {
       'fr': 'Méthode:',
@@ -2546,6 +3038,8 @@ class AppTranslations {
       'ja': '方法:',
       'ko': '방법:',
       'ht': 'Metòd:',
+      'it': 'Metodo:',
+      'pt': 'Método:',
     },
     'one_month': {
       'fr': '1 mois',
@@ -2558,6 +3052,8 @@ class AppTranslations {
       'ja': '1ヶ月',
       'ko': '1개월',
       'ht': '1 mwa',
+      'it': '1 mese',
+      'pt': '1 mês',
     },
     'one_year': {
       'fr': '1 an',
@@ -2570,6 +3066,8 @@ class AppTranslations {
       'ja': '1年',
       'ko': '1년',
       'ht': '1 an',
+      'it': '1 anno',
+      'pt': '1 ano',
     },
     'total_label': {
       'fr': 'Total:',
@@ -2582,6 +3080,8 @@ class AppTranslations {
       'ja': '合計:',
       'ko': '합계:',
       'ht': 'Total:',
+      'it': 'Totale:',
+      'pt': 'Total:',
     },
     'continue_payment': {
       'fr': 'Continuer le paiement',
@@ -2594,6 +3094,8 @@ class AppTranslations {
       'ja': 'お支払いへ進む',
       'ko': '결제 계속',
       'ht': 'Kontinye peman an',
+      'it': 'Continua il pagamento',
+      'pt': 'Continuar o pagamento',
     },
     'secure_payment_auto': {
       'fr': 'Paiement 100% sécurisé - Activation automatique',
@@ -2606,6 +3108,8 @@ class AppTranslations {
       'ja': '100%安全な支払い - 自動有効化',
       'ko': '100% 안전한 결제 - 자동 활성화',
       'ht': 'Peman 100% sekirize - Aktivasyon otomatik',
+      'it': 'Pagamento 100% sicuro - Attivazione automatica',
+      'pt': 'Pagamento 100% seguro - Ativação automática',
     },
     'dedicated_to': {
       'fr': 'Dédié à',
@@ -2618,6 +3122,8 @@ class AppTranslations {
       'ja': '捧ぐ',
       'ko': '헌정',
       'ht': 'Dedye a',
+      'it': 'Dedicato a',
+      'pt': 'Dedicado a',
     },
   };
 

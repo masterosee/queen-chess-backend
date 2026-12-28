@@ -48,7 +48,7 @@ class _Board3DViewState extends State<Board3DView> {
     _viewType = 'board3d-iframe-${_counter++}';
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       final frame = html.IFrameElement()
-        ..src = 'board3d.html'
+        ..src = 'board3d.html?v=2'
         ..style.border = 'none'
         ..style.width = '100%'
         ..style.height = '100%'

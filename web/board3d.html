@@ -319,8 +319,15 @@
   /* ---------- Theme haitien (bouton Flutter) ---------- */
   var THEME_DEFAULT = { dark: SQ.dark, light: SQ.light, sel: SQ.sel, move: SQ.move, cap: SQ.cap, last: SQ.last, white: 0xf4f4f4, black: 0x131313, frame: 0x1b1b1b };
   var THEME_HAITI = { dark: 0x0b2a9c, light: 0xd21034, sel: 0xffd60a, move: 0x27ae60, cap: 0xff8aa0, last: 0x8fc3e8, white: 0xfafafa, black: 0x0e1018, frame: 0x0a1a66 };
-  function setBoardTheme(key) {
-    var T = key === "haiti" ? THEME_HAITI : THEME_DEFAULT;
+  var THEMES = {
+  haiti: THEME_HAITI,
+  universel: { dark: 0xb58863, light: 0xf0d9b5, sel: SQ.sel, move: SQ.move, cap: SQ.cap, last: 0xcdd26a, white: 0xfafafa, black: 0x1a1a1a, frame: 0x6e5038 },
+  classic: { dark: 0x6b3f1d, light: 0xcfb07a, sel: SQ.sel, move: SQ.move, cap: SQ.cap, last: SQ.last, white: 0xf3ead6, black: 0x3a2d22, frame: 0x4a2f19 },
+  orange: { dark: 0xc4560f, light: 0xffeaa6, sel: SQ.sel, move: SQ.move, cap: SQ.cap, last: SQ.last, white: 0xfff7e0, black: 0x4a1f06, frame: 0x7a3a0a },
+  indigo: { dark: 0x4535a6, light: 0xa797f2, sel: SQ.sel, move: SQ.move, cap: SQ.cap, last: SQ.last, white: 0xf6f2ff, black: 0x140c33, frame: 0x24185e }
+};
+function setBoardTheme(key) {
+    var T = THEMES[key] || THEME_DEFAULT;
     SQ.dark = T.dark; SQ.light = T.light; SQ.sel = T.sel; SQ.move = T.move; SQ.cap = T.cap; SQ.last = T.last;
     MAT.white.color.setHex(T.white); MAT.black.color.setHex(T.black); MAT.frame.color.setHex(T.frame);
     paint();
@@ -329,7 +336,7 @@
     if (e.key === "chess_theme") { try { setBoardTheme(e.newValue); } catch (x) {} }
   });
   setTimeout(function () {
-    try { if (localStorage.getItem("chess_theme") === "haiti") setBoardTheme("haiti"); } catch (x) {}
+    try { if (THEMES[localStorage.getItem("chess_theme")]) setBoardTheme(localStorage.getItem("chess_theme")); } catch (x) {}
   }, 0);
 
   /* ---------- Selection et coups ---------- */
@@ -395,7 +402,7 @@
     return b;
   }
   function computeFit() {
-    var MARGIN = 0.93, up = 0, R = 15, i, j, b, lo, hi, mid;
+    var MARGIN = 0.985, up = 0, R = 15, i, j, b, lo, hi, mid;
     var th = Math.tan(camera.fov * Math.PI / 360);
     for (i = 0; i < 5; i++) {
       lo = 4; hi = 90;

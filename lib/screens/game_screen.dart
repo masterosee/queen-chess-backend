@@ -1,4 +1,4 @@
-import '../widgets/haiti_theme_button.dart';
+import '../widgets/theme_menu.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -33,6 +33,7 @@ import 'dart:ui' as ui;
 import '../config/language_provider.dart';
 import 'dart:ui' as ui;
 import '../config/translations.dart';
+import '../widgets/language_menu.dart';
 import 'dart:ui' as ui;
 import '../services/polling_service.dart';
 
@@ -1518,7 +1519,7 @@ class _GameScreenState extends State<GameScreen> {
 
   /// Mention "Créé par OSSINY BERNARD" stylisée
   Widget _buildCredit() {
-    return Column(mainAxisSize: MainAxisSize.min, children: [_buildCreditText(), const SizedBox(height: 6), const HaitiThemeButton()]);
+    return Column(mainAxisSize: MainAxisSize.min, children: [_buildCreditText(), const SizedBox(height: 6), const ThemeMenu()]);
   }
 
   Widget _buildCreditText() {
@@ -1641,6 +1642,7 @@ class _GameScreenState extends State<GameScreen> {
         backgroundColor: Colors.deepPurple,
         elevation: 0,
         actions: [
+          const LanguageMenu(),
           Center(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

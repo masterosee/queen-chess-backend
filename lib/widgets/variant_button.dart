@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 class VariantTexts {
   static const Map<String, List<String>> _t = {
     'en': ['New Chess Variant', 'Play now'],
+    'it': ['Nuova variante di scacchi', 'Gioca ora'],
+    'pt': ['Nova variante de xadrez', 'Jogar agora'],
     'fr': ['Nouvelle variante d\'échecs', 'Jouer maintenant'],
     'es': ['Nueva variante de ajedrez', 'Jugar ahora'],
     'de': ['Neue Schachvariante', 'Jetzt spielen'],

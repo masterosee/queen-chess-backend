@@ -28,6 +28,8 @@ class _LanguageSelectorState extends State<LanguageSelector>
     'vi': [Color(0xFFDA251D), Color(0xFFFFCD00)],
     'ja': [Color(0xFFBC002D), Color(0xFFFFFFFF)],
     'ko': [Color(0xFF003478), Color(0xFFCD2E3A)],
+    'it': [Color(0xFF009246), Color(0xFFCE2B37)],
+    'pt': [Color(0xFF009C3B), Color(0xFFFFDF00)],
   };
 
   static const Map<String, Color> _shadowColors = {
@@ -41,6 +43,8 @@ class _LanguageSelectorState extends State<LanguageSelector>
     'vi': Color(0xFFDA251D),
     'ja': Color(0xFFBC002D),
     'ko': Color(0xFF003478),
+    'it': Color(0xFF009246),
+    'pt': Color(0xFF009C3B),
   };
 
   @override
@@ -88,7 +92,7 @@ class _LanguageSelectorState extends State<LanguageSelector>
         final shadow = _shadowColors[currentCode] ?? _shadowColors['fr']!;
 
         return SizedBox(
-          width: 200,
+          width: 150,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -193,7 +197,7 @@ class _MainButton extends StatelessWidget {
                       style: const TextStyle(fontSize: 18)),
                   const SizedBox(width: 6),
                   Text(
-                    provider.getLanguageName(),
+                    _court(provider.currentLanguage),
                     style: TextStyle(
                       color: isFrench
                           ? Colors.white.withOpacity(0.90)
@@ -351,7 +355,7 @@ class _LanguageItemState extends State<_LanguageItem> {
               Text(widget.flag, style: const TextStyle(fontSize: 18)),
               const SizedBox(width: 10),
               Text(
-                widget.nativeName,
+                _court(widget.code),
                 style: TextStyle(
                   color: widget.isActive || _hovered
                       ? Colors.white
@@ -373,3 +377,7 @@ class _LanguageItemState extends State<_LanguageItem> {
     );
   }
 }
+
+/// Nom court d'une langue : Fr, Eng, Es, It, Pt...
+String _court(String code) =>
+    code == 'en' ? 'Eng' : code[0].toUpperCase() + code.substring(1);

@@ -20,6 +20,7 @@ import '../services/premium_service.dart';
 import '../widgets/premium_request_dialog.dart';
 import '../config/language_provider.dart';
 import '../config/translations.dart';
+import '../widgets/language_menu.dart';
 import 'game_screen.dart';
 import 'login_screen.dart';
 import 'payment_screen.dart';
@@ -1528,6 +1529,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                     ],
                   ),
                   actions: [
+          const LanguageMenu(),
                     _buildPremiumStatusWidget(),
                     const SizedBox(width: 16),
                   ],

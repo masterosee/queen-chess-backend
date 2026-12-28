@@ -154,7 +154,7 @@ class _GameBoardState extends State<GameBoard> {
       final maxW = c.maxWidth.isFinite ? c.maxWidth : widget.size * 1.5;
       // 3D : zone large (comme la classe 3D) pour un plateau plus grand
       final boardW = show3d
-          ? math.max(widget.size, math.min(widget.size * 1.45, maxW))
+          ? math.max(widget.size, math.min(widget.size * 1.6, maxW))
           : widget.size;
       final room = math.max(0.0, maxW - boardW);
       final extra = math.min(_shift.abs() * 2, room);

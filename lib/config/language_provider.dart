@@ -45,6 +45,10 @@ class LanguageProvider extends ChangeNotifier {
         return '日本語';
       case 'ko':
         return '한국어';
+      case 'it':
+        return 'Italiano';
+      case 'pt':
+        return 'Português';
       case 'fr':
       default:
         return 'Français';
@@ -71,6 +75,10 @@ class LanguageProvider extends ChangeNotifier {
         return '🇯🇵';
       case 'ko':
         return '🇰🇷';
+      case 'it':
+        return '🇮🇹';
+      case 'pt':
+        return '🇧🇷';
       case 'fr':
       default:
         return '🇫🇷';
@@ -92,6 +100,8 @@ class LanguageProvider extends ChangeNotifier {
     },
     {'code': 'en', 'name': 'English', 'flag': '🇬🇧', 'nativeName': 'English'},
     {'code': 'es', 'name': 'Español', 'flag': '🇪🇸', 'nativeName': 'Español'},
+    {'code': 'it', 'name': 'Italian', 'flag': '🇮🇹', 'nativeName': 'Italiano'},
+    {'code': 'pt', 'name': 'Portuguese', 'flag': '🇧🇷', 'nativeName': 'Português'},
     {'code': 'de', 'name': 'Deutsch', 'flag': '🇩🇪', 'nativeName': 'Deutsch'},
     {'code': 'zh', 'name': 'Chinese', 'flag': '🇨🇳', 'nativeName': '中文'},
     {'code': 'ar', 'name': 'Arabic', 'flag': '🇸🇦', 'nativeName': 'العربية'},

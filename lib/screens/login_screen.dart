@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import '../config/api_config.dart';
 import '../config/translations.dart';
 import '../config/language_provider.dart';
@@ -619,12 +620,35 @@ class _AboutPage extends StatelessWidget {
                   AppTranslations.get('educational_adventure_content', lang),
                 ),
                 _buildSection(
+                  AppTranslations.get('courses3d_title', lang),
+                  AppTranslations.get('courses3d_content', lang),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(bottom: 20),
+                  child: Center(
+                    child: ElevatedButton.icon(
+                      onPressed: () => launchUrl(
+                          Uri.parse('https://chess-classroom-ml3m.onrender.com/'),
+                          mode: LaunchMode.externalApplication),
+                      icon: Icon(Icons.school),
+                      label: Text(AppTranslations.get('open_3d_courses', lang)),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xFF00CED1),
+                          foregroundColor: Colors.black),
+                    ),
+                  ),
+                ),
+                _buildSection(
                   AppTranslations.get('community_title', lang),
                   AppTranslations.get('community_content', lang),
                 ),
                 _buildSection(
                   AppTranslations.get('vision_title', lang),
                   AppTranslations.get('vision_content', lang),
+                ),
+                _buildSection(
+                  AppTranslations.get('new_variant_title', lang),
+                  AppTranslations.get('new_variant_content', lang),
                 ),
                 _buildSection(
                   AppTranslations.get('metaverse_title', lang),

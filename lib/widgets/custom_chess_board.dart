@@ -361,7 +361,7 @@ class _CustomChessBoardState extends State<CustomChessBoard> {
       backgroundColor = _haiti ? const Color(0xFF27AE60).withOpacity(0.85) : Colors.green.withOpacity(0.5);
     } else {
       backgroundColor =
-          _haiti ? (isLight ? const Color(0xFF0B2A9C) : const Color(0xFFD21034)) : (isLight ? const Color(0xFFF0D9B5) : const Color(0xFFB58863));
+          couleurCase(boardTheme.value, isLight);
     }
 
     return GestureDetector(
