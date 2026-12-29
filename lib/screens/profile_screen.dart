@@ -1,3 +1,4 @@
+import '../widgets/verre.dart';
 import '../config/textes.dart';
 import 'package:flutter/material.dart';
 import '../services/profile_service.dart';
@@ -224,7 +225,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showColorPicker() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: const Text('Choisir une couleur d\'avatar'),
         content: SizedBox(
           width: double.maxFinite,
@@ -254,12 +258,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     shape: BoxShape.circle,
                     border: isSelected
-                        ? Border.all(color: Colors.white, width: 3)
+                        ? Border.all(color: Color(0xFF28CC0F), width: 3)
                         : null,
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
+                              color: Color(0x8C232428),
                               blurRadius: 8,
                               spreadRadius: 2,
                             )
@@ -267,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         : null,
                   ),
                   child: isSelected
-                      ? const Icon(Icons.check, color: Colors.white, size: 24)
+                      ? const Icon(Icons.check, color: Color(0xFF28CC0F), size: 24)
                       : null,
                 ),
               );
@@ -280,7 +284,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Text('Fermer'),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -290,7 +294,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final result = await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: const Text('Bienvenue !'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -318,7 +325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Text('Continuer'),
           ),
         ],
-      ),
+      )),
     );
 
     if (result != null && result.isNotEmpty) {

@@ -1,3 +1,4 @@
+import '../widgets/verre.dart';
 import '../config/textes.dart';
 import 'package:flutter/material.dart';
 import '../config/api_config.dart';
@@ -101,7 +102,10 @@ class _AvatarPickerWidgetState extends State<AvatarPickerWidget> {
   Future<void> _deleteAvatar() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: const Text('Supprimer l\'avatar'),
         content: Text(
           tx('Êtes-vous sûr de vouloir supprimer votre avatar ?'),
@@ -117,7 +121,7 @@ class _AvatarPickerWidgetState extends State<AvatarPickerWidget> {
             child: const Text('Supprimer'),
           ),
         ],
-      ),
+      )),
     );
 
     if (confirmed != true) return;

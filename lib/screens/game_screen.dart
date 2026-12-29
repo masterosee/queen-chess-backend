@@ -1,3 +1,4 @@
+import '../widgets/verre.dart';
 import '../config/textes.dart';
 import '../widgets/theme_menu.dart';
 import 'dart:ui' as ui;
@@ -731,9 +732,10 @@ class _GameScreenState extends State<GameScreen> {
     const pieces = [['q', 'Q'], ['r', 'R'], ['b', 'B'], ['n', 'N']];
     return showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (ctx) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         content: Wrap(
           alignment: WrapAlignment.center,
           spacing: 12,
@@ -750,14 +752,14 @@ class _GameScreenState extends State<GameScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFB58863),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFD700), width: 1.5),
+                    border: Border.all(color: const Color(0xFF28CC0F), width: 1.5),
                   ),
                   child: Image.asset('assets/pieces/$c${p[1]}.png', fit: BoxFit.contain),
                 ),
               ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -976,7 +978,10 @@ class _GameScreenState extends State<GameScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1017,7 +1022,7 @@ class _GameScreenState extends State<GameScreen> {
             child: Text(AppTranslations.get('new_game', lang)),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -1041,7 +1046,10 @@ class _GameScreenState extends State<GameScreen> {
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Text('⚠️ ${AppTranslations.get('warning', lang)}',
             style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(AppTranslations.get('surrender_warning', lang),
@@ -1060,7 +1068,7 @@ class _GameScreenState extends State<GameScreen> {
             child: Text(AppTranslations.get('yes_surrender', lang)),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -1129,7 +1137,10 @@ class _GameScreenState extends State<GameScreen> {
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Text('⚠️ ${AppTranslations.get('warning', lang)}',
             style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(AppTranslations.get('new_game_warning', lang),
@@ -1148,7 +1159,7 @@ class _GameScreenState extends State<GameScreen> {
             child: Text(AppTranslations.get('yes_surrender', lang)),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -1379,32 +1390,33 @@ class _GameScreenState extends State<GameScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.purple.withOpacity(0.3),
+                  color: couleurVerre,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.purple, width: 1),
+                  border: Border.all(color: Color(0x6639FF14), width: 1),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.psychology,
-                        color: Colors.purpleAccent, size: 14),
+                        color: Color(0xFF28CC0F), size: 14),
                     const SizedBox(width: 4),
                     Text(AppTranslations.get('level_short', lang),
                         style: TextStyle(
-                            color: Colors.white70,
+                            color: Color(0xCC28CC0F),
                             fontSize: 10,
                             fontWeight: FontWeight.w500)),
                     const SizedBox(width: 4),
                     Expanded(
                       child: DropdownButton<int>(
                         value: _aiLevel,
-                        dropdownColor: Colors.deepPurple[700],
+                        dropdownColor: Color(0xF21B1C1F),
+                        borderRadius: BorderRadius.circular(16),
                         style: const TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF28CC0F),
                             fontSize: 11,
                             fontWeight: FontWeight.bold),
                         underline: const SizedBox(),
-                        iconEnabledColor: Colors.white,
+                        iconEnabledColor: Color(0xFF28CC0F),
                         iconSize: 16,
                         isDense: true,
                         isExpanded: true,
@@ -1434,7 +1446,7 @@ class _GameScreenState extends State<GameScreen> {
                                                 '🟡 ${AppTranslations.get('medium', lang)}',
                                                 style: TextStyle(
                                                     color: _isPremium
-                                                        ? Colors.white
+                                                        ? Color(0xFF28CC0F)
                                                         : Colors.grey)))),
                                     if (!_isPremium) ...[
                                       const SizedBox(width: 4),
@@ -1455,7 +1467,7 @@ class _GameScreenState extends State<GameScreen> {
                                                 '🟠 ${AppTranslations.get('hard', lang)}',
                                                 style: TextStyle(
                                                     color: _isPremium
-                                                        ? Colors.white
+                                                        ? Color(0xFF28CC0F)
                                                         : Colors.grey)))),
                                     if (!_isPremium) ...[
                                       const SizedBox(width: 4),
@@ -1476,7 +1488,7 @@ class _GameScreenState extends State<GameScreen> {
                                                 '🔴 ${AppTranslations.get('expert', lang)}',
                                                 style: TextStyle(
                                                     color: _isPremium
-                                                        ? Colors.white
+                                                        ? Color(0xFF28CC0F)
                                                         : Colors.grey)))),
                                     if (!_isPremium) ...[
                                       const SizedBox(width: 4),

@@ -1,3 +1,4 @@
+import '../widgets/verre.dart';
 import '../config/textes.dart';
 import 'dart:io';
 import 'dart:ui';
@@ -99,29 +100,30 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
-            const Icon(Icons.logout, color: Color(0xFFFFD700)),
+            const Icon(Icons.logout, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('return_to_login', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
         content: Text(
           AppTranslations.get('confirm_return', lang),
-          style: const TextStyle(color: Colors.white70),
+          style: const TextStyle(color: Color(0xCC28CC0F)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppTranslations.get('cancel', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
           ElevatedButton(
@@ -135,13 +137,13 @@ class _LobbyScreenState extends State<LobbyScreen>
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD700),
+              backgroundColor: const Color(0xFF28CC0F),
               foregroundColor: Colors.black,
             ),
             child: Text(AppTranslations.get('confirm', lang)),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -188,10 +190,10 @@ class _LobbyScreenState extends State<LobbyScreen>
     return await showDialog<int?>(
       context: context,
       barrierColor: Color(0x33000000),
-      builder: (context) => BackdropFilter(filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6), child: AlertDialog(
-        backgroundColor: Color(0xB31B1C1F),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: Color(0x6639FF14), width: 1.5)),
+        shape: formeVerre,
         title: Row(
           children: [
             const Icon(Icons.timer, color: Color(0xFF28CC0F)),
@@ -397,16 +399,17 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
-            const Icon(Icons.login, color: Color(0xFF00CED1)),
+            const Icon(Icons.login, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('join_game', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
@@ -415,33 +418,33 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             Text(
               '${AppTranslations.get('game_id', lang)} ',
-              style: const TextStyle(color: Colors.white70),
+              style: const TextStyle(color: Color(0xCC28CC0F)),
             ),
             const SizedBox(height: 15),
             TextField(
               controller: gameIdController,
               decoration: InputDecoration(
                 hintText: 'Ex: 42',
-                hintStyle: const TextStyle(color: Colors.white54),
-                prefixIcon: const Icon(Icons.numbers, color: Color(0xFFFFD700)),
+                hintStyle: const TextStyle(color: Color(0xCC28CC0F)),
+                prefixIcon: const Icon(Icons.numbers, color: Color(0xFF28CC0F)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFFFD700)),
+                  borderSide: const BorderSide(color: Color(0xFF28CC0F)),
                 ),
                 filled: true,
-                fillColor: Colors.black.withOpacity(0.3),
+                fillColor: Color(0x8C232428),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF00CED1)),
+                  borderSide: const BorderSide(color: Color(0xFF28CC0F)),
                 ),
               ),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 10),
             Text(
               '${tx('Nom du joueur')}: $_username',
-              style: const TextStyle(color: Color(0xFF00CED1), fontSize: 12),
+              style: const TextStyle(color: Color(0xFF28CC0F), fontSize: 12),
             ),
           ],
         ),
@@ -450,7 +453,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppTranslations.get('cancel', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
           ElevatedButton(
@@ -459,13 +462,13 @@ class _LobbyScreenState extends State<LobbyScreen>
               _joinGame(gameIdController.text);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD700),
+              backgroundColor: const Color(0xFF28CC0F),
               foregroundColor: Colors.black,
             ),
             child: Text(AppTranslations.get('join_game', lang)),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -606,16 +609,17 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     return await showDialog<int?>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
-            const Icon(Icons.psychology, color: Color(0xFFFFD700)),
+            const Icon(Icons.psychology, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('choose_ai_level', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
@@ -628,22 +632,22 @@ class _LobbyScreenState extends State<LobbyScreen>
                   padding: const EdgeInsets.all(12),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00CED1).withOpacity(0.1),
+                    color: const Color(0xFF28CC0F).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFF00CED1).withOpacity(0.3),
+                      color: const Color(0xFF28CC0F).withOpacity(0.3),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.info_outline,
-                          color: Color(0xFF00CED1), size: 18),
+                          color: Color(0xFF28CC0F), size: 18),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           tx('Version gratuite : Niveaux 1-2 seulement'),
                           style: TextStyle(
-                            color: Color(0xFF00CED1),
+                            color: Color(0xFF28CC0F),
                             fontSize: 12,
                           ),
                         ),
@@ -669,11 +673,11 @@ class _LobbyScreenState extends State<LobbyScreen>
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppTranslations.get('cancel', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -688,12 +692,12 @@ class _LobbyScreenState extends State<LobbyScreen>
     return Card(
       elevation: 4,
       margin: const EdgeInsets.symmetric(vertical: 4),
-      color: canAccess ? Colors.black.withOpacity(0.5) : Colors.grey[800],
+      color: canAccess ? Color(0x8C232428) : Color(0x8C3A3B40),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: canAccess
-              ? const Color(0xFFFFD700).withOpacity(0.3)
+              ? const Color(0xFF28CC0F).withOpacity(0.3)
               : Colors.grey.withOpacity(0.3),
         ),
       ),
@@ -702,13 +706,13 @@ class _LobbyScreenState extends State<LobbyScreen>
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: canAccess
-                ? const Color(0xFFFFD700).withOpacity(0.2)
+                ? const Color(0xFF28CC0F).withOpacity(0.2)
                 : Colors.grey.withOpacity(0.2),
             shape: BoxShape.circle,
           ),
           child: Icon(
             canAccess ? Icons.smart_toy : Icons.lock,
-            color: canAccess ? const Color(0xFFFFD700) : Colors.grey,
+            color: canAccess ? const Color(0xFF28CC0F) : Colors.grey,
           ),
         ),
         title: Row(
@@ -717,7 +721,7 @@ class _LobbyScreenState extends State<LobbyScreen>
               name,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: canAccess ? Colors.white : Colors.grey,
+                color: canAccess ? Color(0xFF28CC0F) : Colors.grey,
               ),
             ),
             const SizedBox(width: 8),
@@ -725,13 +729,13 @@ class _LobbyScreenState extends State<LobbyScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFD700).withOpacity(0.2),
+                  color: const Color(0xFF28CC0F).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Text(
                   '💎 Premium',
                   style: TextStyle(
-                    color: Color(0xFFFFD700),
+                    color: Color(0xFF28CC0F),
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -741,11 +745,11 @@ class _LobbyScreenState extends State<LobbyScreen>
         ),
         subtitle: Text(
           description,
-          style: TextStyle(color: canAccess ? Colors.white70 : Colors.grey),
+          style: TextStyle(color: canAccess ? Color(0xCC28CC0F) : Colors.grey),
         ),
         trailing: Icon(
           canAccess ? Icons.chevron_right : Icons.lock,
-          color: canAccess ? const Color(0xFFFFD700) : Colors.grey,
+          color: canAccess ? const Color(0xFF28CC0F) : Colors.grey,
         ),
         onTap: canAccess
             ? () => Navigator.pop(context, level)
@@ -770,16 +774,17 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     return await showDialog<String?>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
-            const Icon(Icons.palette, color: Color(0xFFFFD700)),
+            const Icon(Icons.palette, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('choose_color', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
@@ -788,14 +793,14 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             const Text(
               'Avec quelle couleur voulez-vous jouer ?',
-              style: TextStyle(fontSize: 14, color: Colors.white70),
+              style: TextStyle(fontSize: 14, color: Color(0xCC28CC0F)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             Card(
               elevation: 4,
               margin: const EdgeInsets.symmetric(vertical: 8),
-              color: Colors.black.withOpacity(0.5),
+              color: Color(0x8C232428),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: Colors.white.withOpacity(0.3)),
@@ -817,23 +822,23 @@ class _LobbyScreenState extends State<LobbyScreen>
                   AppTranslations.get('whites', lang),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Color(0xFF28CC0F),
                     fontSize: 16,
                   ),
                 ),
                 subtitle: Text(
                   AppTranslations.get('you_start', lang),
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: const TextStyle(color: Color(0xCC28CC0F), fontSize: 12),
                 ),
                 trailing:
-                    const Icon(Icons.chevron_right, color: Color(0xFFFFD700)),
+                    const Icon(Icons.chevron_right, color: Color(0xFF28CC0F)),
                 onTap: () => Navigator.pop(context, 'white'),
               ),
             ),
             Card(
               elevation: 4,
               margin: const EdgeInsets.symmetric(vertical: 8),
-              color: Colors.black.withOpacity(0.5),
+              color: Color(0x8C232428),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: Colors.grey.withOpacity(0.5)),
@@ -855,16 +860,16 @@ class _LobbyScreenState extends State<LobbyScreen>
                   AppTranslations.get('blacks', lang),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Color(0xFF28CC0F),
                     fontSize: 16,
                   ),
                 ),
                 subtitle: Text(
                   AppTranslations.get('ai_starts', lang),
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: const TextStyle(color: Color(0xCC28CC0F), fontSize: 12),
                 ),
                 trailing:
-                    const Icon(Icons.chevron_right, color: Color(0xFFFFD700)),
+                    const Icon(Icons.chevron_right, color: Color(0xFF28CC0F)),
                 onTap: () => Navigator.pop(context, 'black'),
               ),
             ),
@@ -875,11 +880,11 @@ class _LobbyScreenState extends State<LobbyScreen>
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppTranslations.get('cancel', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -983,16 +988,17 @@ class _LobbyScreenState extends State<LobbyScreen>
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
-            const Icon(Icons.celebration, color: Color(0xFF00CED1)),
+            const Icon(Icons.celebration, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('game_created', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
@@ -1001,15 +1007,15 @@ class _LobbyScreenState extends State<LobbyScreen>
           children: [
             Text(
               AppTranslations.get('game_created_success', lang),
-              style: const TextStyle(fontSize: 16, color: Colors.white70),
+              style: const TextStyle(fontSize: 16, color: Color(0xCC28CC0F)),
             ),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFD700).withOpacity(0.1),
+                color: const Color(0xFF28CC0F).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFFD700), width: 2),
+                border: Border.all(color: const Color(0xFF28CC0F), width: 2),
               ),
               child: Column(
                 children: [
@@ -1018,7 +1024,7 @@ class _LobbyScreenState extends State<LobbyScreen>
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00CED1),
+                      color: Color(0xFF28CC0F),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1030,12 +1036,12 @@ class _LobbyScreenState extends State<LobbyScreen>
                         style: const TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFFFD700),
+                          color: Color(0xFF28CC0F),
                         ),
                       ),
                       const SizedBox(width: 12),
                       IconButton(
-                        icon: const Icon(Icons.copy, color: Color(0xFFFFD700)),
+                        icon: const Icon(Icons.copy, color: Color(0xFF28CC0F)),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: '$gameId'));
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -1058,19 +1064,19 @@ class _LobbyScreenState extends State<LobbyScreen>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF00CED1).withOpacity(0.1),
+                color: const Color(0xFF28CC0F).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.info_outline,
-                      color: Color(0xFF00CED1), size: 20),
+                      color: Color(0xFF28CC0F), size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       AppTranslations.get('share_id', lang),
                       style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF00CED1)),
+                          fontSize: 12, color: Color(0xFF28CC0F)),
                     ),
                   ),
                 ],
@@ -1084,7 +1090,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             icon: const Icon(Icons.check),
             label: Text(AppTranslations.get('understood', lang)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD700),
+              backgroundColor: const Color(0xFF28CC0F),
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -1093,7 +1099,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -1114,26 +1120,27 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
-            const Icon(Icons.warning, color: Color(0xFFFFD700)),
+            const Icon(Icons.warning, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('server_offline', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
-        content: Text(_offlineMessage(lang), style: const TextStyle(color: Colors.white70)),
+        content: Text(_offlineMessage(lang), style: const TextStyle(color: Color(0xCC28CC0F))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppTranslations.get('ok', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
           ElevatedButton(
@@ -1142,13 +1149,13 @@ class _LobbyScreenState extends State<LobbyScreen>
               _checkServerStatus();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD700),
+              backgroundColor: const Color(0xFF28CC0F),
               foregroundColor: Colors.black,
             ),
             child: const Text('Retester'),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -1159,33 +1166,34 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
         title: Row(
           children: [
             const Icon(Icons.error, color: Colors.red),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('error', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
         content: Text(
           message,
-          style: const TextStyle(color: Colors.white70),
+          style: const TextStyle(color: Color(0xCC28CC0F)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppTranslations.get('ok', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -1978,22 +1986,15 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
+    return Verre(child: Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1a1a2e),
-              Color(0xFF16213e),
-            ],
-          ),
+          color: couleurVerre,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: const Color(0xFFFFD700).withOpacity(0.3), width: 2),
+              color: const Color(0xFF28CC0F).withOpacity(0.3), width: 2),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -2003,7 +2004,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
               Row(
                 children: [
                   const Icon(Icons.psychology,
-                      color: Color(0xFFFFD700), size: 28),
+                      color: Color(0xFF28CC0F), size: 28),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -2011,12 +2012,12 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Color(0xFF28CC0F),
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white70),
+                    icon: const Icon(Icons.close, color: Color(0xCC28CC0F)),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -2029,7 +2030,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                 description:
                     tx('Le moteur d\'échecs le plus puissant au monde. Utilisé par les champions.'),
                 icon: Icons.star,
-                gradient: const [Color(0xFF0055A4), Color(0xFF00CED1)],
+                gradient: const [Color(0xFF0055A4), Color(0xFF28CC0F)],
               ),
               const SizedBox(height: 16),
               _buildEngineOption(
@@ -2039,7 +2040,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                 description:
                     tx('Notre propre moteur développé avec l\'algorithme Alpha-Beta. Plus rapide.'),
                 icon: Icons.code,
-                gradient: const [Color(0xFFFF6347), Color(0xFFFFD700)],
+                gradient: const [Color(0xFFFF6347), Color(0xFF28CC0F)],
               ),
               const SizedBox(height: 24),
               Container(
@@ -2047,12 +2048,12 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                 height: 56,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFFD700), Color(0xFF00CED1)],
+                    colors: [Color(0xFF28CC0F), Color(0xFF28CC0F)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.4),
+                      color: const Color(0xFF28CC0F).withOpacity(0.4),
                       blurRadius: 15,
                       spreadRadius: 2,
                     ),
@@ -2083,7 +2084,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildEngineOption({
@@ -2107,7 +2108,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? LinearGradient(colors: gradient)
+              ? const LinearGradient(colors: [Color(0xFF0E3D12), Color(0xFF17661D)])
               : LinearGradient(
                   colors: [
                     Colors.white.withOpacity(0.1),
@@ -2117,7 +2118,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
-                ? gradient[0].withOpacity(0.8)
+                ? Color(0xFF28CC0F)
                 : Colors.white.withOpacity(0.2),
             width: isSelected ? 3 : 1.5,
           ),
@@ -2144,7 +2145,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
               ),
               child: Icon(
                 icon,
-                color: isSelected ? Colors.white : Colors.white70,
+                color: isSelected ? Color(0xFF28CC0F) : Color(0xCC28CC0F),
                 size: 32,
               ),
             ),
@@ -2158,7 +2159,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : Colors.white70,
+                      color: isSelected ? Color(0xFF28CC0F) : Color(0xCC28CC0F),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -2166,7 +2167,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isSelected ? Colors.white : Colors.white54,
+                      color: isSelected ? Color(0xFF28CC0F) : Color(0xCC28CC0F),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -2175,7 +2176,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                     description,
                     style: TextStyle(
                       fontSize: 11,
-                      color: isSelected ? Colors.white70 : Colors.white38,
+                      color: isSelected ? Color(0xCC28CC0F) : Color(0x5528CC0F),
                       height: 1.3,
                     ),
                   ),
@@ -2187,7 +2188,7 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                 width: 32,
                 height: 32,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: Color(0xFF28CC0F),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
