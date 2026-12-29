@@ -1072,6 +1072,57 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  void _quitterPartie() {
+    void retourLobby() => Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+            builder: (context) => LobbyScreen(username: widget.username)));
+
+    // Partie finie ou adversaire pas encore arrivé : retour direct
+    if (_gameFinished || !_bothPlayersConnected) {
+      _timer?.cancel();
+      retourLobby();
+      return;
+    }
+    final lang =
+        Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => Verre(child: AlertDialog(
+        backgroundColor: couleurVerre,
+        surfaceTintColor: Colors.transparent,
+        shape: formeVerre,
+        title: Text('⚠️ ${AppTranslations.get('warning', lang)}',
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(AppTranslations.get('surrender_warning', lang),
+            style: const TextStyle(fontSize: 16)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(AppTranslations.get('no_continue', lang))),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              if (!_gameFinished) {
+                // prévient l'adversaire : la partie est abandonnée
+                if (ApiConfig.isProduction) {
+                  _pollingService.sendSurrender(playerId: widget.playerId);
+                } else {
+                  _wsService.sendSurrender(playerId: widget.playerId);
+                }
+              }
+              _timer?.cancel();
+              retourLobby();
+            },
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(AppTranslations.get('yes_surrender', lang)),
+          ),
+        ],
+      )),
+    );
+  }
+
   void _surrenderGame() {
     if (_gameFinished) return;
     final lang =
@@ -1599,10 +1650,17 @@ class _GameScreenState extends State<GameScreen> {
       resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFF1a1a2e),
       appBar: AppBar(
+        leadingWidth: widget.isOnline ? 80 : null,
         leading: widget.isOnline
-            ? Icon(_isConnected ? Icons.wifi : Icons.wifi_off,
+            ? Row(children: [
+                IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded,
+                        color: Colors.white, size: 24),
+                    onPressed: _quitterPartie),
+                Icon(_isConnected ? Icons.wifi : Icons.wifi_off,
                 color: _isConnected ? Colors.greenAccent : Colors.redAccent,
-                size: 22)
+                size: 22),
+              ])
             : Container(
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
