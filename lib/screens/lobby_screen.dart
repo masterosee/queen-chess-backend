@@ -187,16 +187,18 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     return await showDialog<int?>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.black.withOpacity(0.85),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      barrierColor: Color(0x33000000),
+      builder: (context) => BackdropFilter(filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6), child: AlertDialog(
+        backgroundColor: Color(0xB31B1C1F),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: Color(0x6639FF14), width: 1.5)),
         title: Row(
           children: [
-            const Icon(Icons.timer, color: Color(0xFFFFD700)),
+            const Icon(Icons.timer, color: Color(0xFF28CC0F)),
             const SizedBox(width: 10),
             Text(
               AppTranslations.get('choose_time', lang),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ],
         ),
@@ -206,7 +208,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             children: [
               Text(
                 AppTranslations.get('select_duration', lang),
-                style: const TextStyle(fontSize: 14, color: Colors.white70),
+                style: const TextStyle(fontSize: 14, color: Color(0xCC28CC0F)),
               ),
               const SizedBox(height: 20),
               _buildTimeOption(context, 3, '3 minutes',
@@ -226,7 +228,7 @@ class _LobbyScreenState extends State<LobbyScreen>
               _buildTimeOption(context, 90, '90 minutes',
                   AppTranslations.get('long_game', lang)),
                          if (allowUnlimited) ...[
-                const Divider(height: 30, color: Colors.white24),
+                const Divider(height: 30, color: Color(0x5528CC0F)),
                 _buildTimeOption(
                   context,
                   null,
@@ -243,11 +245,11 @@ class _LobbyScreenState extends State<LobbyScreen>
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppTranslations.get('cancel', lang),
-              style: const TextStyle(color: Color(0xFF00CED1)),
+              style: const TextStyle(color: Color(0xFF28CC0F)),
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -262,38 +264,39 @@ class _LobbyScreenState extends State<LobbyScreen>
     return Card(
       elevation: 4,
       margin: const EdgeInsets.symmetric(vertical: 4),
-      color: Colors.black.withOpacity(0.5),
+      color: Color(0x8C232428),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: const Color(0xFFFFD700).withOpacity(0.3)),
+        side: BorderSide(color: const Color(0xFF28CC0F).withOpacity(0.3)),
       ),
       child: ListTile(
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: isUnlimited
-                ? const Color(0xFF00CED1).withOpacity(0.2)
-                : const Color(0xFFFFD700).withOpacity(0.2),
+                ? const Color(0xFF28CC0F).withOpacity(0.2)
+                : const Color(0xFF28CC0F).withOpacity(0.2),
             shape: BoxShape.circle,
           ),
           child: Icon(
             isUnlimited ? Icons.all_inclusive : Icons.timer,
             color:
-                isUnlimited ? const Color(0xFF00CED1) : const Color(0xFFFFD700),
+                isUnlimited ? const Color(0xFF28CC0F) : const Color(0xFF28CC0F),
           ),
         ),
         title: Text(
           title,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            shadows: [Shadow(color: Color(0xFF28CC0F), blurRadius: 8)],
+            color: Color(0xFF28CC0F),
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: const TextStyle(color: Colors.white70),
+          style: const TextStyle(color: Color(0xCC28CC0F)),
         ),
-        trailing: const Icon(Icons.chevron_right, color: Color(0xFFFFD700)),
+        trailing: const Icon(Icons.chevron_right, color: Color(0xFF28CC0F)),
         onTap: () => Navigator.pop(context, minutes),
       ),
     );

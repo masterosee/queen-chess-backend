@@ -74,10 +74,10 @@ class ThemeMenu extends StatelessWidget {
         final String? choisi = _noms.containsKey(actuel) ? actuel : null;
         return PopupMenuButton<String>(
           tooltip: choisi == null ? '' : nomDe(choisi),
-          color: const Color(0xF21A1A2E),
+          color: const Color(0xD91B1C1F),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0x5940C4FF)),
+            side: const BorderSide(color: Color(0x6639FF14), width: 1.5),
           ),
           onSelected: setBoardTheme,
           itemBuilder: (context) => [
@@ -91,7 +91,8 @@ class ThemeMenu extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(nomDe(e.key),
                         style: TextStyle(
-                          color: Colors.white,
+                          color: e.key == 'haiti' ? const Color(0xFF40A9FF) : const Color(0xFF28CC0F),
+                          shadows: [Shadow(color: e.key == 'haiti' ? const Color(0xFF2979FF) : const Color(0xFF28CC0F), blurRadius: 8)],
                           fontWeight: e.key == choisi ? FontWeight.bold : FontWeight.normal,
                         )),
                   ],
