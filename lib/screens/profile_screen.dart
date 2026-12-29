@@ -1,3 +1,4 @@
+import '../config/textes.dart';
 import 'package:flutter/material.dart';
 import '../services/profile_service.dart';
 import '../widgets/avatar_picker_widget.dart';
@@ -111,7 +112,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ═══════════════════════════════════════════════════════════════════
   Future<void> _updateProfile() async {
     if (_currentUsername == null) {
-      _showError('Erreur: nom d\'utilisateur non défini');
+      _showError(tx('Erreur: nom d\'utilisateur non défini'));
       return;
     }
 
@@ -126,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     print('📄 Bio: $newBio');
 
     if (newUsername.isEmpty) {
-      _showError('Le nom d\'utilisateur ne peut pas être vide');
+      _showError(tx('Le nom d\'utilisateur ne peut pas être vide'));
       return;
     }
 
@@ -171,7 +172,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           });
         }
 
-        _showSuccess('Profil mis à jour avec succès');
+        _showSuccess(tx('Profil mis à jour avec succès'));
 
         // ✅ CRITIQUE : Notifier le parent du changement
         if (widget.onUsernameUpdated != null) {
@@ -189,7 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         setState(() {
           _isSaving = false;
         });
-        _showError('Erreur lors de la mise à jour du profil');
+        _showError(tx('Erreur lors de la mise à jour du profil'));
       }
     } catch (e) {
       print('❌ [SCREEN] Erreur _updateProfile: $e');
@@ -390,7 +391,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _selectedColor = _profile?['avatar_color'];
                   });
                 },
-                tooltip: 'Annuler',
+                tooltip: tx('Annuler'),
               ),
           ],
         ),
@@ -409,7 +410,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ElevatedButton.icon(
                           onPressed: _loadProfile,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Réessayer'),
+                          label: Text(tx('Réessayer')),
                         ),
                       ],
                     ),
@@ -585,7 +586,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             _buildStatRow(
               Icons.videogame_asset,
-              'Parties jouées',
+              tx('Parties jouées'),
               '${_profile?['games_played'] ?? 0}',
             ),
             const Divider(),
@@ -598,7 +599,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Divider(),
             _buildStatRow(
               Icons.close,
-              'Défaites',
+              tx('Défaites'),
               '${_profile?['losses'] ?? 0}',
               color: Colors.red,
             ),
@@ -631,7 +632,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             title: const Text('Vider le cache'),
             onTap: () async {
               await _profileService.clearCache();
-              _showSuccess('Cache vidé');
+              _showSuccess(tx('Cache vidé'));
             },
           ),
         ],

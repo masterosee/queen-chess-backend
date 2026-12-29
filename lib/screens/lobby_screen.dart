@@ -1,3 +1,4 @@
+import '../config/textes.dart';
 import 'dart:io';
 import 'dart:ui';
 import 'dart:html' as html;
@@ -436,7 +437,7 @@ class _LobbyScreenState extends State<LobbyScreen>
             ),
             const SizedBox(height: 10),
             Text(
-              'Nom du joueur: $_username',
+              '${tx('Nom du joueur')}: $_username',
               style: const TextStyle(color: Color(0xFF00CED1), fontSize: 12),
             ),
           ],
@@ -471,7 +472,7 @@ class _LobbyScreenState extends State<LobbyScreen>
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
 
     if (gameId.isEmpty) {
-      _showErrorDialog('Veuillez entrer un ID de partie');
+      _showErrorDialog(tx('Veuillez entrer un ID de partie'));
       return;
     }
 
@@ -485,7 +486,7 @@ class _LobbyScreenState extends State<LobbyScreen>
 
     final parsedId = int.tryParse(gameId);
     if (parsedId == null) {
-      _showErrorDialog('ID de partie invalide');
+      _showErrorDialog(tx('ID de partie invalide'));
       return;
     }
 
@@ -510,7 +511,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       );
     } catch (e) {
       if (!mounted) return;
-      _showErrorDialog('Impossible de rejoindre la partie :\n$e');
+      _showErrorDialog('${tx('Impossible de rejoindre la partie :')}\n$e');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -590,7 +591,7 @@ class _LobbyScreenState extends State<LobbyScreen>
       case 5:
         return AppTranslations.get('expert', lang);
       default:
-        return 'Niveau $level';
+        return '${tx('Niveau')} $level';
     }
   }
 
@@ -630,14 +631,14 @@ class _LobbyScreenState extends State<LobbyScreen>
                       color: const Color(0xFF00CED1).withOpacity(0.3),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(Icons.info_outline,
                           color: Color(0xFF00CED1), size: 18),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Version gratuite : Niveaux 1-2 seulement',
+                          tx('Version gratuite : Niveaux 1-2 seulement'),
                           style: TextStyle(
                             color: Color(0xFF00CED1),
                             fontSize: 12,
@@ -952,8 +953,8 @@ class _LobbyScreenState extends State<LobbyScreen>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('📖 Guide des échecs ouvert !'),
+          SnackBar(
+            content: Text(tx('📖 Guide des échecs ouvert !')),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 2),
           ),
@@ -2001,9 +2002,9 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                   const Icon(Icons.psychology,
                       color: Color(0xFFFFD700), size: 28),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Choisir le moteur IA',
+                      tx('Choisir le moteur IA'),
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -2021,9 +2022,9 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
               _buildEngineOption(
                 engineType: 'stockfish',
                 title: '🐟 Stockfish',
-                subtitle: 'Moteur professionnel (2200+ ELO)',
+                subtitle: tx('Moteur professionnel (2200+ ELO)'),
                 description:
-                    'Le moteur d\'échecs le plus puissant au monde. Utilisé par les champions.',
+                    tx('Le moteur d\'échecs le plus puissant au monde. Utilisé par les champions.'),
                 icon: Icons.star,
                 gradient: const [Color(0xFF0055A4), Color(0xFF00CED1)],
               ),
@@ -2031,9 +2032,9 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
               _buildEngineOption(
                 engineType: 'alpha-beta',
                 title: '🧠 Alpha-Beta',
-                subtitle: 'Algorithme Python personnalisé',
+                subtitle: tx('Algorithme Python personnalisé'),
                 description:
-                    'Notre propre moteur développé avec l\'algorithme Alpha-Beta. Plus rapide.',
+                    tx('Notre propre moteur développé avec l\'algorithme Alpha-Beta. Plus rapide.'),
                 icon: Icons.code,
                 gradient: const [Color(0xFFFF6347), Color(0xFFFFD700)],
               ),
@@ -2062,9 +2063,9 @@ class _EngineSelectionDialogState extends State<EngineSelectionDialog> {
                       widget.onEngineSelected(_selectedEngine);
                     },
                     borderRadius: BorderRadius.circular(16),
-                    child: const Center(
+                    child: Center(
                       child: Text(
-                        'DÉMARRER LA PARTIE',
+                        tx('DÉMARRER LA PARTIE'),
                         style: TextStyle(
                           color: Color(0xFF1a1a2e),
                           fontSize: 16,

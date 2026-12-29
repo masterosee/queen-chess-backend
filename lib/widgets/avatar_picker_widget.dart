@@ -1,3 +1,4 @@
+import '../config/textes.dart';
 import 'package:flutter/material.dart';
 import '../config/api_config.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -77,7 +78,7 @@ class _AvatarPickerWidgetState extends State<AvatarPickerWidget> {
       });
 
       if (success) {
-        _showSuccess('Avatar mis à jour avec succès');
+        _showSuccess(tx('Avatar mis à jour avec succès'));
         widget.onAvatarChanged?.call(null);
       } else {
         _showError('Erreur lors de l\'upload de l\'avatar');
@@ -102,13 +103,13 @@ class _AvatarPickerWidgetState extends State<AvatarPickerWidget> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Supprimer l\'avatar'),
-        content: const Text(
-          'Êtes-vous sûr de vouloir supprimer votre avatar ?',
+        content: Text(
+          tx('Êtes-vous sûr de vouloir supprimer votre avatar ?'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text(tx('Annuler')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -135,7 +136,7 @@ class _AvatarPickerWidgetState extends State<AvatarPickerWidget> {
       });
 
       if (success) {
-        _showSuccess('Avatar supprimé');
+        _showSuccess(tx('Avatar supprimé'));
         widget.onAvatarChanged?.call(null);
       } else {
         _showError('Erreur lors de la suppression');

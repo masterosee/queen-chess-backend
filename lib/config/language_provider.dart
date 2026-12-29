@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class LanguageProvider extends ChangeNotifier {
   String _currentLanguage = 'fr';
+  static String courant = 'fr';
 
   String get currentLanguage => _currentLanguage;
 
@@ -13,12 +14,14 @@ class LanguageProvider extends ChangeNotifier {
   Future<void> _loadLanguage() async {
     final prefs = await SharedPreferences.getInstance();
     _currentLanguage = prefs.getString('language') ?? 'fr';
+    courant = _currentLanguage;
     notifyListeners();
   }
 
   Future<void> setLanguage(String languageCode) async {
     if (_currentLanguage != languageCode) {
       _currentLanguage = languageCode;
+      courant = languageCode;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('language', languageCode);
       notifyListeners();

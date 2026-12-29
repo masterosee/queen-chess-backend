@@ -1,3 +1,4 @@
+import '../config/textes.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -211,7 +212,7 @@ class _ChatWidgetState extends State<ChatWidget> {
               child: Row(
                 children: [
                   Text(
-                    '${widget.typingUsername} est en train d\'écrire',
+                    '${widget.typingUsername} ${tx('est en train d\'écrire')}',
                     style: TextStyle(
                       fontSize: 12,
                       color: _kNeonGreen.withOpacity(0.7),

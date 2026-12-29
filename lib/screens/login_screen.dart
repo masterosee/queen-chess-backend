@@ -1,3 +1,4 @@
+import '../config/textes.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/api_config.dart';
 import '../config/translations.dart';
@@ -94,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (result['success']) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result['message'] ?? 'Connexion réussie'),
+            content: Text(result['message'] ?? tx('Connexion réussie')),
             backgroundColor: Colors.green,
           ),
         );

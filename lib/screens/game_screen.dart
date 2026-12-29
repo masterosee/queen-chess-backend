@@ -1,3 +1,4 @@
+import '../config/textes.dart';
 import '../widgets/theme_menu.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
@@ -938,7 +939,7 @@ class _GameScreenState extends State<GameScreen> {
       case 5:
         return AppTranslations.get('expert', lang);
       default:
-        return 'Niveau $level';
+        return '${tx('Niveau')} $level';
     }
   }
 
@@ -956,7 +957,7 @@ class _GameScreenState extends State<GameScreen> {
             AppTranslations.get('checkmate', lang));
       } else if (_game.in_draw || _game.in_stalemate) {
         _status = AppTranslations.get('draw', lang);
-        _showGameOverDialog(AppTranslations.get('draw', lang), 'Pat ou nulle');
+        _showGameOverDialog(AppTranslations.get('draw', lang), tx('Pat ou nulle'));
       }
     } else if (_game.in_check) {
       _status = AppTranslations.get('check', lang);
@@ -1550,8 +1551,8 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           const Icon(Icons.code_rounded, color: phosphoGreen, size: 11),
           const SizedBox(width: 4),
-          const Text(
-            'Créé par OSSINY BERNARD',
+          Text(
+            '${tx('Créé par')} OSSINY BERNARD',
             style: TextStyle(
               color: phosphoGreen,
               fontSize: 9,
