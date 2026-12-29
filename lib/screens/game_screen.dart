@@ -976,9 +976,10 @@ class _GameScreenState extends State<GameScreen> {
     final lang =
         Provider.of<LanguageProvider>(context, listen: false).currentLanguage;
     showDialog(
+      barrierColor: Colors.transparent,
       context: context,
       barrierDismissible: false,
-      builder: (context) => Verre(child: AlertDialog(
+      builder: (context) => Deplacable(child: Verre(flou: false, child: AlertDialog(
         backgroundColor: couleurVerre,
         surfaceTintColor: Colors.transparent,
         shape: formeVerre,
@@ -1022,7 +1023,7 @@ class _GameScreenState extends State<GameScreen> {
             child: Text(AppTranslations.get('new_game', lang)),
           ),
         ],
-      )),
+      ))),
     );
   }
 
